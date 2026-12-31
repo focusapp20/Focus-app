@@ -36,8 +36,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#120a26;display:flex;justi
 nav small{display:block;font-size:11px;text-align:center}
 .plus{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
 .page{display:none}
-#cameraPage{position:fixed;inset:0;background:#000;display:none;z-index:10}
-#cam,#photo{width:100%;height:100%;object-fit:cover}
+#cameraPage,#callPage{position:fixed;inset:0;background:#000;display:none;z-index:10}
+#cam,#photo,#callCam{width:100%;height:100%;object-fit:cover}
 .camTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:16px;font-size:26px}
 .glass{background:rgba(20,10,45,.55);border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
 .camBottom{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:18px;background:linear-gradient(transparent,rgba(10,6,24,.92))}
@@ -58,6 +58,8 @@ nav small{display:block;font-size:11px;text-align:center}
 .person{display:flex;gap:12px;align-items:flex-start}
 .person .avatar{width:58px;height:58px;font-size:28px;flex:none}
 .sample{height:300px;background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:80px}
+.callInfo{position:absolute;top:70px;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000}
+.endCall{background:#e02424;font-size:18px;padding:16px 26px}
 </style></head><body>
 
 <div id="loginPage">
@@ -84,7 +86,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 17</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 18</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -140,8 +142,8 @@ nav small{display:block;font-size:11px;text-align:center}
 </div>
 
 <div id="chatPage" class="page">
-<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>Messages</p></header>
-<div class="card"><p>💬 Chat aur audio/video call dost banne ke baad yaha aayega.</p></div>
+<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>💬 Messages</p></header>
+<div class="card"><h3>Mere Dost</h3><div id="friendList"></div></div>
 </div>
 
 <div id="profilePage" class="page">
@@ -206,6 +208,16 @@ nav small{display:block;font-size:11px;text-align:center}
 <p><button onclick="el('storyView').style.display='none'">⬅ Back</button></p>
 </div>
 
+<div id="callPage">
+<video id="callCam" autoplay playsinline muted></video>
+<div class="callInfo"><div style="font-size:64px" id="callEmoji">🌸</div>
+<h2 id="callName"></h2><p id="callStatus">Calling...</p></div>
+<div class="camBottom">
+<button class="grey" onclick="toggleMute(this)">🎤 Mic</button>
+<button class="endCall" onclick="endCall()">🔴 Call Band Karo</button>
+<button class="grey" onclick="switchCallCam()">🔄 Camera</button>
+</div></div>
+
 <div id="cameraPage">
 <video id="cam" autoplay playsinline muted></video>
 <img id="photo" style="display:none">
@@ -230,7 +242,7 @@ nav small{display:block;font-size:11px;text-align:center}
 </div></div>
 
 <script>
-let filter='none',lastPhoto='',facing='user',stream=null,myVideo='';
+let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null;
 const PEOPLE=[
 {id:'rahul',name:'Rahul Kumar',emoji:'😊',bio:'Fitness aur dosti dono pasand',city:'Patna, India',work:'Gym Trainer',hobby:'Gym, Music'},
 {id:'sana',name:'Sana Khan',emoji:'🌸',bio:'Photo lena mera shauk hai',city:'Lucknow, India',work:'Teacher',hobby:'Photography, Travel'},
@@ -285,9 +297,33 @@ let btn='<button onclick="answerReq(\''+p.id+'\',\'friend\')">✅ Accept</button
 :'<button class="grey" onclick="answerReq(\''+p.id+'\',\'hold\')">⏸️ Hold</button>');
 return personHTML(p,btn)}).join('')
 :'<p>Abhi koi request nahi aayi hai.</p>';
-el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length}
+el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length;
+let friends=PEOPLE.filter(p=>r[p.id]=='friend');
+el('friendList').innerHTML=friends.length?friends.map(p=>personHTML(p,
+'<button class="smallBtn" onclick="alert(\'💬 Chat server ke saath aa raha hai\')">💬 Chat</button>'+
+'<button class="smallBtn" onclick="startCall(\''+p.id+'\',false)">📞 Audio</button>'+
+'<button class="smallBtn" onclick="startCall(\''+p.id+'\',true)">📹 Video</button>')).join('')
+:'<p>Abhi koi dost nahi hai. Home par New wali ring dabakar dost banao, phir yaha Chat aur Call aayega.</p>'}
 function addFriend(id){let r=rel();r[id]='sent';saveRel(r);renderPeople()}
 function answerReq(id,ans){let r=rel();r[id]=ans;saveRel(r);renderPeople()}
+function startCall(id,video){let p=PEOPLE.find(x=>x.id==id);
+el('callName').innerText=p.name;
+el('callEmoji').innerText=p.emoji;
+el('callStatus').innerText=video?'📹 Video Calling...':'📞 Audio Calling...';
+el('callPage').style.display='block';
+navigator.mediaDevices.getUserMedia({video:video?{facingMode:facing}:false,audio:true})
+.then(function(s){callStream=s;el('callCam').srcObject=s;
+el('callStatus').innerText='Call chal rahi hai. Asli dost server judne par dikhega'})
+.catch(function(){el('callStatus').innerText='Please tap Allow for camera and microphone'})}
+function endCall(){if(callStream){callStream.getTracks().forEach(t=>t.stop());callStream=null}
+el('callCam').srcObject=null;el('callPage').style.display='none';showPage('chatPage')}
+function toggleMute(btn){if(!callStream)return;
+let t=callStream.getAudioTracks()[0];
+if(t){t.enabled=!t.enabled;btn.innerText=t.enabled?'🎤 Mic':'🔇 Mic Band'}}
+function switchCallCam(){facing=facing=='user'?'environment':'user';
+if(callStream){callStream.getTracks().forEach(t=>t.stop());callStream=null}
+navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true})
+.then(function(s){callStream=s;el('callCam').srcObject=s})}
 function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
 let r=rel();
