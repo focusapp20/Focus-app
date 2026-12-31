@@ -3,7 +3,7 @@
 <style>body{margin:0;font-family:Arial;background:#0a0618;color:#fff;padding-bottom:76px}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;background:#0a0618;z-index:5}
 .logo{font-weight:bold;letter-spacing:5px;font-size:28px;background:linear-gradient(90deg,#b26bff,#ff2fb3,#00c2ff);-webkit-background-clip:text;color:transparent}
-.icons{font-size:24px}.icons span{margin-left:16px}
+.icons{font-size:26px}.icons span{margin-left:8px;padding:10px}
 .rings{display:flex;gap:16px;overflow-x:auto;padding:8px 16px}
 .ringItem{text-align:center;font-size:12px;min-width:68px}
 .ringItem div{width:62px;height:62px;border-radius:50%;background:#1d1238;border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto}
@@ -12,7 +12,7 @@
 .postHead{display:flex;align-items:center;gap:10px;padding:12px}
 .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3);display:flex;align-items:center;justify-content:center;font-size:20px}
 .post img{width:100%;display:block}
-.postFoot{padding:12px;font-size:22px}.postFoot span{margin-right:16px}
+.postFoot{padding:12px;font-size:24px}.postFoot span{margin-right:8px;padding:8px}
 input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;background:#120a26;color:#fff;margin:6px 0;font-size:16px}
 button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
 header{background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);padding:20px;text-align:center;position:relative}
@@ -31,6 +31,8 @@ nav small{display:block;font-size:11px;text-align:center}
 .filters{overflow-x:auto;white-space:nowrap;margin:8px}
 .filters button{background:rgba(20,10,45,.6);border:1px solid #8a5cff}
 #enableCam{position:absolute;top:42%;left:0;right:0;text-align:center}
+#storyView{position:fixed;inset:0;background:#000;display:none;z-index:11;text-align:center}
+#storyView img{width:100%;height:88%;object-fit:contain}
 </style></head><body>
 
 <div id="loginPage">
@@ -48,22 +50,29 @@ nav small{display:block;font-size:11px;text-align:center}
 <p><button onclick="signup()" data-t="signup">Sign Up</button>
 <button onclick="login()" data-t="login">Log In</button></p>
 <p data-t="privacy">🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 6</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 7</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
 <div class="topbar"><div class="logo">FOCUS</div>
-<div class="icons"><span>❤️</span><span onclick="showPage('chatPage')">💬</span></div></div>
+<div class="icons"><span onclick="showPage('notifyPage')">❤️</span><span onclick="showPage('chatPage')">💬</span></div></div>
 <div class="rings">
-<div class="ringItem"><div>➕</div>Your Story</div>
-<div class="ringItem"><div>😊</div>Friends</div>
-<div class="ringItem"><div>🌸</div>New</div>
-<div class="ringItem"><div>🎬</div>Reels</div>
-<div class="ringItem"><div>🔥</div>Trending</div>
-<div class="ringItem"><div>⭐</div>Stars</div>
+<div class="ringItem" onclick="openCamera()"><div>➕</div>Your Story</div>
+<div class="ringItem" onclick="viewStory()"><div>😊</div>Friends</div>
+<div class="ringItem" onclick="viewStory()"><div>🌸</div>New</div>
+<div class="ringItem" onclick="showPage('reelsPage')"><div>🎬</div>Reels</div>
+<div class="ringItem" onclick="showPage('reelsPage')"><div>🔥</div>Trending</div>
+<div class="ringItem" onclick="showPage('searchPage')"><div>⭐</div>Stars</div>
 </div>
 <div id="feed"></div>
+</div>
+
+<div id="notifyPage" class="page">
+<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>❤️ Notifications</p></header>
+<div class="card"><p>❤️ Kisi ne tumhari photo like ki to yaha dikhega.</p>
+<p>💬 Koi comment kare to yaha dikhega.</p>
+<p>👥 Koi dost bane to yaha dikhega.</p></div>
 </div>
 
 <div id="searchPage" class="page">
@@ -105,6 +114,12 @@ nav small{display:block;font-size:11px;text-align:center}
 <div onclick="showPage('reelsPage')">🎬<small>Reels</small></div>
 <div onclick="showPage('profilePage')">👤<small>Profile</small></div>
 </nav>
+</div>
+
+<div id="storyView">
+<div class="camTop"><div class="glass" onclick="el('storyView').style.display='none'">⬅</div></div>
+<img id="storyImg">
+<p><button onclick="el('storyView').style.display='none'">⬅ Back</button></p>
 </div>
 
 <div id="cameraPage">
@@ -156,10 +171,12 @@ el('welcome').innerText='👋 '+users()[id].name+' (@'+id+')';
 showPage('homePage')}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-el(id).style.display='block';show()}
+el(id).style.display='block';window.scrollTo(0,0);show()}
 function openCamera(){el('cameraPage').style.display='block';
 if(localStorage.focusCamAllowed=='yes')allowAll()}
-function closeCamera(){el('cameraPage').style.display='none';showPage('homePage')}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+el('cam').srcObject=null;el('enableCam').style.display='block'}
+function closeCamera(){stopCam();el('cameraPage').style.display='none';showPage('homePage')}
 function allowAll(){if(stream){el('enableCam').style.display='none';return}
 navigator.mediaDevices.getUserMedia({
 video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:true})
@@ -184,13 +201,16 @@ function addStory(){if(!lastPhoto)return alert('Take a photo first');
 let s=JSON.parse(localStorage.focusStories||'[]');
 s.push({img:lastPhoto,time:Date.now()});
 localStorage.focusStories=JSON.stringify(s);alert('✅ Story added');closeCamera()}
+function viewStory(){let s=JSON.parse(localStorage.focusStories||'[]');
+if(!s.length)return alert('Abhi koi story nahi hai. Your Story dabakar pehli story lagao');
+el('storyImg').src=s[s.length-1].img;el('storyView').style.display='block'}
 function show(){let s=JSON.parse(localStorage.focusStories||'[]');
 s=s.filter(x=>Date.now()-x.time<86400000);
 localStorage.focusStories=JSON.stringify(s);
 let me=localStorage.focusLogin||'you';
 el('feed').innerHTML=s.slice().reverse().map(x=>
 '<div class="post"><div class="postHead"><div class="avatar">👤</div><b>'+me+'</b></div>'+
-'<img src="'+x.img+'"><div class="postFoot"><span>❤️</span><span>💬</span><span>↗️</span></div>'+
+'<img src="'+x.img+'"><div class="postFoot"><span onclick="this.innerText=\'💖\'">❤️</span><span>💬</span><span>↗️</span></div>'+
 '<div style="padding:0 12px 12px"><button onclick="alert(\'🚩 Reported\')">🚩 Report</button>'+
 '<button onclick="alert(\'⛔ Blocked\')">⛔ Block</button></div></div>').join('')
 ||'<div class="card"><h3>Welcome to FOCUS ✨</h3><p>Neeche beech wala ➕ dabao, photo lo aur story lagao. Tumhari post yaha dikhegi.</p></div>'}
