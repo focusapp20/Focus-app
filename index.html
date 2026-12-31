@@ -42,6 +42,7 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 <p><button onclick="signup()" data-t="signup">Sign Up</button>
 <button onclick="login()" data-t="login">Log In</button></p>
 <p data-t="privacy">🔒 Never share your password. With a private account, only your friends can see your photos.</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 4</p>
 </div></div>
 
 <div id="cameraPage">
@@ -122,43 +123,48 @@ ar:{account:"إنشاء حساب / تسجيل الدخول",signup:"إنشاء �
 bn:{account:"অ্যাকাউন্ট তৈরি / লগ ইন",signup:"সাইন আপ",login:"লগ ইন",privacy:"🔒 পাসওয়ার্ড কাউকে দেবেন না। প্রাইভেট অ্যাকাউন্ট শুধু বন্ধুরা দেখতে পারে।",flip:"বদলান",mic:"মাইক",filter:"ফিল্টার",story:"স্টোরি",connect:"Connect",watch:"Watch",chatSoon:"চ্যাট ও কল সার্ভারের সঙ্গে আসছে। আগে ক্যামেরা ও মাইক অনুমতি দিন।",audio:"অডিও কল",video:"ভিডিও কল",back:"⬅ ক্যামেরায় ফিরুন",about:"FOCUS সম্পর্কে",aboutText:"বন্ধুদের সঙ্গে দেখা করুন, ছবি ও স্টোরি শেয়ার করুন, সম্পূর্ণ গোপনীয়তায় কথা বলুন।",logout:"লগ আউট"},
 ur:{account:"اکاؤنٹ بنائیں / لاگ ان",signup:"سائن اپ",login:"لاگ ان",privacy:"🔒 پاس ورڈ کسی کو نہ دیں۔ پرائیویٹ اکاؤنٹ صرف دوست دیکھ سکتے ہیں۔",flip:"بدلیں",mic:"مائیک",filter:"فلٹر",story:"اسٹوری",connect:"Connect",watch:"Watch",chatSoon:"چیٹ اور کال سرور کے ساتھ آ رہی ہے۔ پہلے کیمرہ اور مائیک کی اجازت دیں۔",audio:"آڈیو کال",video:"ویڈیو کال",back:"⬅ کیمرے پر واپس",about:"FOCUS کے بارے میں",aboutText:"دوستوں سے ملیں، تصاویر اور اسٹوری شیئر کریں، مکمل پرائیویسی کے ساتھ بات کریں۔",logout:"لاگ آؤٹ"}};
 let filter='none',lastPhoto='',facing='user';
-function setLang(l){localStorage.focusLang=l;lang.value=l;
+function el(id){return document.getElementById(id)}
+function setLang(l){localStorage.focusLang=l;el('lang').value=l;
 document.querySelectorAll('[data-t]').forEach(e=>{if(T[l][e.dataset.t])e.innerText=T[l][e.dataset.t]})}
 function users(){return JSON.parse(localStorage.focusUsers||'{}')}
 function signup(){let u=users();
-if(!fullname.value||!uid.value||!pass.value)return alert('Fill name, username and password');
-if(u[uid.value])return alert('Username already taken');
-u[uid.value]={name:fullname.value,pass:pass.value};
-localStorage.focusUsers=JSON.stringify(u);openApp(uid.value)}
+let fn=el('fullname').value.trim(),id=el('uid').value.trim(),pw=el('pass').value;
+if(!fn||!id||!pw)return alert('Fill name, username and password');
+if(u[id])return alert('Username already taken, tap Log In');
+u[id]={name:fn,pass:pw};
+localStorage.focusUsers=JSON.stringify(u);openApp(id)}
 function login(){let u=users();
-if(!u[uid.value])return alert('Username not found. Please Sign Up');
-if(u[uid.value].pass!==pass.value)return alert('Wrong password');
-openApp(uid.value)}
+let id=el('uid').value.trim(),pw=el('pass').value;
+if(!u[id])return alert('Username not found. Please Sign Up');
+if(u[id].pass!==pw)return alert('Wrong password');
+openApp(id)}
 function openApp(id){localStorage.focusLogin=id;
-loginPage.style.display='none';cameraPage.style.display='block';
-welcome.innerText='👋 '+users()[id].name+' (@'+id+')';allowAll();show()}
+el('loginPage').style.display='none';el('cameraPage').style.display='block';
+el('welcome').innerText='👋 '+users()[id].name+' (@'+id+')';allowAll();show()}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
-function showPage(id){cameraPage.style.display='none';
+function showPage(id){el('cameraPage').style.display='none';
 document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-document.getElementById(id).style.display='block';show()}
+el(id).style.display='block';show()}
 function backCam(){document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-cameraPage.style.display='block'}
+el('cameraPage').style.display='block'}
 function allowAll(){navigator.mediaDevices.getUserMedia({
 video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:true})
-.then(s=>cam.srcObject=s).catch(()=>alert('Please tap Allow for camera and microphone'))}
+.then(s=>el('cam').srcObject=s).catch(()=>alert('Please tap Allow for camera and microphone'))}
 function switchCam(){facing=facing=='user'?'environment':'user';allowAll()}
-function setFilter(f){filter=f;cam.style.filter=f}
+function setFilter(f){filter=f;el('cam').style.filter=f}
 let fi=0;function nextFilter(){let f=['none','brightness(1.15) saturate(1.2)','brightness(1.25) saturate(1.4)','sepia(.35) brightness(1.1)','grayscale(1)'];
 fi=(fi+1)%f.length;setFilter(f[fi])}
-function takePhoto(){if(!cam.videoWidth)return alert('Allow camera first');
+function takePhoto(){let cam=el('cam'),cv=el('cv');
+if(!cam.videoWidth)return alert('Allow camera first');
 cv.width=cam.videoWidth;cv.height=cam.videoHeight;
 let x=cv.getContext('2d');x.filter=filter;x.drawImage(cam,0,0);
-if(text.value){x.font='bold 48px Arial';x.textAlign='center';
+let txt=el('text').value;
+if(txt){x.font='bold 48px Arial';x.textAlign='center';
 x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,cv.height-180,cv.width,72);
-x.fillStyle='#fff';x.fillText(text.value,cv.width/2,cv.height-130)}
+x.fillStyle='#fff';x.fillText(txt,cv.width/2,cv.height-130)}
 lastPhoto=cv.toDataURL('image/jpeg',.95);
-photo.src=lastPhoto;photo.style.display='block';cam.style.display='none';
-setTimeout(()=>{photo.style.display='none';cam.style.display='block'},2500)}
+el('photo').src=lastPhoto;el('photo').style.display='block';cam.style.display='none';
+setTimeout(()=>{el('photo').style.display='none';cam.style.display='block'},2500)}
 function addStory(){if(!lastPhoto)return alert('Take a photo first');
 let s=JSON.parse(localStorage.focusStories||'[]');
 s.push({img:lastPhoto,time:Date.now()});
@@ -166,7 +172,7 @@ localStorage.focusStories=JSON.stringify(s);alert('✅ Story added');show()}
 function show(){let s=JSON.parse(localStorage.focusStories||'[]');
 s=s.filter(x=>Date.now()-x.time<86400000);
 localStorage.focusStories=JSON.stringify(s);
-feed.innerHTML=s.slice().reverse().map(x=>'<img src="'+x.img+'"><p>❤️ Like &nbsp; 💬 Comment &nbsp; ↗️ Share</p><p><button onclick="alert(\'🚩 Reported\')">🚩 Report</button><button onclick="alert(\'⛔ Blocked\')">⛔ Block</button></p>').join('')||'<p>No stories yet</p>'}
+el('feed').innerHTML=s.slice().reverse().map(x=>'<img src="'+x.img+'"><p>❤️ Like &nbsp; 💬 Comment &nbsp; ↗️ Share</p><p><button onclick="alert(\'🚩 Reported\')">🚩 Report</button><button onclick="alert(\'⛔ Blocked\')">⛔ Block</button></p>').join('')||'<p>No stories yet</p>'}
 setLang(localStorage.focusLang||'en');
 if(localStorage.focusLogin&&users()[localStorage.focusLogin])openApp(localStorage.focusLogin);
 </script></body></html>
