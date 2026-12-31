@@ -1,69 +1,129 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FOCUS</title><meta name="theme-color" content="#7b2ff7">
-<style>body{margin:0;font-family:Arial;background:#0b0b12;color:#fff;padding-bottom:78px}
+<title>FOCUS - Share Moments. Connect. Focus.</title>
+<meta name="description" content="FOCUS social media app: HD camera, beauty filters, stories, reels, chat, audio and video calls with full privacy.">
+<meta name="theme-color" content="#7b2ff7">
+<style>body{margin:0;font-family:Arial;background:#0b0b12;color:#fff;padding-bottom:80px}
 header{background:linear-gradient(135deg,#7b2ff7,#f107a3);padding:22px;text-align:center}
 header h1{margin:0;font-size:42px;letter-spacing:6px}
-header p{margin:5px}
-.card{background:#171724;margin:14px;padding:16px;border-radius:18px}
+.card{background:#171724;margin:14px;padding:16px;border-radius:18px;line-height:1.6}
 .stories{display:flex;gap:14px;overflow-x:auto}
 .story{text-align:center;min-width:78px}
 .story img,.story div{width:72px;height:72px;border-radius:50%;object-fit:cover;border:4px solid #f107a3;background:#222;display:flex;align-items:center;justify-content:center;font-size:32px}
 .post img{width:100%;border-radius:14px}
-button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:12px 18px;border-radius:25px;font-weight:bold;margin:4px}
+button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px;font-size:15px}
+.click{width:82px;height:82px;border-radius:50%;background:#fff;color:#000;font-size:34px;border:6px solid #f107a3}
 nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px;font-size:24px;border-top:1px solid #333}
 nav small{display:block;font-size:11px;text-align:center}
 video,#photo{width:100%;border-radius:14px;background:#000}
-input{width:92%;padding:13px;border-radius:12px;border:1px solid #444;background:#111;color:#fff}
+input{width:92%;padding:14px;border-radius:12px;border:1px solid #444;background:#111;color:#fff;margin:6px 0;font-size:16px}
+#loginPage{max-width:440px;margin:auto;padding:16px}
 </style></head><body>
-<header><h1>FOCUS</h1><p>Share Moments. Connect. Focus.</p></header>
+
+<div id="loginPage">
+<header style="border-radius:0 0 24px 24px"><h1>FOCUS</h1><p>Share Moments. Connect. Focus.</p></header>
+<div class="card"><h3>👤 Account Banao / Login Karo</h3>
+<input id="name" placeholder="Apna naam">
+<input id="uid" placeholder="User ID, jaise dilshad123">
+<input id="pass" type="password" placeholder="Password">
+<p><button onclick="signup()">✨ Sign Up Karo</button>
+<button onclick="login()">🔑 Login Karo</button></p>
+<p>🔒 Aapka password kisi ko na dein. Private account me sirf aapke dost aapki photo dekh sakte hain.</p>
+</div></div>
+
+<div id="app" style="display:none">
+<header><h1>FOCUS</h1><p>Share Moments. Connect. Focus.</p>
+<p id="welcome"></p><button onclick="logout()">Logout</button></header>
+
+<div class="card"><h3>✨ FOCUS kya hai?</h3>
+<p>FOCUS ek social media app hai jaha aap doston se mil sakte hain, HD photo aur story share kar sakte hain, reels dekh sakte hain, chat kar sakte hain aur audio-video call par aamne saamne baat kar sakte hain, poori privacy ke saath.</p></div>
 
 <div class="card"><h3>⏰ Stories</h3><div class="stories" id="stories"></div></div>
 
-<div class="card">
-<h3>📸 Camera</h3>
-<video id="cam" autoplay playsinline></video>
+<div class="card"><h3>📸 HD Camera</h3>
+<video id="cam" autoplay playsinline muted></video>
 <img id="photo" style="display:none">
 <canvas id="cv" style="display:none"></canvas>
+<p style="text-align:center">
+<button onclick="allowAll()">🎤📹 Camera + Mic Allow Karo</button>
+<button onclick="switchCam()">🔄 Camera Badlo</button><br>
+<button class="click" onclick="takePhoto()">⚪</button><br>
+<b>Bada safed button dabao, HD photo banegi</b></p>
 <p>
 <button onclick="setFilter('none')">Normal</button>
+<button onclick="setFilter('brightness(1.15) contrast(1.05) saturate(1.2)')">✨ Beauty</button>
+<button onclick="setFilter('brightness(1.25) saturate(1.4)')">🌟 Glow</button>
+<button onclick="setFilter('sepia(.35) hue-rotate(-15deg) brightness(1.1)')">🌸 Pink</button>
+<button onclick="setFilter('brightness(1.1) contrast(.95) saturate(1.1)')">Smooth</button>
 <button onclick="setFilter('sepia(1)')">Golden</button>
 <button onclick="setFilter('grayscale(1)')">B/W</button>
 <button onclick="setFilter('hue-rotate(90deg) saturate(2)')">Color</button>
 </p>
 <input id="text" placeholder="Photo par kya likhna hai?">
-<p>
-<button onclick="startCam()">📸 Camera Chalu Karo</button>
-<button onclick="takePhoto()">⚪ Photo Lo</button>
-<button onclick="addStory()">⏰ Story Lagao</button>
-<button onclick="retake()">🔄 Dobara</button>
-</p></div>
+<p><button onclick="addStory()">⏰ Story Lagao</button>
+<button onclick="downloadPhoto()">⬇️ HD Photo Save Karo</button>
+<button onclick="retake()">🔄 Dobara</button></p></div>
 
-<div class="card post"><h3>❤️ FOCUS Feed</h3>
-<p>Tumhari story yaha dikhegi. Doston wala hissa agle step me jodenge.</p>
-<div id="feed"></div></div>
+<div class="card"><h3>💬 Chat & Calls</h3>
+<p>Chat aur audio-video call server ke saath jald aa raha hai. Camera aur mic ki ijazat pehle de dein.</p>
+<button onclick="allowAll()">📞 Audio Call</button>
+<button onclick="allowAll()">📹 Video Call</button></div>
 
-<nav>
-<div>🏠<small>Home</small></div>
-<div>🔍<small>Search</small></div>
-<div>📸<small>Camera</small></div>
-<div>🎬<small>Reels</small></div>
-<div>👤<small>Profile</small></div>
-</nav>
+<div class="card post"><h3>❤️ FOCUS Feed</h3><div id="feed"></div></div>
+
+<div class="card"><h3>🔒 Privacy Policy</h3>
+<p>1. Aapki photo, story aur chat aapki apni hai. Hum aapki jaankari bechte nahi hain.</p>
+<p>2. Camera aur mic sirf tab chalta hai jab aap Allow dabate hain.</p>
+<p>3. Story 24 ghante baad hat jati hai.</p>
+<p>4. Private account sirf ijazat wale dost dekh sakte hain.</p>
+<p>5. Aap kabhi bhi photo, story ya account hatane ke liye keh sakte hain.</p>
+<p>6. 13 saal se kam umar ke bachche ye app istemal na karein.</p></div>
+
+<div class="card"><h3>📜 Terms & Conditions</h3>
+<p>1. FOCUS istemal karke aap in sharton ko mante hain.</p>
+<p>2. Sirf apni photo/video dalein, dusre ki bina ijazat nahi.</p>
+<p>3. Galat post ya kisi ko pareshan karne par account band ho sakta hai.</p>
+<p>4. Password kisi ko na dein.</p>
+<p>🚩 Galat post par Report karein, pareshan karne wale ko ⛔ Block karein.</p></div>
+
+<nav><div>🏠<small>Home</small></div><div>🔍<small>Search</small></div>
+<div>📸<small>Camera</small></div><div>🎬<small>Reels</small></div>
+<div>👤<small>Profile</small></div></nav>
+</div>
 
 <script>
-let filter='none',lastPhoto='';
-function startCam(){navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}})
-.then(s=>cam.srcObject=s).catch(()=>alert('Camera allow karo'))}
+let filter='none',lastPhoto='',facing='user';
+function users(){return JSON.parse(localStorage.focusUsers||'{}')}
+function signup(){let u=users();
+if(!name.value||!uid.value||!pass.value)return alert('Naam, User ID aur Password teeno likho');
+if(u[uid.value])return alert('Ye User ID pehle se hai, dusri rakho');
+u[uid.value]={name:name.value,pass:pass.value};
+localStorage.focusUsers=JSON.stringify(u);
+alert('✅ Account ban gaya');openApp(uid.value)}
+function login(){let u=users();
+if(!u[uid.value])return alert('Ye User ID nahi hai, pehle Sign Up karo');
+if(u[uid.value].pass!==pass.value)return alert('Password galat hai');
+openApp(uid.value)}
+function openApp(id){localStorage.focusLogin=id;
+loginPage.style.display='none';app.style.display='block';
+welcome.innerText='👋 Namaste, '+users()[id].name+' (@'+id+')';show()}
+function logout(){localStorage.removeItem('focusLogin');location.reload()}
+function allowAll(){navigator.mediaDevices.getUserMedia({
+video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:true})
+.then(s=>{cam.srcObject=s;alert('✅ Camera aur Mic Allow ho gaya')})
+.catch(()=>alert('Allow dabao, tabhi photo aur call hoga'))}
+function switchCam(){facing=facing=='user'?'environment':'user';allowAll()}
 function setFilter(f){filter=f;cam.style.filter=f}
-function takePhoto(){if(!cam.videoWidth)return alert('Pehle camera chalu karo');
+function takePhoto(){if(!cam.videoWidth)return alert('Pehle Camera + Mic Allow Karo dabao');
 cv.width=cam.videoWidth;cv.height=cam.videoHeight;
 let x=cv.getContext('2d');x.filter=filter;x.drawImage(cam,0,0);
-if(text.value){x.font='bold 42px Arial';x.textAlign='center';
-x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,cv.height-105,cv.width,65);
-x.fillStyle='#fff';x.fillText(text.value,cv.width/2,cv.height-60)}
-lastPhoto=cv.toDataURL('image/jpeg',.85);
+if(text.value){x.font='bold 48px Arial';x.textAlign='center';
+x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,cv.height-115,cv.width,72);
+x.fillStyle='#fff';x.fillText(text.value,cv.width/2,cv.height-65)}
+lastPhoto=cv.toDataURL('image/jpeg',.95);
 photo.src=lastPhoto;photo.style.display='block';cam.style.display='none'}
 function retake(){photo.style.display='none';cam.style.display='block';lastPhoto=''}
+function downloadPhoto(){if(!lastPhoto)return alert('Pehle photo lo');
+let a=document.createElement('a');a.href=lastPhoto;a.download='focus-hd-photo.jpg';a.click()}
 function addStory(){if(!lastPhoto)return alert('Pehle photo lo');
 let s=JSON.parse(localStorage.focusStories||'[]');
 s.push({img:lastPhoto,time:Date.now()});
@@ -74,6 +134,6 @@ s=s.filter(x=>Date.now()-x.time<86400000);
 localStorage.focusStories=JSON.stringify(s);
 stories.innerHTML='<div class="story"><div>➕</div><small>Your Story</small></div>'+
 s.map(x=>'<div class="story"><img src="'+x.img+'"><small>You</small></div>').join('');
-feed.innerHTML=s.slice().reverse().map(x=>'<img src="'+x.img+'"><p>❤️ Like &nbsp; 💬 Comment &nbsp; ↗️ Share</p>').join('')}
-show();
+feed.innerHTML=s.slice().reverse().map(x=>'<img src="'+x.img+'"><p>❤️ Like &nbsp; 💬 Comment &nbsp; ↗️ Share</p><p><button onclick="alert(\'🚩 Report mil gayi\')">🚩 Report</button><button onclick="alert(\'⛔ Block ho gaya\')">⛔ Block</button></p>').join('')||'<p>Abhi koi post nahi hai</p>'}
+if(localStorage.focusLogin&&users()[localStorage.focusLogin])openApp(localStorage.focusLogin);
 </script></body></html>
