@@ -10,9 +10,12 @@
 .ringItem div{width:62px;height:62px;border-radius:50%;background:#1d1238;border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto;overflow:hidden}
 .ringItem img{width:100%;height:100%;object-fit:cover}
 .card{background:#17102b;margin:14px;padding:16px;border-radius:22px;line-height:1.6;border:1px solid #3a2566}
-.post{margin:14px;background:#17102b;border-radius:22px;overflow:hidden;border:1px solid #3a2566}
+.post{margin:14px;background:#17102b;border-radius:22px;overflow:hidden;border:1px solid #3a2566;position:relative}
 .postHead{display:flex;align-items:center;gap:10px;padding:12px}
 .postHead .sp{flex:1}
+.dots{font-size:24px;padding:6px 12px}
+.menu{display:none;position:absolute;right:12px;top:56px;background:#241547;border:1px solid #8a5cff;border-radius:16px;padding:8px;z-index:4}
+.menu button{display:block;width:160px;text-align:left}
 .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .post img,.post video{width:100%;display:block}
@@ -81,7 +84,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 16</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 17</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -251,6 +254,16 @@ function rel(){return JSON.parse(localStorage.focusRel||'{}')}
 function saveRel(r){localStorage.focusRel=JSON.stringify(r)}
 function acts(){return JSON.parse(localStorage.focusActs||'{}')}
 function saveActs(a){localStorage.focusActs=JSON.stringify(a)}
+function idb(){return new Promise(function(res,rej){
+let r=indexedDB.open('focusDB',1);
+r.onupgradeneeded=function(){r.result.createObjectStore('files')};
+r.onsuccess=function(){res(r.result)};
+r.onerror=function(){rej(r.error)}})}
+function saveVideoFile(f){idb().then(function(db){
+db.transaction('files','readwrite').objectStore('files').put(f,'myVideo')})}
+function loadVideoFile(){idb().then(function(db){
+let q=db.transaction('files').objectStore('files').get('myVideo');
+q.onsuccess=function(){if(q.result){myVideo=URL.createObjectURL(q.result);show()}}})}
 function personHTML(p,buttons){
 return '<div class="person" style="margin:14px 0"><div class="avatar">'+p.emoji+'</div><div>'+
 '<b>'+p.name+'</b> <span style="opacity:.6">@'+p.id+'</span>'+
@@ -279,7 +292,7 @@ function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
 let r=rel();
 if(!r.sana){r.sana='incoming';saveRel(r)}
-refreshProfile();showPage('homePage')}
+refreshProfile();showPage('homePage');loadVideoFile()}
 function refreshProfile(){let m=me(),id=localStorage.focusLogin;
 el('pName').innerText=m.name||'';
 el('pUser').innerText='@'+id;
@@ -339,6 +352,7 @@ closeCreate();showPage('homePage')};
 img.src=r.result};
 r.readAsDataURL(f)}
 function galleryVideoFn(input){let f=input.files[0];if(!f)return;
+saveVideoFile(f);
 myVideo=URL.createObjectURL(f);
 closeCreate();showPage('homePage')}
 function openCamera(){el('cameraPage').style.display='block';
@@ -375,6 +389,8 @@ function viewStory(){let s=JSON.parse(localStorage.focusStories||'[]');
 if(!s.length)return alert('Abhi koi story nahi hai. Your Story dabakar pehli story lagao');
 el('storyImg').src=s[s.length-1].img;el('storyView').style.display='block'}
 function toggleAct(key){let a=acts();a[key]=!a[key];saveActs(a);show()}
+function toggleMenu(key){let m=el('menu_'+key);
+m.style.display=m.style.display=='block'?'none':'block'}
 function addComment(key){let inp=el('c_'+key);
 let txt=inp.value.trim();if(!txt)return;
 let a=acts();a['comments_'+key]=a['comments_'+key]||[];
@@ -383,7 +399,12 @@ function postHTML(key,avatar,name,media,own){let a=acts();
 let liked=a['like_'+key],reposted=a['repost_'+key],following=a['follow_'+key];
 let comments=a['comments_'+key]||[];
 let followBtn=own?'':'<button class="smallBtn '+(following?'grey':'')+'" onclick="toggleAct(\'follow_'+key+'\')">'+(following?'Following':'Follow')+'</button>';
-return '<div class="post"><div class="postHead"><div class="avatar">'+avatar+'</div><b>'+name+'</b><div class="sp"></div>'+followBtn+'</div>'+
+return '<div class="post"><div class="postHead"><div class="avatar">'+avatar+'</div><b>'+name+'</b><div class="sp"></div>'+followBtn+
+'<span class="dots" onclick="toggleMenu(\''+key+'\')">⋮</span></div>'+
+'<div class="menu" id="menu_'+key+'">'+
+'<button class="grey" onclick="alert(\'🚩 Report bhej di gayi\')">🚩 Report</button>'+
+'<button class="grey" onclick="alert(\'⛔ Block kar diya\')">⛔ Block</button>'+
+'<button class="grey" onclick="toggleMenu(\''+key+'\')">Band Karo</button></div>'+
 media+
 '<div class="postFoot">'+
 '<span onclick="toggleAct(\'like_'+key+'\')">'+(liked?'💖':'❤️')+' Like '+(liked?1:0)+'</span>'+
@@ -392,9 +413,7 @@ media+
 '<span>↗️ Share</span></div>'+
 '<div class="comments">'+comments.map(c=>'<div>💬 <b>'+(me().name||'You')+':</b> '+c+'</div>').join('')+'</div>'+
 '<div style="padding:0 12px 12px"><input id="c_'+key+'" placeholder="Comment likho..." style="width:68%">'+
-'<button class="smallBtn" onclick="addComment(\''+key+'\')">Bhejo</button>'+
-'<p><button class="smallBtn grey" onclick="alert(\'🚩 Reported\')">🚩 Report</button>'+
-'<button class="smallBtn grey" onclick="alert(\'⛔ Blocked\')">⛔ Block</button></p></div></div>'}
+'<button class="smallBtn" onclick="addComment(\''+key+'\')">Bhejo</button></div></div>'}
 let observer=null;
 function watchVideos(){
 if(observer)observer.disconnect();
