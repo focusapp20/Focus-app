@@ -1,10 +1,12 @@
 <!DOCTYPE html><html lang="en-US"><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FOCUS</title><meta name="theme-color" content="#0a0618">
+<link rel="icon" href="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png">
 <style>body{margin:0;font-family:Arial;background:#0a0618;color:#fff;padding-bottom:76px}
 .topbar{display:flex;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;background:#0a0618;z-index:5}
 .topbar .sp{flex:1}
 .logo{font-weight:bold;letter-spacing:5px;font-size:28px;background:linear-gradient(90deg,#b26bff,#ff2fb3,#00c2ff);-webkit-background-clip:text;color:transparent}
-.logoMark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 16px #7b2ff7}
+.logoImg{width:52px;height:52px;object-fit:contain;border-radius:14px}
+.logoBig{width:190px;height:190px;object-fit:contain;border-radius:36px}
 .icons{font-size:26px}.icons span{padding:10px}
 .rings{display:flex;gap:16px;overflow-x:auto;padding:8px 16px}
 .ringItem{text-align:center;font-size:12px;min-width:68px}
@@ -69,8 +71,8 @@ nav small{display:block;font-size:11px;text-align:center}
 </style></head><body>
 
 <div id="loginPage">
-<header><div class="logoMark" style="margin:auto;width:72px;height:72px;font-size:40px" onclick="openAdmin()">👁️</div>
-<h1>FOCUS</h1><p>Share Moments. Connect. Focus.</p></header>
+<header><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
+<p>Share Moments. Connect. Focus.</p></header>
 <div class="card">
 <label>🌐 Language</label>
 <select id="lang" onchange="setLang(this.value)">
@@ -93,12 +95,13 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 22</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 23</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
-<div class="topbar"><div class="logoMark" onclick="openAdmin()">👁️</div><div class="logo" onclick="openAdmin()">FOCUS</div><div class="sp"></div>
+<div class="topbar"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
+<div class="logo" onclick="logoTap()">FOCUS</div><div class="sp"></div>
 <div class="icons"><span onclick="showPage('notifyPage')">❤️</span><span onclick="showPage('chatPage')">💬</span></div></div>
 <div class="rings">
 <div class="ringItem" onclick="openCreate()"><div id="yourRing">➕</div>Your Story</div>
@@ -113,13 +116,14 @@ nav small{display:block;font-size:11px;text-align:center}
 
 <div id="adminPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button>
-<div class="logoMark" style="margin:auto">👁️</div><h1>FOCUS</h1><p>🛡️ Admin Panel</p></header>
+<img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png">
+<h1>FOCUS</h1><p>🛡️ Admin Panel</p></header>
 <div class="card"><h3>📊 Overview</h3><div id="adminStats"></div></div>
 <div class="card"><h3>👥 All Users</h3><div id="adminUsers"></div></div>
-<div class="card"><h3>🔑 Change a User Password</h3>
+<div class="card"><h3>🔑 Reset User Password</h3>
 <input id="adminTarget" placeholder="Username">
 <input id="adminNewPass" placeholder="New password">
-<button class="bigBtn" onclick="adminResetPass()">Change Password</button></div>
+<button class="bigBtn" onclick="adminResetPass()">Reset Password</button></div>
 <div class="card"><h3>🛡️ Change Admin Password</h3>
 <input id="adminPassInput" type="password" placeholder="New admin password">
 <button class="bigBtn" onclick="changeAdminPass()">Save Admin Password</button></div>
@@ -286,16 +290,22 @@ nav small{display:block;font-size:11px;text-align:center}
 
 <script>
 let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null,talkId='';
+let tapCount=0,tapTimer=null;
 const PEOPLE=[
 {id:'rahul',name:'Rahul Kumar',emoji:'😊',bio:'Fitness and friendship',city:'Patna, India',work:'Gym Trainer',hobby:'Gym, Music',status:'Gym day 💪'},
 {id:'sana',name:'Sana Khan',emoji:'🌸',bio:'I love photography',city:'Lucknow, India',work:'Teacher',hobby:'Photography, Travel',status:'New photo coming soon 🌸'},
 {id:'imran',name:'Imran Sheikh',emoji:'⭐',bio:'Love meeting new people',city:'Riyadh, Saudi Arabia',work:'Driver',hobby:'Cricket, Tea',status:'Tea time ☕'}];
 function el(id){return document.getElementById(id)}
+function logoTap(){tapCount++;
+clearTimeout(tapTimer);
+tapTimer=setTimeout(function(){tapCount=0},2000);
+if(tapCount>=5){tapCount=0;openAdmin();return}
+if(el('mainApp').style.display!='none')showPage('homePage')}
 function setLang(l){localStorage.focusLang=l;el('lang').value=l}
 function showSignup(){el('loginForm').style.display='none';el('signupForm').style.display='block'}
 function showLogin(){el('signupForm').style.display='none';el('loginForm').style.display='block'}
 function users(){return JSON.parse(localStorage.focusUsers||'{}')}
-function saveUsers(u){localStorage.focusUsers=JSON.parse(JSON.stringify(u))?JSON.stringify(u):'{}'}
+function saveUsers(u){localStorage.focusUsers=JSON.stringify(u)}
 function signup(){let u=users();
 let fn=el('fullname').value.trim(),id=el('suid').value.trim(),pw=el('spass').value;
 if(!fn||!id||!pw)return alert('Fill name, username and password');
