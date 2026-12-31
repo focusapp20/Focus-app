@@ -15,6 +15,8 @@
 .postFoot{padding:12px;font-size:24px}.postFoot span{margin-right:8px;padding:8px}
 input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;background:#120a26;color:#fff;margin:6px 0;font-size:16px}
 button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
+.bigBtn{width:100%;font-size:17px;padding:15px}
+.switch{text-align:center;color:#00c2ff;font-weight:bold;padding:12px}
 header{background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);padding:20px;text-align:center;position:relative}
 header h1{margin:0;font-size:42px;letter-spacing:7px}
 .back{position:absolute;left:14px;top:16px;background:rgba(0,0,0,.35);border:1px solid #fff;border-radius:50%;width:46px;height:46px;font-size:22px;color:#fff}
@@ -43,14 +45,26 @@ nav small{display:block;font-size:11px;text-align:center}
 <option value="en">English (US)</option><option value="hi">Hindi</option>
 <option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option>
 </select>
-<h3 data-t="account">Create Account / Log In</h3>
-<input id="fullname" placeholder="Full name">
+
+<div id="loginForm">
+<h3>Log In</h3>
 <input id="uid" placeholder="Username">
 <input id="pass" type="password" placeholder="Password">
-<p><button onclick="signup()" data-t="signup">Sign Up</button>
-<button onclick="login()" data-t="login">Log In</button></p>
-<p data-t="privacy">🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 7</p>
+<button class="bigBtn" onclick="login()">Log In</button>
+<div class="switch" onclick="showSignup()">New here? Create Account</div>
+</div>
+
+<div id="signupForm" style="display:none">
+<h3>Create Account</h3>
+<input id="fullname" placeholder="Full name">
+<input id="suid" placeholder="Username">
+<input id="spass" type="password" placeholder="Password">
+<button class="bigBtn" onclick="signup()">Sign Up</button>
+<div class="switch" onclick="showLogin()">Already have account? Log In</div>
+</div>
+
+<p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 8</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -146,24 +160,19 @@ nav small{display:block;font-size:11px;text-align:center}
 </div></div>
 
 <script>
-const T={
-en:{account:"Create Account / Log In",signup:"Sign Up",login:"Log In",privacy:"🔒 Never share your password. With a private account, only your friends can see your photos."},
-hi:{account:"Account Banao / Login Karo",signup:"Sign Up Karo",login:"Login Karo",privacy:"🔒 Password kisi ko na dein. Private account sirf dost dekh sakte hain."},
-ar:{account:"إنشاء حساب / تسجيل الدخول",signup:"إنشاء حساب",login:"تسجيل الدخول",privacy:"🔒 لا تشارك كلمة المرور. الحساب الخاص يراه الأصدقاء فقط."},
-bn:{account:"অ্যাকাউন্ট তৈরি / লগ ইন",signup:"সাইন আপ",login:"লগ ইন",privacy:"🔒 পাসওয়ার্ড কাউকে দেবেন না।"},
-ur:{account:"اکاؤنٹ بنائیں / لاگ ان",signup:"سائن اپ",login:"لاگ ان",privacy:"🔒 پاس ورڈ کسی کو نہ دیں۔"}};
 let filter='none',lastPhoto='',facing='user',stream=null;
 function el(id){return document.getElementById(id)}
-function setLang(l){localStorage.focusLang=l;el('lang').value=l;
-document.querySelectorAll('[data-t]').forEach(e=>{if(T[l][e.dataset.t])e.innerText=T[l][e.dataset.t]})}
+function setLang(l){localStorage.focusLang=l;el('lang').value=l}
+function showSignup(){el('loginForm').style.display='none';el('signupForm').style.display='block'}
+function showLogin(){el('signupForm').style.display='none';el('loginForm').style.display='block'}
 function users(){return JSON.parse(localStorage.focusUsers||'{}')}
 function signup(){let u=users();
-let fn=el('fullname').value.trim(),id=el('uid').value.trim(),pw=el('pass').value;
+let fn=el('fullname').value.trim(),id=el('suid').value.trim(),pw=el('spass').value;
 if(!fn||!id||!pw)return alert('Fill name, username and password');
 if(u[id])return alert('Username already taken, tap Log In');
 u[id]={name:fn,pass:pw};localStorage.focusUsers=JSON.stringify(u);openApp(id)}
 function login(){let u=users();let id=el('uid').value.trim(),pw=el('pass').value;
-if(!u[id])return alert('Username not found. Please Sign Up');
+if(!u[id])return alert('Username not found. Please Create Account');
 if(u[id].pass!==pw)return alert('Wrong password');openApp(id)}
 function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
