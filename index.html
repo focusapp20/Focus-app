@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="en-US"><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FOCUS</title><meta name="theme-color" content="#0a0618">
 <style>body{margin:0;font-family:Arial;background:#0a0618;color:#fff}
-header{background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);padding:26px;text-align:center}
-header h1{margin:0;font-size:46px;letter-spacing:7px}
+header{background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);padding:20px;text-align:center;position:relative}
+header h1{margin:0;font-size:42px;letter-spacing:7px}
+.back{position:absolute;left:14px;top:16px;background:rgba(0,0,0,.35);border:1px solid #fff;border-radius:50%;width:46px;height:46px;font-size:22px;color:#fff}
 .card{background:#17102b;margin:14px;padding:16px;border-radius:22px;line-height:1.6;border:1px solid #3a2566}
 input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;background:#120a26;color:#fff;margin:6px 0;font-size:16px}
 button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
@@ -25,6 +26,8 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 .filters button{background:rgba(20,10,45,.6);border:1px solid #8a5cff}
 .page{display:none;padding-bottom:30px}
 .story img{width:100%;border-radius:18px;margin:8px 0}
+#enableCam{position:absolute;top:42%;left:0;right:0;text-align:center}
+#enableCam button{font-size:18px;padding:16px 26px}
 </style></head><body>
 
 <div id="loginPage">
@@ -42,13 +45,15 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 <p><button onclick="signup()" data-t="signup">Sign Up</button>
 <button onclick="login()" data-t="login">Log In</button></p>
 <p data-t="privacy">🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 4</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 5</p>
 </div></div>
 
 <div id="cameraPage">
 <video id="cam" autoplay playsinline muted></video>
 <img id="photo" style="display:none">
 <canvas id="cv" style="display:none"></canvas>
+<div id="enableCam"><button onclick="allowAll()">📸 Enable Camera & Mic</button>
+<p>Allow only one time</p></div>
 <div class="top"><div class="glass" onclick="showPage('profilePage')">👤</div>
 <div class="logo">FOCUS</div><div class="glass">🔍</div></div>
 <div class="rings">
@@ -60,7 +65,6 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 </div>
 <div class="side">
 <div><div class="glass" onclick="switchCam()">🔄</div><small data-t="flip">Flip</small></div>
-<div><div class="glass" onclick="allowAll()">🎤</div><small data-t="mic">Mic</small></div>
 <div><div class="glass" onclick="nextFilter()">✨</div><small data-t="filter">Filter</small></div>
 </div>
 <div class="bottom">
@@ -87,19 +91,17 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 </div></div>
 
 <div id="chatPage" class="page">
-<header><h1>FOCUS</h1><p data-t="connect">Connect</p></header>
-<div class="card"><p data-t="chatSoon">Chat and audio/video calls are coming with the server. Please allow camera and microphone first.</p>
+<header><button class="back" onclick="backCam()">⬅</button><h1>FOCUS</h1><p data-t="connect">Connect</p></header>
+<div class="card"><p data-t="chatSoon">Chat and audio/video calls are coming with the server.</p>
 <button onclick="allowAll()">📞 <span data-t="audio">Audio Call</span></button>
-<button onclick="allowAll()">📹 <span data-t="video">Video Call</span></button>
-<p><button onclick="backCam()" data-t="back">⬅ Back to Camera</button></p></div></div>
+<button onclick="allowAll()">📹 <span data-t="video">Video Call</span></button></div></div>
 
 <div id="storiesPage" class="page">
-<header><h1>FOCUS</h1><p data-t="watch">Watch</p></header>
-<div class="card story" id="feed"></div>
-<div class="card"><button onclick="backCam()" data-t="back">⬅ Back to Camera</button></div></div>
+<header><button class="back" onclick="backCam()">⬅</button><h1>FOCUS</h1><p data-t="watch">Watch</p></header>
+<div class="card story" id="feed"></div></div>
 
 <div id="profilePage" class="page">
-<header><h1>FOCUS</h1><p id="welcome"></p></header>
+<header><button class="back" onclick="backCam()">⬅</button><h1>FOCUS</h1><p id="welcome"></p></header>
 <div class="card"><h3 data-t="about">About FOCUS</h3>
 <p data-t="aboutText">Meet friends, share HD photos and stories, watch reels, chat and talk face to face on audio and video calls, with full privacy.</p>
 <label>🌐 Language</label>
@@ -107,8 +109,7 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 <option value="en">English (US)</option><option value="hi">Hindi</option>
 <option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option>
 </select>
-<p><button onclick="logout()" data-t="logout">Log Out</button>
-<button onclick="backCam()" data-t="back">⬅ Back to Camera</button></p></div>
+<p><button onclick="logout()" data-t="logout">Log Out</button></p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3>
 <p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms & Conditions</h3>
@@ -117,12 +118,12 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 
 <script>
 const T={
-en:{account:"Create Account / Log In",signup:"Sign Up",login:"Log In",privacy:"🔒 Never share your password. With a private account, only your friends can see your photos.",flip:"Flip",mic:"Mic",filter:"Filter",story:"Story",connect:"Connect",watch:"Watch",chatSoon:"Chat and audio/video calls are coming with the server. Please allow camera and microphone first.",audio:"Audio Call",video:"Video Call",back:"⬅ Back to Camera",about:"About FOCUS",aboutText:"Meet friends, share HD photos and stories, watch reels, chat and talk face to face on audio and video calls, with full privacy.",logout:"Log Out"},
-hi:{account:"Account Banao / Login Karo",signup:"Sign Up Karo",login:"Login Karo",privacy:"🔒 Password kisi ko na dein. Private account sirf dost dekh sakte hain.",flip:"Badlo",mic:"Mic",filter:"Filter",story:"Story",connect:"Connect",watch:"Watch",chatSoon:"Chat aur audio/video call server ke saath aa raha hai. Pehle camera aur mic allow karein.",audio:"Audio Call",video:"Video Call",back:"⬅ Camera Par Wapas",about:"FOCUS ke baare me",aboutText:"Doston se milein, HD photo aur story share karein, reels dekhein, chat aur audio-video call par aamne saamne baat karein, poori privacy ke saath.",logout:"Logout"},
-ar:{account:"إنشاء حساب / تسجيل الدخول",signup:"إنشاء حساب",login:"تسجيل الدخول",privacy:"🔒 لا تشارك كلمة المرور. الحساب الخاص يراه الأصدقاء فقط.",flip:"قلب",mic:"ميكروفون",filter:"فلتر",story:"قصة",connect:"تواصل",watch:"شاهد",chatSoon:"المحادثة والمكالمات قادمة مع الخادم. اسمح بالكاميرا والميكروفون أولا.",audio:"مكالمة صوتية",video:"مكالمة فيديو",back:"⬅ العودة إلى الكاميرا",about:"حول FOCUS",aboutText:"قابل الأصدقاء وشارك الصور والقصص وتحدث وجها لوجه بخصوصية كاملة.",logout:"تسجيل الخروج"},
-bn:{account:"অ্যাকাউন্ট তৈরি / লগ ইন",signup:"সাইন আপ",login:"লগ ইন",privacy:"🔒 পাসওয়ার্ড কাউকে দেবেন না। প্রাইভেট অ্যাকাউন্ট শুধু বন্ধুরা দেখতে পারে।",flip:"বদলান",mic:"মাইক",filter:"ফিল্টার",story:"স্টোরি",connect:"Connect",watch:"Watch",chatSoon:"চ্যাট ও কল সার্ভারের সঙ্গে আসছে। আগে ক্যামেরা ও মাইক অনুমতি দিন।",audio:"অডিও কল",video:"ভিডিও কল",back:"⬅ ক্যামেরায় ফিরুন",about:"FOCUS সম্পর্কে",aboutText:"বন্ধুদের সঙ্গে দেখা করুন, ছবি ও স্টোরি শেয়ার করুন, সম্পূর্ণ গোপনীয়তায় কথা বলুন।",logout:"লগ আউট"},
-ur:{account:"اکاؤنٹ بنائیں / لاگ ان",signup:"سائن اپ",login:"لاگ ان",privacy:"🔒 پاس ورڈ کسی کو نہ دیں۔ پرائیویٹ اکاؤنٹ صرف دوست دیکھ سکتے ہیں۔",flip:"بدلیں",mic:"مائیک",filter:"فلٹر",story:"اسٹوری",connect:"Connect",watch:"Watch",chatSoon:"چیٹ اور کال سرور کے ساتھ آ رہی ہے۔ پہلے کیمرہ اور مائیک کی اجازت دیں۔",audio:"آڈیو کال",video:"ویڈیو کال",back:"⬅ کیمرے پر واپس",about:"FOCUS کے بارے میں",aboutText:"دوستوں سے ملیں، تصاویر اور اسٹوری شیئر کریں، مکمل پرائیویسی کے ساتھ بات کریں۔",logout:"لاگ آؤٹ"}};
-let filter='none',lastPhoto='',facing='user';
+en:{account:"Create Account / Log In",signup:"Sign Up",login:"Log In",privacy:"🔒 Never share your password. With a private account, only your friends can see your photos.",flip:"Flip",filter:"Filter",story:"Story",connect:"Connect",watch:"Watch",chatSoon:"Chat and audio/video calls are coming with the server.",audio:"Audio Call",video:"Video Call",about:"About FOCUS",aboutText:"Meet friends, share HD photos and stories, watch reels, chat and talk face to face on audio and video calls, with full privacy.",logout:"Log Out"},
+hi:{account:"Account Banao / Login Karo",signup:"Sign Up Karo",login:"Login Karo",privacy:"🔒 Password kisi ko na dein. Private account sirf dost dekh sakte hain.",flip:"Badlo",filter:"Filter",story:"Story",connect:"Connect",watch:"Watch",chatSoon:"Chat aur audio/video call server ke saath aa raha hai.",audio:"Audio Call",video:"Video Call",about:"FOCUS ke baare me",aboutText:"Doston se milein, HD photo aur story share karein, reels dekhein, chat aur audio-video call par aamne saamne baat karein, poori privacy ke saath.",logout:"Logout"},
+ar:{account:"إنشاء حساب / تسجيل الدخول",signup:"إنشاء حساب",login:"تسجيل الدخول",privacy:"🔒 لا تشارك كلمة المرور. الحساب الخاص يراه الأصدقاء فقط.",flip:"قلب",filter:"فلتر",story:"قصة",connect:"تواصل",watch:"شاهد",chatSoon:"المحادثة والمكالمات قادمة مع الخادم.",audio:"مكالمة صوتية",video:"مكالمة فيديو",about:"حول FOCUS",aboutText:"قابل الأصدقاء وشارك الصور والقصص وتحدث وجها لوجه بخصوصية كاملة.",logout:"تسجيل الخروج"},
+bn:{account:"অ্যাকাউন্ট তৈরি / লগ ইন",signup:"সাইন আপ",login:"লগ ইন",privacy:"🔒 পাসওয়ার্ড কাউকে দেবেন না। প্রাইভেট অ্যাকাউন্ট শুধু বন্ধুরা দেখতে পারে।",flip:"বদলান",filter:"ফিল্টার",story:"স্টোরি",connect:"Connect",watch:"Watch",chatSoon:"চ্যাট ও কল সার্ভারের সঙ্গে আসছে।",audio:"অডিও কল",video:"ভিডিও কল",about:"FOCUS সম্পর্কে",aboutText:"বন্ধুদের সঙ্গে দেখা করুন, ছবি ও স্টোরি শেয়ার করুন, সম্পূর্ণ গোপনীয়তায় কথা বলুন।",logout:"লগ আউট"},
+ur:{account:"اکاؤنٹ بنائیں / لاگ ان",signup:"سائن اپ",login:"لاگ ان",privacy:"🔒 پاس ورڈ کسی کو نہ دیں۔ پرائیویٹ اکاؤنٹ صرف دوست دیکھ سکتے ہیں۔",flip:"بدلیں",filter:"فلٹر",story:"اسٹوری",connect:"Connect",watch:"Watch",chatSoon:"چیٹ اور کال سرور کے ساتھ آ رہی ہے۔",audio:"آڈیو کال",video:"ویڈیو کال",about:"FOCUS کے بارے میں",aboutText:"دوستوں سے ملیں، تصاویر اور اسٹوری شیئر کریں، مکمل پرائیویسی کے ساتھ بات کریں۔",logout:"لاگ آؤٹ"}};
+let filter='none',lastPhoto='',facing='user',stream=null;
 function el(id){return document.getElementById(id)}
 function setLang(l){localStorage.focusLang=l;el('lang').value=l;
 document.querySelectorAll('[data-t]').forEach(e=>{if(T[l][e.dataset.t])e.innerText=T[l][e.dataset.t]})}
@@ -131,31 +132,33 @@ function signup(){let u=users();
 let fn=el('fullname').value.trim(),id=el('uid').value.trim(),pw=el('pass').value;
 if(!fn||!id||!pw)return alert('Fill name, username and password');
 if(u[id])return alert('Username already taken, tap Log In');
-u[id]={name:fn,pass:pw};
-localStorage.focusUsers=JSON.stringify(u);openApp(id)}
-function login(){let u=users();
-let id=el('uid').value.trim(),pw=el('pass').value;
+u[id]={name:fn,pass:pw};localStorage.focusUsers=JSON.stringify(u);openApp(id)}
+function login(){let u=users();let id=el('uid').value.trim(),pw=el('pass').value;
 if(!u[id])return alert('Username not found. Please Sign Up');
-if(u[id].pass!==pw)return alert('Wrong password');
-openApp(id)}
+if(u[id].pass!==pw)return alert('Wrong password');openApp(id)}
 function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('cameraPage').style.display='block';
-el('welcome').innerText='👋 '+users()[id].name+' (@'+id+')';allowAll();show()}
+el('welcome').innerText='👋 '+users()[id].name+' (@'+id+')';show();checkPermission()}
+function checkPermission(){if(localStorage.focusCamAllowed=='yes')allowAll()}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function showPage(id){el('cameraPage').style.display='none';
 document.querySelectorAll('.page').forEach(p=>p.style.display='none');
 el(id).style.display='block';show()}
 function backCam(){document.querySelectorAll('.page').forEach(p=>p.style.display='none');
 el('cameraPage').style.display='block'}
-function allowAll(){navigator.mediaDevices.getUserMedia({
+function allowAll(){if(stream){el('enableCam').style.display='none';return}
+navigator.mediaDevices.getUserMedia({
 video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:true})
-.then(s=>el('cam').srcObject=s).catch(()=>alert('Please tap Allow for camera and microphone'))}
-function switchCam(){facing=facing=='user'?'environment':'user';allowAll()}
+.then(s=>{stream=s;el('cam').srcObject=s;
+localStorage.focusCamAllowed='yes';el('enableCam').style.display='none'})
+.catch(()=>alert('Please tap Allow for camera and microphone'))}
+function switchCam(){facing=facing=='user'?'environment':'user';
+if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}allowAll()}
 function setFilter(f){filter=f;el('cam').style.filter=f}
 let fi=0;function nextFilter(){let f=['none','brightness(1.15) saturate(1.2)','brightness(1.25) saturate(1.4)','sepia(.35) brightness(1.1)','grayscale(1)'];
 fi=(fi+1)%f.length;setFilter(f[fi])}
 function takePhoto(){let cam=el('cam'),cv=el('cv');
-if(!cam.videoWidth)return alert('Allow camera first');
+if(!cam.videoWidth)return alert('Tap Enable Camera first');
 cv.width=cam.videoWidth;cv.height=cam.videoHeight;
 let x=cv.getContext('2d');x.filter=filter;x.drawImage(cam,0,0);
 let txt=el('text').value;
