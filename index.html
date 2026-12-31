@@ -60,6 +60,10 @@ nav small{display:block;font-size:11px;text-align:center}
 .sample{height:300px;background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:80px}
 .callInfo{position:absolute;top:70px;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000}
 .endCall{background:#e02424;font-size:18px;padding:16px 26px}
+.bubbleMe{background:linear-gradient(135deg,#7b2ff7,#f107a3);padding:10px 14px;border-radius:18px 18px 4px 18px;margin:8px 0 8px auto;max-width:75%;width:fit-content}
+.bubbleThem{background:#241547;padding:10px 14px;border-radius:18px 18px 18px 4px;margin:8px auto 8px 0;max-width:75%;width:fit-content}
+.chatBar{display:flex;gap:8px;align-items:center;margin:14px}
+.chatBar input{flex:1}
 </style></head><body>
 
 <div id="loginPage">
@@ -86,7 +90,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 18</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 19</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -144,6 +148,17 @@ nav small{display:block;font-size:11px;text-align:center}
 <div id="chatPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>💬 Messages</p></header>
 <div class="card"><h3>Mere Dost</h3><div id="friendList"></div></div>
+</div>
+
+<div id="talkPage" class="page">
+<div class="topbar"><button class="back2" onclick="showPage('chatPage')">⬅</button>
+<div class="avatar" id="talkEmoji">🌸</div><b id="talkName"></b><div class="sp"></div>
+<span class="icons"><span id="talkAudio">📞</span><span id="talkVideo">📹</span></span></div>
+<div class="card" id="chatBox"></div>
+<div class="chatBar">
+<input id="chatInput" placeholder="Message likho...">
+<button onclick="sendChat()">Bhejo ➤</button>
+</div>
 </div>
 
 <div id="profilePage" class="page">
@@ -242,7 +257,7 @@ nav small{display:block;font-size:11px;text-align:center}
 </div></div>
 
 <script>
-let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null;
+let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null,talkId='';
 const PEOPLE=[
 {id:'rahul',name:'Rahul Kumar',emoji:'😊',bio:'Fitness aur dosti dono pasand',city:'Patna, India',work:'Gym Trainer',hobby:'Gym, Music'},
 {id:'sana',name:'Sana Khan',emoji:'🌸',bio:'Photo lena mera shauk hai',city:'Lucknow, India',work:'Teacher',hobby:'Photography, Travel'},
@@ -266,6 +281,8 @@ function rel(){return JSON.parse(localStorage.focusRel||'{}')}
 function saveRel(r){localStorage.focusRel=JSON.stringify(r)}
 function acts(){return JSON.parse(localStorage.focusActs||'{}')}
 function saveActs(a){localStorage.focusActs=JSON.stringify(a)}
+function chats(){return JSON.parse(localStorage.focusChats||'{}')}
+function saveChats(c){localStorage.focusChats=JSON.stringify(c)}
 function idb(){return new Promise(function(res,rej){
 let r=indexedDB.open('focusDB',1);
 r.onupgradeneeded=function(){r.result.createObjectStore('files')};
@@ -300,12 +317,30 @@ return personHTML(p,btn)}).join('')
 el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length;
 let friends=PEOPLE.filter(p=>r[p.id]=='friend');
 el('friendList').innerHTML=friends.length?friends.map(p=>personHTML(p,
-'<button class="smallBtn" onclick="alert(\'💬 Chat server ke saath aa raha hai\')">💬 Chat</button>'+
+'<button class="smallBtn" onclick="openChat(\''+p.id+'\')">💬 Chat</button>'+
 '<button class="smallBtn" onclick="startCall(\''+p.id+'\',false)">📞 Audio</button>'+
 '<button class="smallBtn" onclick="startCall(\''+p.id+'\',true)">📹 Video</button>')).join('')
 :'<p>Abhi koi dost nahi hai. Home par New wali ring dabakar dost banao, phir yaha Chat aur Call aayega.</p>'}
 function addFriend(id){let r=rel();r[id]='sent';saveRel(r);renderPeople()}
 function answerReq(id,ans){let r=rel();r[id]=ans;saveRel(r);renderPeople()}
+function openChat(id){talkId=id;
+let p=PEOPLE.find(x=>x.id==id);
+el('talkName').innerText=p.name;
+el('talkEmoji').innerText=p.emoji;
+el('talkAudio').onclick=function(){startCall(id,false)};
+el('talkVideo').onclick=function(){startCall(id,true)};
+showPage('talkPage');renderChat()}
+function renderChat(){let c=chats(),list=c[talkId]||[];
+el('chatBox').innerHTML=list.length?list.map(m=>
+'<div class="'+(m.me?'bubbleMe':'bubbleThem')+'">'+m.txt+'</div>').join('')
+:'<p style="text-align:center;opacity:.7">Pehla message bhejo 👋</p>'}
+function sendChat(){let txt=el('chatInput').value.trim();if(!txt)return;
+let c=chats();c[talkId]=c[talkId]||[];
+c[talkId].push({me:true,txt:txt});saveChats(c);
+el('chatInput').value='';renderChat();
+setTimeout(function(){let c2=chats();
+c2[talkId].push({me:false,txt:'Haan, bilkul 😊 Aur batao, kaise ho?'});
+saveChats(c2);if(el('talkPage').style.display=='block')renderChat()},1200)}
 function startCall(id,video){let p=PEOPLE.find(x=>x.id==id);
 el('callName').innerText=p.name;
 el('callEmoji').innerText=p.emoji;
