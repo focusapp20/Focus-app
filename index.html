@@ -8,13 +8,16 @@ input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;
 button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
 #cameraPage{position:fixed;inset:0;background:#000;display:none}
 #cam,#photo{width:100%;height:100%;object-fit:cover}
-.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:16px}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px}
 .glass{background:rgba(20,10,45,.55);border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px}
 .logo{font-weight:bold;letter-spacing:5px;font-size:26px;background:linear-gradient(90deg,#b26bff,#ff2fb3,#00c2ff);-webkit-background-clip:text;color:transparent}
-.side{position:absolute;right:14px;top:120px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.rings{position:absolute;top:76px;left:0;right:0;display:flex;gap:14px;overflow-x:auto;padding:6px 14px}
+.ringItem{text-align:center;font-size:11px}
+.ringItem div{width:56px;height:56px;border-radius:50%;background:rgba(20,10,45,.6);border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:24px}
+.side{position:absolute;right:14px;top:170px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .side small{display:block;font-size:11px;margin-top:3px}
 .bottom{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:16px 12px 20px;background:linear-gradient(transparent,rgba(10,6,24,.92));border-radius:34px 34px 0 0}
-.ring{width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,.12);border:7px solid transparent;background-clip:padding-box;box-shadow:0 0 0 5px #f107a3,0 0 26px #7b2ff7}
+.capture{width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:0 0 0 5px #f107a3,0 0 26px #7b2ff7;border:0}
 .tabs{display:flex;justify-content:space-around;margin-top:16px;font-weight:bold}
 .tabs span{opacity:.7;padding:6px 16px;border-radius:20px}
 .tabs .on{opacity:1;background:linear-gradient(135deg,#7b2ff7,#f107a3)}
@@ -33,7 +36,7 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 <option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option>
 </select>
 <h3 data-t="account">Create Account / Log In</h3>
-<input id="name" placeholder="Full name">
+<input id="fullname" placeholder="Full name">
 <input id="uid" placeholder="Username">
 <input id="pass" type="password" placeholder="Password">
 <p><button onclick="signup()" data-t="signup">Sign Up</button>
@@ -47,6 +50,13 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 <canvas id="cv" style="display:none"></canvas>
 <div class="top"><div class="glass" onclick="showPage('profilePage')">👤</div>
 <div class="logo">FOCUS</div><div class="glass">🔍</div></div>
+<div class="rings">
+<div class="ringItem"><div>➕</div>Your Story</div>
+<div class="ringItem"><div>😊</div>Friends</div>
+<div class="ringItem"><div>🌸</div>New</div>
+<div class="ringItem"><div>🎬</div>Reels</div>
+<div class="ringItem"><div>🔥</div>Trending</div>
+</div>
 <div class="side">
 <div><div class="glass" onclick="switchCam()">🔄</div><small data-t="flip">Flip</small></div>
 <div><div class="glass" onclick="allowAll()">🎤</div><small data-t="mic">Mic</small></div>
@@ -65,7 +75,7 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 <input id="text" placeholder="Add text..." style="width:80%">
 <div>
 <button onclick="showPage('chatPage')">💬</button>
-<button class="ring" onclick="takePhoto()"></button>
+<button class="capture" onclick="takePhoto()"></button>
 <button onclick="addStory()" data-t="story">Story</button>
 </div>
 <div class="tabs">
@@ -116,9 +126,9 @@ function setLang(l){localStorage.focusLang=l;lang.value=l;
 document.querySelectorAll('[data-t]').forEach(e=>{if(T[l][e.dataset.t])e.innerText=T[l][e.dataset.t]})}
 function users(){return JSON.parse(localStorage.focusUsers||'{}')}
 function signup(){let u=users();
-if(!name.value||!uid.value||!pass.value)return alert('Fill name, username and password');
+if(!fullname.value||!uid.value||!pass.value)return alert('Fill name, username and password');
 if(u[uid.value])return alert('Username already taken');
-u[uid.value]={name:name.value,pass:pass.value};
+u[uid.value]={name:fullname.value,pass:pass.value};
 localStorage.focusUsers=JSON.stringify(u);openApp(uid.value)}
 function login(){let u=users();
 if(!u[uid.value])return alert('Username not found. Please Sign Up');
