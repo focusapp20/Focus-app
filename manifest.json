@@ -1,0 +1,15 @@
+{
+  "name": "FOCUS",
+  "short_name": "FOCUS",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0618",
+  "theme_color": "#0a0618",
+  "icons": [
+    {
+      "src": "E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
