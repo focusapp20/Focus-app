@@ -1,9 +1,10 @@
 <!DOCTYPE html><html lang="en-US"><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FOCUS</title><meta name="theme-color" content="#0a0618">
 <style>body{margin:0;font-family:Arial;background:#0a0618;color:#fff;padding-bottom:76px}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;background:#0a0618;z-index:5}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;background:#0a0618;z-index:5}
+.topbar .sp{flex:1}
 .logo{font-weight:bold;letter-spacing:5px;font-size:28px;background:linear-gradient(90deg,#b26bff,#ff2fb3,#00c2ff);-webkit-background-clip:text;color:transparent}
-.icons{font-size:26px}.icons span{margin-left:8px;padding:10px}
+.icons{font-size:26px}.icons span{padding:10px}
 .rings{display:flex;gap:16px;overflow-x:auto;padding:8px 16px}
 .ringItem{text-align:center;font-size:12px;min-width:68px}
 .ringItem div{width:62px;height:62px;border-radius:50%;background:#1d1238;border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto}
@@ -20,6 +21,7 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 header{background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);padding:20px;text-align:center;position:relative}
 header h1{margin:0;font-size:42px;letter-spacing:7px}
 .back{position:absolute;left:14px;top:16px;background:rgba(0,0,0,.35);border:1px solid #fff;border-radius:50%;width:46px;height:46px;font-size:22px;color:#fff}
+.back2{background:#1d1238;border:1px solid #8a5cff;border-radius:50%;width:44px;height:44px;font-size:20px;color:#fff}
 nav{position:fixed;bottom:0;left:0;right:0;background:#120a26;display:flex;justify-content:space-around;align-items:center;padding:10px;border-top:1px solid #3a2566;font-size:26px;z-index:5}
 nav small{display:block;font-size:11px;text-align:center}
 .plus{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
@@ -61,12 +63,12 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 9</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 10</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
-<div class="topbar"><div class="logo">FOCUS</div>
+<div class="topbar"><div class="logo">FOCUS</div><div class="sp"></div>
 <div class="icons"><span onclick="showPage('notifyPage')">❤️</span><span onclick="showPage('chatPage')">💬</span></div></div>
 <div class="rings">
 <div class="ringItem" onclick="openCamera()"><div>➕</div>Your Story</div>
@@ -104,13 +106,13 @@ nav small{display:block;font-size:11px;text-align:center}
 </div>
 
 <div id="searchPage" class="page">
-<div class="topbar"><div class="logo">Search</div></div>
+<div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Search</div></div>
 <div class="card"><input placeholder="🔍 Search friends...">
 <p>👥 Friends search server ke saath aa raha hai.</p></div>
 </div>
 
 <div id="reelsPage" class="page">
-<div class="topbar"><div class="logo">Reels</div></div>
+<div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Reels</div></div>
 <div class="card"><h3>🎬 Reels</h3><p>Doston ki chhoti video yaha chalegi. Server judte hi video chalegi.</p></div>
 </div>
 
