@@ -1,33 +1,36 @@
 <!DOCTYPE html><html lang="en-US"><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FOCUS</title><meta name="theme-color" content="#0a0618">
-<style>body{margin:0;font-family:Arial;background:#0a0618;color:#fff}
+<style>body{margin:0;font-family:Arial;background:#0a0618;color:#fff;padding-bottom:76px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;background:#0a0618;z-index:5}
+.logo{font-weight:bold;letter-spacing:5px;font-size:28px;background:linear-gradient(90deg,#b26bff,#ff2fb3,#00c2ff);-webkit-background-clip:text;color:transparent}
+.icons{font-size:24px}.icons span{margin-left:16px}
+.rings{display:flex;gap:16px;overflow-x:auto;padding:8px 16px}
+.ringItem{text-align:center;font-size:12px;min-width:68px}
+.ringItem div{width:62px;height:62px;border-radius:50%;background:#1d1238;border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto}
+.card{background:#17102b;margin:14px;padding:16px;border-radius:22px;line-height:1.6;border:1px solid #3a2566}
+.post{margin:14px;background:#17102b;border-radius:22px;overflow:hidden;border:1px solid #3a2566}
+.postHead{display:flex;align-items:center;gap:10px;padding:12px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3);display:flex;align-items:center;justify-content:center;font-size:20px}
+.post img{width:100%;display:block}
+.postFoot{padding:12px;font-size:22px}.postFoot span{margin-right:16px}
+input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;background:#120a26;color:#fff;margin:6px 0;font-size:16px}
+button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
 header{background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);padding:20px;text-align:center;position:relative}
 header h1{margin:0;font-size:42px;letter-spacing:7px}
 .back{position:absolute;left:14px;top:16px;background:rgba(0,0,0,.35);border:1px solid #fff;border-radius:50%;width:46px;height:46px;font-size:22px;color:#fff}
-.card{background:#17102b;margin:14px;padding:16px;border-radius:22px;line-height:1.6;border:1px solid #3a2566}
-input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;background:#120a26;color:#fff;margin:6px 0;font-size:16px}
-button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
-#cameraPage{position:fixed;inset:0;background:#000;display:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#120a26;display:flex;justify-content:space-around;align-items:center;padding:10px;border-top:1px solid #3a2566;font-size:26px;z-index:5}
+nav small{display:block;font-size:11px;text-align:center}
+.plus{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
+.page{display:none}
+#cameraPage{position:fixed;inset:0;background:#000;display:none;z-index:10}
 #cam,#photo{width:100%;height:100%;object-fit:cover}
-.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px}
-.glass{background:rgba(20,10,45,.55);border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px}
-.logo{font-weight:bold;letter-spacing:5px;font-size:26px;background:linear-gradient(90deg,#b26bff,#ff2fb3,#00c2ff);-webkit-background-clip:text;color:transparent}
-.rings{position:absolute;top:76px;left:0;right:0;display:flex;gap:14px;overflow-x:auto;padding:6px 14px}
-.ringItem{text-align:center;font-size:11px}
-.ringItem div{width:56px;height:56px;border-radius:50%;background:rgba(20,10,45,.6);border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:24px}
-.side{position:absolute;right:14px;top:170px;display:flex;flex-direction:column;gap:14px;text-align:center}
-.side small{display:block;font-size:11px;margin-top:3px}
-.bottom{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:16px 12px 20px;background:linear-gradient(transparent,rgba(10,6,24,.92));border-radius:34px 34px 0 0}
-.capture{width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:0 0 0 5px #f107a3,0 0 26px #7b2ff7;border:0}
-.tabs{display:flex;justify-content:space-around;margin-top:16px;font-weight:bold}
-.tabs span{opacity:.7;padding:6px 16px;border-radius:20px}
-.tabs .on{opacity:1;background:linear-gradient(135deg,#7b2ff7,#f107a3)}
+.camTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:16px;font-size:26px}
+.glass{background:rgba(20,10,45,.55);border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+.camBottom{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:18px;background:linear-gradient(transparent,rgba(10,6,24,.92))}
+.capture{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:0 0 0 5px #f107a3,0 0 26px #7b2ff7;border:0}
 .filters{overflow-x:auto;white-space:nowrap;margin:8px}
 .filters button{background:rgba(20,10,45,.6);border:1px solid #8a5cff}
-.page{display:none;padding-bottom:30px}
-.story img{width:100%;border-radius:18px;margin:8px 0}
 #enableCam{position:absolute;top:42%;left:0;right:0;text-align:center}
-#enableCam button{font-size:18px;padding:16px 26px}
 </style></head><body>
 
 <div id="loginPage">
@@ -45,29 +48,73 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 <p><button onclick="signup()" data-t="signup">Sign Up</button>
 <button onclick="login()" data-t="login">Log In</button></p>
 <p data-t="privacy">🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 5</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 6</p>
 </div></div>
 
-<div id="cameraPage">
-<video id="cam" autoplay playsinline muted></video>
-<img id="photo" style="display:none">
-<canvas id="cv" style="display:none"></canvas>
-<div id="enableCam"><button onclick="allowAll()">📸 Enable Camera & Mic</button>
-<p>Allow only one time</p></div>
-<div class="top"><div class="glass" onclick="showPage('profilePage')">👤</div>
-<div class="logo">FOCUS</div><div class="glass">🔍</div></div>
+<div id="mainApp" style="display:none">
+<div id="homePage" class="page">
+<div class="topbar"><div class="logo">FOCUS</div>
+<div class="icons"><span>❤️</span><span onclick="showPage('chatPage')">💬</span></div></div>
 <div class="rings">
 <div class="ringItem"><div>➕</div>Your Story</div>
 <div class="ringItem"><div>😊</div>Friends</div>
 <div class="ringItem"><div>🌸</div>New</div>
 <div class="ringItem"><div>🎬</div>Reels</div>
 <div class="ringItem"><div>🔥</div>Trending</div>
+<div class="ringItem"><div>⭐</div>Stars</div>
 </div>
-<div class="side">
-<div><div class="glass" onclick="switchCam()">🔄</div><small data-t="flip">Flip</small></div>
-<div><div class="glass" onclick="nextFilter()">✨</div><small data-t="filter">Filter</small></div>
+<div id="feed"></div>
 </div>
-<div class="bottom">
+
+<div id="searchPage" class="page">
+<div class="topbar"><div class="logo">Search</div></div>
+<div class="card"><input placeholder="🔍 Search friends...">
+<p>👥 Friends search server ke saath aa raha hai.</p></div>
+</div>
+
+<div id="reelsPage" class="page">
+<div class="topbar"><div class="logo">Reels</div></div>
+<div class="card"><h3>🎬 Reels</h3><p>Doston ki reels yaha dikhengi. Server judte hi video chalegi.</p></div>
+</div>
+
+<div id="chatPage" class="page">
+<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>Messages</p></header>
+<div class="card"><p>💬 Chat aur audio/video call server ke saath aa raha hai.</p></div>
+</div>
+
+<div id="profilePage" class="page">
+<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p id="welcome"></p></header>
+<div class="card"><h3>About FOCUS</h3>
+<p>Meet friends, share HD photos and stories, watch reels, chat and talk face to face on audio and video calls, with full privacy.</p>
+<label>🌐 Language</label>
+<select onchange="setLang(this.value)">
+<option value="en">English (US)</option><option value="hi">Hindi</option>
+<option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option>
+</select>
+<p><button onclick="logout()">Log Out</button></p></div>
+<div class="card"><h3>🔒 Privacy Policy</h3>
+<p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
+<div class="card"><h3>📜 Terms & Conditions</h3>
+<p>Post only your own photos and videos. Do not post anything harmful or harass anyone, or your account may be closed. Never share your password. Use Report for bad posts and Block for people who bother you.</p></div>
+</div>
+
+<nav>
+<div onclick="showPage('homePage')">🏠<small>Home</small></div>
+<div onclick="showPage('searchPage')">🔍<small>Search</small></div>
+<div class="plus" onclick="openCamera()">＋</div>
+<div onclick="showPage('reelsPage')">🎬<small>Reels</small></div>
+<div onclick="showPage('profilePage')">👤<small>Profile</small></div>
+</nav>
+</div>
+
+<div id="cameraPage">
+<video id="cam" autoplay playsinline muted></video>
+<img id="photo" style="display:none">
+<canvas id="cv" style="display:none"></canvas>
+<div id="enableCam"><button onclick="allowAll()">📸 Enable Camera & Mic</button><p>Allow only one time</p></div>
+<div class="camTop"><div class="glass" onclick="closeCamera()">⬅</div>
+<div class="glass" onclick="switchCam()">🔄</div></div>
+<div class="camBottom">
 <div class="filters">
 <button onclick="setFilter('none')">Normal</button>
 <button onclick="setFilter('brightness(1.15) contrast(1.05) saturate(1.2)')">✨ Beauty</button>
@@ -78,51 +125,18 @@ button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;pa
 <button onclick="setFilter('grayscale(1)')">B/W</button>
 </div>
 <input id="text" placeholder="Add text..." style="width:80%">
-<div>
-<button onclick="showPage('chatPage')">💬</button>
-<button class="capture" onclick="takePhoto()"></button>
-<button onclick="addStory()" data-t="story">Story</button>
-</div>
-<div class="tabs">
-<span onclick="showPage('chatPage')" data-t="connect">Connect</span>
-<span class="on">FOCUS</span>
-<span onclick="showPage('storiesPage')" data-t="watch">Watch</span>
-</div>
+<div><button class="capture" onclick="takePhoto()"></button></div>
+<p><button onclick="addStory()">⏰ Add to Story</button>
+<button onclick="closeCamera()">⬅ Back</button></p>
 </div></div>
-
-<div id="chatPage" class="page">
-<header><button class="back" onclick="backCam()">⬅</button><h1>FOCUS</h1><p data-t="connect">Connect</p></header>
-<div class="card"><p data-t="chatSoon">Chat and audio/video calls are coming with the server.</p>
-<button onclick="allowAll()">📞 <span data-t="audio">Audio Call</span></button>
-<button onclick="allowAll()">📹 <span data-t="video">Video Call</span></button></div></div>
-
-<div id="storiesPage" class="page">
-<header><button class="back" onclick="backCam()">⬅</button><h1>FOCUS</h1><p data-t="watch">Watch</p></header>
-<div class="card story" id="feed"></div></div>
-
-<div id="profilePage" class="page">
-<header><button class="back" onclick="backCam()">⬅</button><h1>FOCUS</h1><p id="welcome"></p></header>
-<div class="card"><h3 data-t="about">About FOCUS</h3>
-<p data-t="aboutText">Meet friends, share HD photos and stories, watch reels, chat and talk face to face on audio and video calls, with full privacy.</p>
-<label>🌐 Language</label>
-<select onchange="setLang(this.value)">
-<option value="en">English (US)</option><option value="hi">Hindi</option>
-<option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option>
-</select>
-<p><button onclick="logout()" data-t="logout">Log Out</button></p></div>
-<div class="card"><h3>🔒 Privacy Policy</h3>
-<p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
-<div class="card"><h3>📜 Terms & Conditions</h3>
-<p>Post only your own photos and videos. Do not post anything harmful or harass anyone, or your account may be closed. Never share your password. Use Report for bad posts and Block for people who bother you.</p></div>
-</div>
 
 <script>
 const T={
-en:{account:"Create Account / Log In",signup:"Sign Up",login:"Log In",privacy:"🔒 Never share your password. With a private account, only your friends can see your photos.",flip:"Flip",filter:"Filter",story:"Story",connect:"Connect",watch:"Watch",chatSoon:"Chat and audio/video calls are coming with the server.",audio:"Audio Call",video:"Video Call",about:"About FOCUS",aboutText:"Meet friends, share HD photos and stories, watch reels, chat and talk face to face on audio and video calls, with full privacy.",logout:"Log Out"},
-hi:{account:"Account Banao / Login Karo",signup:"Sign Up Karo",login:"Login Karo",privacy:"🔒 Password kisi ko na dein. Private account sirf dost dekh sakte hain.",flip:"Badlo",filter:"Filter",story:"Story",connect:"Connect",watch:"Watch",chatSoon:"Chat aur audio/video call server ke saath aa raha hai.",audio:"Audio Call",video:"Video Call",about:"FOCUS ke baare me",aboutText:"Doston se milein, HD photo aur story share karein, reels dekhein, chat aur audio-video call par aamne saamne baat karein, poori privacy ke saath.",logout:"Logout"},
-ar:{account:"إنشاء حساب / تسجيل الدخول",signup:"إنشاء حساب",login:"تسجيل الدخول",privacy:"🔒 لا تشارك كلمة المرور. الحساب الخاص يراه الأصدقاء فقط.",flip:"قلب",filter:"فلتر",story:"قصة",connect:"تواصل",watch:"شاهد",chatSoon:"المحادثة والمكالمات قادمة مع الخادم.",audio:"مكالمة صوتية",video:"مكالمة فيديو",about:"حول FOCUS",aboutText:"قابل الأصدقاء وشارك الصور والقصص وتحدث وجها لوجه بخصوصية كاملة.",logout:"تسجيل الخروج"},
-bn:{account:"অ্যাকাউন্ট তৈরি / লগ ইন",signup:"সাইন আপ",login:"লগ ইন",privacy:"🔒 পাসওয়ার্ড কাউকে দেবেন না। প্রাইভেট অ্যাকাউন্ট শুধু বন্ধুরা দেখতে পারে।",flip:"বদলান",filter:"ফিল্টার",story:"স্টোরি",connect:"Connect",watch:"Watch",chatSoon:"চ্যাট ও কল সার্ভারের সঙ্গে আসছে।",audio:"অডিও কল",video:"ভিডিও কল",about:"FOCUS সম্পর্কে",aboutText:"বন্ধুদের সঙ্গে দেখা করুন, ছবি ও স্টোরি শেয়ার করুন, সম্পূর্ণ গোপনীয়তায় কথা বলুন।",logout:"লগ আউট"},
-ur:{account:"اکاؤنٹ بنائیں / لاگ ان",signup:"سائن اپ",login:"لاگ ان",privacy:"🔒 پاس ورڈ کسی کو نہ دیں۔ پرائیویٹ اکاؤنٹ صرف دوست دیکھ سکتے ہیں۔",flip:"بدلیں",filter:"فلٹر",story:"اسٹوری",connect:"Connect",watch:"Watch",chatSoon:"چیٹ اور کال سرور کے ساتھ آ رہی ہے۔",audio:"آڈیو کال",video:"ویڈیو کال",about:"FOCUS کے بارے میں",aboutText:"دوستوں سے ملیں، تصاویر اور اسٹوری شیئر کریں، مکمل پرائیویسی کے ساتھ بات کریں۔",logout:"لاگ آؤٹ"}};
+en:{account:"Create Account / Log In",signup:"Sign Up",login:"Log In",privacy:"🔒 Never share your password. With a private account, only your friends can see your photos."},
+hi:{account:"Account Banao / Login Karo",signup:"Sign Up Karo",login:"Login Karo",privacy:"🔒 Password kisi ko na dein. Private account sirf dost dekh sakte hain."},
+ar:{account:"إنشاء حساب / تسجيل الدخول",signup:"إنشاء حساب",login:"تسجيل الدخول",privacy:"🔒 لا تشارك كلمة المرور. الحساب الخاص يراه الأصدقاء فقط."},
+bn:{account:"অ্যাকাউন্ট তৈরি / লগ ইন",signup:"সাইন আপ",login:"লগ ইন",privacy:"🔒 পাসওয়ার্ড কাউকে দেবেন না।"},
+ur:{account:"اکاؤنٹ بنائیں / لاگ ان",signup:"سائن اپ",login:"لاگ ان",privacy:"🔒 پاس ورڈ کسی کو نہ دیں۔"}};
 let filter='none',lastPhoto='',facing='user',stream=null;
 function el(id){return document.getElementById(id)}
 function setLang(l){localStorage.focusLang=l;el('lang').value=l;
@@ -137,15 +151,15 @@ function login(){let u=users();let id=el('uid').value.trim(),pw=el('pass').value
 if(!u[id])return alert('Username not found. Please Sign Up');
 if(u[id].pass!==pw)return alert('Wrong password');openApp(id)}
 function openApp(id){localStorage.focusLogin=id;
-el('loginPage').style.display='none';el('cameraPage').style.display='block';
-el('welcome').innerText='👋 '+users()[id].name+' (@'+id+')';show();checkPermission()}
-function checkPermission(){if(localStorage.focusCamAllowed=='yes')allowAll()}
+el('loginPage').style.display='none';el('mainApp').style.display='block';
+el('welcome').innerText='👋 '+users()[id].name+' (@'+id+')';
+showPage('homePage')}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
-function showPage(id){el('cameraPage').style.display='none';
-document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.style.display='none');
 el(id).style.display='block';show()}
-function backCam(){document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-el('cameraPage').style.display='block'}
+function openCamera(){el('cameraPage').style.display='block';
+if(localStorage.focusCamAllowed=='yes')allowAll()}
+function closeCamera(){el('cameraPage').style.display='none';showPage('homePage')}
 function allowAll(){if(stream){el('enableCam').style.display='none';return}
 navigator.mediaDevices.getUserMedia({
 video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:true})
@@ -155,8 +169,6 @@ localStorage.focusCamAllowed='yes';el('enableCam').style.display='none'})
 function switchCam(){facing=facing=='user'?'environment':'user';
 if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}allowAll()}
 function setFilter(f){filter=f;el('cam').style.filter=f}
-let fi=0;function nextFilter(){let f=['none','brightness(1.15) saturate(1.2)','brightness(1.25) saturate(1.4)','sepia(.35) brightness(1.1)','grayscale(1)'];
-fi=(fi+1)%f.length;setFilter(f[fi])}
 function takePhoto(){let cam=el('cam'),cv=el('cv');
 if(!cam.videoWidth)return alert('Tap Enable Camera first');
 cv.width=cam.videoWidth;cv.height=cam.videoHeight;
@@ -171,11 +183,17 @@ setTimeout(()=>{el('photo').style.display='none';cam.style.display='block'},2500
 function addStory(){if(!lastPhoto)return alert('Take a photo first');
 let s=JSON.parse(localStorage.focusStories||'[]');
 s.push({img:lastPhoto,time:Date.now()});
-localStorage.focusStories=JSON.stringify(s);alert('✅ Story added');show()}
+localStorage.focusStories=JSON.stringify(s);alert('✅ Story added');closeCamera()}
 function show(){let s=JSON.parse(localStorage.focusStories||'[]');
 s=s.filter(x=>Date.now()-x.time<86400000);
 localStorage.focusStories=JSON.stringify(s);
-el('feed').innerHTML=s.slice().reverse().map(x=>'<img src="'+x.img+'"><p>❤️ Like &nbsp; 💬 Comment &nbsp; ↗️ Share</p><p><button onclick="alert(\'🚩 Reported\')">🚩 Report</button><button onclick="alert(\'⛔ Blocked\')">⛔ Block</button></p>').join('')||'<p>No stories yet</p>'}
+let me=localStorage.focusLogin||'you';
+el('feed').innerHTML=s.slice().reverse().map(x=>
+'<div class="post"><div class="postHead"><div class="avatar">👤</div><b>'+me+'</b></div>'+
+'<img src="'+x.img+'"><div class="postFoot"><span>❤️</span><span>💬</span><span>↗️</span></div>'+
+'<div style="padding:0 12px 12px"><button onclick="alert(\'🚩 Reported\')">🚩 Report</button>'+
+'<button onclick="alert(\'⛔ Blocked\')">⛔ Block</button></div></div>').join('')
+||'<div class="card"><h3>Welcome to FOCUS ✨</h3><p>Neeche beech wala ➕ dabao, photo lo aur story lagao. Tumhari post yaha dikhegi.</p></div>'}
 setLang(localStorage.focusLang||'en');
 if(localStorage.focusLogin&&users()[localStorage.focusLogin])openApp(localStorage.focusLogin);
 </script></body></html>
