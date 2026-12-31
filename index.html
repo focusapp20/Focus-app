@@ -4,6 +4,7 @@
 .topbar{display:flex;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;background:#0a0618;z-index:5}
 .topbar .sp{flex:1}
 .logo{font-weight:bold;letter-spacing:5px;font-size:28px;background:linear-gradient(90deg,#b26bff,#ff2fb3,#00c2ff);-webkit-background-clip:text;color:transparent}
+.logoMark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 16px #7b2ff7}
 .icons{font-size:26px}.icons span{padding:10px}
 .rings{display:flex;gap:16px;overflow-x:auto;padding:8px 16px}
 .ringItem{text-align:center;font-size:12px;min-width:68px}
@@ -26,6 +27,7 @@ input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;
 button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
 .bigBtn{width:100%;font-size:17px;padding:15px}
 .grey{background:#2a1a52}
+.red{background:#e02424}
 .smallBtn{padding:8px 14px;font-size:14px}
 .switch{text-align:center;color:#00c2ff;font-weight:bold;padding:12px}
 header{background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);padding:20px;text-align:center;position:relative}
@@ -67,7 +69,8 @@ nav small{display:block;font-size:11px;text-align:center}
 </style></head><body>
 
 <div id="loginPage">
-<header><h1>FOCUS</h1><p>Share Moments. Connect. Focus.</p></header>
+<header><div class="logoMark" style="margin:auto;width:72px;height:72px;font-size:40px" onclick="openAdmin()">👁️</div>
+<h1>FOCUS</h1><p>Share Moments. Connect. Focus.</p></header>
 <div class="card">
 <label>🌐 Language</label>
 <select id="lang" onchange="setLang(this.value)">
@@ -87,15 +90,15 @@ nav small{display:block;font-size:11px;text-align:center}
 <input id="suid" placeholder="Username">
 <input id="spass" type="password" placeholder="Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button>
-<div class="switch" onclick="showLogin()">Already have account? Log In</div>
+<div class="switch" onclick="showLogin()">Already have an account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 20</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 22</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
-<div class="topbar"><div class="logo">FOCUS</div><div class="sp"></div>
+<div class="topbar"><div class="logoMark" onclick="openAdmin()">👁️</div><div class="logo" onclick="openAdmin()">FOCUS</div><div class="sp"></div>
 <div class="icons"><span onclick="showPage('notifyPage')">❤️</span><span onclick="showPage('chatPage')">💬</span></div></div>
 <div class="rings">
 <div class="ringItem" onclick="openCreate()"><div id="yourRing">➕</div>Your Story</div>
@@ -108,46 +111,61 @@ nav small{display:block;font-size:11px;text-align:center}
 <div id="feed"></div>
 </div>
 
+<div id="adminPage" class="page">
+<header><button class="back" onclick="showPage('homePage')">⬅</button>
+<div class="logoMark" style="margin:auto">👁️</div><h1>FOCUS</h1><p>🛡️ Admin Panel</p></header>
+<div class="card"><h3>📊 Overview</h3><div id="adminStats"></div></div>
+<div class="card"><h3>👥 All Users</h3><div id="adminUsers"></div></div>
+<div class="card"><h3>🔑 Change a User Password</h3>
+<input id="adminTarget" placeholder="Username">
+<input id="adminNewPass" placeholder="New password">
+<button class="bigBtn" onclick="adminResetPass()">Change Password</button></div>
+<div class="card"><h3>🛡️ Change Admin Password</h3>
+<input id="adminPassInput" type="password" placeholder="New admin password">
+<button class="bigBtn" onclick="changeAdminPass()">Save Admin Password</button></div>
+<div class="card"><h3>🚩 Reports</h3><div id="adminReports"></div></div>
+</div>
+
 <div id="notifyPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>❤️ Notifications</p></header>
-<div class="card"><p>❤️ Kisi ne tumhari photo like ki to yaha dikhega.</p>
-<p>💬 Koi comment kare to yaha dikhega.</p>
-<p>👥 Koi dost bane to yaha dikhega.</p></div>
+<div class="card"><p>❤️ Likes on your photos will appear here.</p>
+<p>💬 Comments will appear here.</p>
+<p>👥 New friends will appear here.</p></div>
 </div>
 
 <div id="newPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>🌸 New Friends</p></header>
 <div class="card"><h3>👥 Friend Requests</h3><div id="requests"></div></div>
-<div class="card"><h3>🌸 Naye Log</h3><p>Naam dabakar profile dekho. Pasand aaye to Add Friend dabao.</p>
+<div class="card"><h3>🌸 Suggested for You</h3><p>Tap a name to view their profile. Tap Add Friend if you like their bio.</p>
 <div id="people"></div></div>
 </div>
 
 <div id="trendingPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>🔥 Trending</p></header>
-<div class="card"><p>Aaj sabse zyada dekhi gayi photo aur video yaha aayegi.</p>
-<p>🔥 Number 1 post</p><p>🔥 Number 2 post</p><p>🔥 Number 3 post</p></div>
+<div class="card"><p>The most viewed photos and videos today will appear here.</p>
+<p>🔥 Top post 1</p><p>🔥 Top post 2</p><p>🔥 Top post 3</p></div>
 </div>
 
 <div id="starsPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>⭐ Stars</p></header>
-<div class="card"><p>Jin logo ko sabse zyada pasand kiya jata hai, wo yaha dikhenge.</p></div>
+<div class="card"><p>The most loved creators will appear here.</p></div>
 </div>
 
 <div id="searchPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Search</div></div>
-<div class="card"><input placeholder="🔍 Search friends...">
-<p>👥 Friends search server ke saath aa raha hai.</p></div>
+<div class="card"><input placeholder="🔍 Search">
+<p>👥 Friend search is coming with the server.</p></div>
 </div>
 
 <div id="reelsPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Reels</div></div>
-<div class="card"><h3>🎬 Reels</h3><p>Doston ki chhoti video yaha chalegi.</p></div>
+<div class="card"><h3>🎬 Reels</h3><p>Short videos from your friends will play here.</p></div>
 <div id="reelFeed"></div>
 </div>
 
 <div id="chatPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>💬 Messages</p></header>
-<div class="card"><h3>Mere Dost</h3><div id="friendList"></div></div>
+<div class="card"><h3>My Friends</h3><div id="friendList"></div></div>
 </div>
 
 <div id="talkPage" class="page">
@@ -157,8 +175,8 @@ nav small{display:block;font-size:11px;text-align:center}
 <span class="icons"><span id="talkAudio">📞</span><span id="talkVideo">📹</span></span></div>
 <div class="card" id="chatBox"></div>
 <div class="chatBar">
-<input id="chatInput" placeholder="Message likho...">
-<button onclick="sendChat()">Bhejo ➤</button>
+<input id="chatInput" placeholder="Message...">
+<button onclick="sendChat()">Send ➤</button>
 </div>
 </div>
 
@@ -173,7 +191,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="card" style="text-align:center">
 <div class="dp" id="dpBox" onclick="el('dpFile').click()">👤</div>
 <input type="file" id="dpFile" accept="image/*" style="display:none" onchange="setDP(this)">
-<p><button onclick="el('dpFile').click()">📷 Profile Photo Lagao</button></p>
+<p><button onclick="el('dpFile').click()">📷 Change Profile Photo</button></p>
 <h2 id="pName" style="margin:4px"></h2>
 <p id="pUser" style="opacity:.7;margin:2px"></p>
 <p id="pStatus" style="color:#00c2ff"></p>
@@ -181,14 +199,17 @@ nav small{display:block;font-size:11px;text-align:center}
 <p><b id="postCount">0</b> Posts &nbsp; <b id="friendCount">0</b> Friends</p>
 </div>
 <div class="card">
-<h3>✍️ Mera Biodata</h3>
-<input id="statusInput" placeholder="Status: aaj ka mood...">
-<input id="bioInput" placeholder="Bio: apne baare me 2 line">
+<h3>✍️ Edit Profile</h3>
+<input id="statusInput" placeholder="Status">
+<input id="bioInput" placeholder="Bio">
 <input id="cityInput" placeholder="🏙️ City, Country">
-<input id="workInput" placeholder="💼 Kaam: kya karte ho">
-<input id="hobbyInput" placeholder="❤️ Shauk: gym, music, travel...">
-<button class="bigBtn" onclick="saveBio()">Biodata Save Karo</button>
+<input id="workInput" placeholder="💼 Work">
+<input id="hobbyInput" placeholder="❤️ Interests">
+<button class="bigBtn" onclick="saveBio()">Save</button>
 </div>
+<div class="card"><h3>🔑 Change My Password</h3>
+<input id="myNewPass" type="password" placeholder="New password">
+<button class="bigBtn" onclick="changeMyPass()">Change Password</button></div>
 <div class="grid" id="myGrid"></div>
 <div class="card"><h3>About FOCUS</h3>
 <p>Meet friends, share HD photos and stories, watch reels, chat and talk face to face on audio and video calls, with full privacy.</p>
@@ -215,11 +236,11 @@ nav small{display:block;font-size:11px;text-align:center}
 
 <div id="createSheet">
 <div class="sheet">
-<h3>Photo ya Video Lagao</h3>
-<button onclick="closeCreate();openCamera()">📸 Camera se Photo</button>
-<button onclick="el('galleryPhoto').click()">🖼️ Gallery se Photo</button>
-<button onclick="el('galleryVideo').click()">🎬 Gallery se Video</button>
-<button onclick="closeCreate()" class="grey">⬅ Band Karo</button>
+<h3>Create</h3>
+<button onclick="closeCreate();openCamera()">📸 Take Photo</button>
+<button onclick="el('galleryPhoto').click()">🖼️ Upload Photo</button>
+<button onclick="el('galleryVideo').click()">🎬 Upload Video</button>
+<button onclick="closeCreate()" class="grey">Cancel</button>
 </div></div>
 <input type="file" id="galleryPhoto" accept="image/*" style="display:none" onchange="galleryPhotoFn(this)">
 <input type="file" id="galleryVideo" accept="video/*" style="display:none" onchange="galleryVideoFn(this)">
@@ -236,7 +257,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <h2 id="callName"></h2><p id="callStatus">Calling...</p></div>
 <div class="camBottom">
 <button class="grey" onclick="toggleMute(this)">🎤 Mic</button>
-<button class="endCall" onclick="endCall()">🔴 Call Band Karo</button>
+<button class="endCall" onclick="endCall()">🔴 End Call</button>
 <button class="grey" onclick="switchCallCam()">🔄 Camera</button>
 </div></div>
 
@@ -266,23 +287,26 @@ nav small{display:block;font-size:11px;text-align:center}
 <script>
 let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null,talkId='';
 const PEOPLE=[
-{id:'rahul',name:'Rahul Kumar',emoji:'😊',bio:'Fitness aur dosti dono pasand',city:'Patna, India',work:'Gym Trainer',hobby:'Gym, Music',status:'Aaj gym day hai 💪'},
-{id:'sana',name:'Sana Khan',emoji:'🌸',bio:'Photo lena mera shauk hai',city:'Lucknow, India',work:'Teacher',hobby:'Photography, Travel',status:'Nayi photo jald aayegi 🌸'},
-{id:'imran',name:'Imran Sheikh',emoji:'⭐',bio:'Naye logo se milna achha lagta hai',city:'Riyadh, Saudi Arabia',work:'Driver',hobby:'Cricket, Chai',status:'Chai time ☕'}];
+{id:'rahul',name:'Rahul Kumar',emoji:'😊',bio:'Fitness and friendship',city:'Patna, India',work:'Gym Trainer',hobby:'Gym, Music',status:'Gym day 💪'},
+{id:'sana',name:'Sana Khan',emoji:'🌸',bio:'I love photography',city:'Lucknow, India',work:'Teacher',hobby:'Photography, Travel',status:'New photo coming soon 🌸'},
+{id:'imran',name:'Imran Sheikh',emoji:'⭐',bio:'Love meeting new people',city:'Riyadh, Saudi Arabia',work:'Driver',hobby:'Cricket, Tea',status:'Tea time ☕'}];
 function el(id){return document.getElementById(id)}
 function setLang(l){localStorage.focusLang=l;el('lang').value=l}
 function showSignup(){el('loginForm').style.display='none';el('signupForm').style.display='block'}
 function showLogin(){el('signupForm').style.display='none';el('loginForm').style.display='block'}
 function users(){return JSON.parse(localStorage.focusUsers||'{}')}
-function saveUsers(u){localStorage.focusUsers=JSON.stringify(u)}
+function saveUsers(u){localStorage.focusUsers=JSON.parse(JSON.stringify(u))?JSON.stringify(u):'{}'}
 function signup(){let u=users();
 let fn=el('fullname').value.trim(),id=el('suid').value.trim(),pw=el('spass').value;
 if(!fn||!id||!pw)return alert('Fill name, username and password');
 if(u[id])return alert('Username already taken, tap Log In');
-u[id]={name:fn,pass:pw,dp:'',status:'',bio:'',city:'',work:'',hobby:''};saveUsers(u);openApp(id)}
+u[id]={name:fn,pass:pw,dp:'',status:'',bio:'',city:'',work:'',hobby:'',state:'active'};saveUsers(u);openApp(id)}
 function login(){let u=users();let id=el('uid').value.trim(),pw=el('pass').value;
 if(!u[id])return alert('Username not found. Please Create Account');
-if(u[id].pass!==pw)return alert('Wrong password');openApp(id)}
+if(u[id].pass!==pw)return alert('Wrong password');
+if(u[id].state=='blocked')return alert('⛔ This account is blocked by Admin');
+if(u[id].state=='hold')return alert('⏸️ This account is on hold by Admin');
+openApp(id)}
 function me(){return users()[localStorage.focusLogin]||{}}
 function rel(){return JSON.parse(localStorage.focusRel||'{}')}
 function saveRel(r){localStorage.focusRel=JSON.stringify(r)}
@@ -290,6 +314,59 @@ function acts(){return JSON.parse(localStorage.focusActs||'{}')}
 function saveActs(a){localStorage.focusActs=JSON.stringify(a)}
 function chats(){return JSON.parse(localStorage.focusChats||'{}')}
 function saveChats(c){localStorage.focusChats=JSON.stringify(c)}
+function reports(){return JSON.parse(localStorage.focusReports||'[]')}
+function addReport(who){let r=reports();r.push(who);localStorage.focusReports=JSON.stringify(r);alert('🚩 Report sent')}
+function openAdmin(){
+let pw=prompt('🛡️ Admin Password');
+if(pw===null)return;
+let saved=localStorage.focusAdminPass||'admin123';
+if(pw!==saved)return alert('Wrong admin password');
+if(el('mainApp').style.display=='none'){
+el('loginPage').style.display='none';el('mainApp').style.display='block'}
+showPage('adminPage');renderAdmin()}
+function renderAdmin(){let u=users(),r=rel();
+let ids=Object.keys(u);
+let blocked=ids.filter(id=>u[id].state=='blocked').length;
+let held=ids.filter(id=>u[id].state=='hold').length;
+let posts=JSON.parse(localStorage.focusStories||'[]').length;
+el('adminStats').innerHTML=
+'<p>👥 Total Users: <b>'+(ids.length+PEOPLE.length)+'</b></p>'+
+'<p>🖼️ Posts: <b>'+posts+'</b> &nbsp; 🚩 Reports: <b>'+reports().length+'</b></p>'+
+'<p>⛔ Blocked: <b>'+blocked+'</b> &nbsp; ⏸️ On Hold: <b>'+held+'</b></p>';
+let html=ids.map(id=>{
+let st=u[id].state||'active';
+return '<div style="margin:12px 0"><b>'+u[id].name+'</b> @'+id+
+' <span style="color:#00c2ff">'+st+'</span><br>'+
+'<button class="smallBtn red" onclick="adminSetState(\''+id+'\',\'blocked\')">⛔ Block</button>'+
+'<button class="smallBtn grey" onclick="adminSetState(\''+id+'\',\'hold\')">⏸️ Hold</button>'+
+'<button class="smallBtn" onclick="adminSetState(\''+id+'\',\'active\')">✅ Unblock</button>'+
+'<button class="smallBtn grey" onclick="el(\'adminTarget\').value=\''+id+'\';window.scrollTo(0,9999)">🔑 Password</button></div>'}).join('');
+html+=PEOPLE.map(p=>{
+let st=r[p.id]||'new';
+return '<div style="margin:12px 0"><b>'+p.name+'</b> @'+p.id+
+' <span style="color:#00c2ff">'+st+'</span><br>'+
+'<button class="smallBtn red" onclick="answerReq(\''+p.id+'\',\'blocked\');renderAdmin()">⛔ Block</button>'+
+'<button class="smallBtn grey" onclick="answerReq(\''+p.id+'\',\'hold\');renderAdmin()">⏸️ Hold</button>'+
+'<button class="smallBtn" onclick="answerReq(\''+p.id+'\',\'friend\');renderAdmin()">✅ Unblock</button></div>'}).join('');
+el('adminUsers').innerHTML=html||'<p>No users yet.</p>';
+el('adminReports').innerHTML=reports().length?reports().map(x=>'<p>🚩 '+x+'</p>').join(''):'<p>No reports yet.</p>'}
+function adminSetState(id,st){let u=users();if(u[id]){u[id].state=st;saveUsers(u)}renderAdmin()}
+function adminResetPass(){let id=el('adminTarget').value.trim();
+let pw=el('adminNewPass').value;
+let u=users();
+if(!u[id])return alert('Username not found');
+if(!pw)return alert('Write the new password');
+u[id].pass=pw;saveUsers(u);
+el('adminNewPass').value='';
+alert('✅ Password changed for @'+id)}
+function changeAdminPass(){let pw=el('adminPassInput').value;
+if(!pw)return alert('Write the new admin password');
+localStorage.focusAdminPass=pw;el('adminPassInput').value='';
+alert('✅ Admin password saved. Remember it')}
+function changeMyPass(){let pw=el('myNewPass').value;
+if(!pw)return alert('Write the new password');
+let u=users();u[localStorage.focusLogin].pass=pw;saveUsers(u);
+el('myNewPass').value='';alert('✅ Password changed')}
 function idb(){return new Promise(function(res,rej){
 let r=indexedDB.open('focusDB',1);
 r.onupgradeneeded=function(){r.result.createObjectStore('files')};
@@ -331,32 +408,32 @@ el('personCard').innerHTML=
 '<p class="bioLine">💼 '+p.work+'</p>'+
 '<p class="bioLine">❤️ '+p.hobby+'</p>'+
 '<p><b>1</b> Post &nbsp; <b>'+(r[id]=='friend'?1:0)+'</b> Friend</p>'+btns+
-'<p><button class="grey smallBtn" onclick="alert(\'🚩 Report bhej di gayi\')">🚩 Report</button>'+
-'<button class="grey smallBtn" onclick="alert(\'⛔ Block kar diya\')">⛔ Block</button></p>';
+'<p><button class="grey smallBtn" onclick="addReport(\''+p.name+'\')">🚩 Report</button>'+
+'<button class="grey smallBtn" onclick="alert(\'⛔ Blocked\')">⛔ Block</button></p>';
 el('personPosts').innerHTML=postHTML(id+'1',p.emoji,p.name,'<div class="sample">'+p.emoji+'</div>',false,id);
 showPage('personPage')}
 function renderPeople(){let r=rel();
-el('people').innerHTML=PEOPLE.map(p=>{
+el('people').innerHTML=PEOPLE.filter(p=>r[p.id]!='blocked').map(p=>{
 let st=r[p.id];
 let btn=st=='sent'?'<button class="grey">⏳ Request Sent</button>'
-:st=='friend'?'<button class="grey">✅ Dost Ban Gaya</button>'
+:st=='friend'?'<button class="grey">✅ Friends</button>'
 :'<button onclick="addFriend(\''+p.id+'\')">➕ Add Friend</button>';
 return personHTML(p,btn)}).join('');
 let incoming=PEOPLE.filter(p=>r[p.id]=='incoming'||r[p.id]=='hold');
 el('requests').innerHTML=incoming.length?incoming.map(p=>{
 let btn='<button onclick="answerReq(\''+p.id+'\',\'friend\')">✅ Accept</button>'+
 '<button class="grey" onclick="answerReq(\''+p.id+'\',\'declined\')">❌ Decline</button>'+
-(r[p.id]=='hold'?'<button class="grey">⏸️ Hold Par Hai</button>'
+(r[p.id]=='hold'?'<button class="grey">⏸️ On Hold</button>'
 :'<button class="grey" onclick="answerReq(\''+p.id+'\',\'hold\')">⏸️ Hold</button>');
 return personHTML(p,btn)}).join('')
-:'<p>Abhi koi request nahi aayi hai.</p>';
+:'<p>No friend requests yet.</p>';
 el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length;
 let friends=PEOPLE.filter(p=>r[p.id]=='friend');
 el('friendList').innerHTML=friends.length?friends.map(p=>personHTML(p,
 '<button class="smallBtn" onclick="openChat(\''+p.id+'\')">💬 Chat</button>'+
 '<button class="smallBtn" onclick="startCall(\''+p.id+'\',false)">📞 Audio</button>'+
 '<button class="smallBtn" onclick="startCall(\''+p.id+'\',true)">📹 Video</button>')).join('')
-:'<p>Abhi koi dost nahi hai. Home par New wali ring dabakar dost banao, phir yaha Chat aur Call aayega.</p>'}
+:'<p>No friends yet. Tap New on Home to add friends, then Chat and Call will appear here.</p>'}
 function addFriend(id){let r=rel();r[id]='sent';saveRel(r);renderPeople()}
 function answerReq(id,ans){let r=rel();r[id]=ans;saveRel(r);renderPeople()}
 function openChat(id){talkId=id;
@@ -369,13 +446,13 @@ showPage('talkPage');renderChat()}
 function renderChat(){let c=chats(),list=c[talkId]||[];
 el('chatBox').innerHTML=list.length?list.map(m=>
 '<div class="'+(m.me?'bubbleMe':'bubbleThem')+'">'+m.txt+'</div>').join('')
-:'<p style="text-align:center;opacity:.7">Pehla message bhejo 👋</p>'}
+:'<p style="text-align:center;opacity:.7">Send the first message 👋</p>'}
 function sendChat(){let txt=el('chatInput').value.trim();if(!txt)return;
 let c=chats();c[talkId]=c[talkId]||[];
 c[talkId].push({me:true,txt:txt});saveChats(c);
 el('chatInput').value='';renderChat();
 setTimeout(function(){let c2=chats();
-c2[talkId].push({me:false,txt:'Haan, bilkul 😊 Aur batao, kaise ho?'});
+c2[talkId].push({me:false,txt:'Yes, absolutely 😊 How are you?'});
 saveChats(c2);if(el('talkPage').style.display=='block')renderChat()},1200)}
 function startCall(id,video){let p=PEOPLE.find(x=>x.id==id);
 el('callName').innerText=p.name;
@@ -384,13 +461,13 @@ el('callStatus').innerText=video?'📹 Video Calling...':'📞 Audio Calling...'
 el('callPage').style.display='block';
 navigator.mediaDevices.getUserMedia({video:video?{facingMode:facing}:false,audio:true})
 .then(function(s){callStream=s;el('callCam').srcObject=s;
-el('callStatus').innerText='Call chal rahi hai. Asli dost server judne par dikhega'})
+el('callStatus').innerText='Call connected'})
 .catch(function(){el('callStatus').innerText='Please tap Allow for camera and microphone'})}
 function endCall(){if(callStream){callStream.getTracks().forEach(t=>t.stop());callStream=null}
 el('callCam').srcObject=null;el('callPage').style.display='none';showPage('chatPage')}
 function toggleMute(btn){if(!callStream)return;
 let t=callStream.getAudioTracks()[0];
-if(t){t.enabled=!t.enabled;btn.innerText=t.enabled?'🎤 Mic':'🔇 Mic Band'}}
+if(t){t.enabled=!t.enabled;btn.innerText=t.enabled?'🎤 Mic':'🔇 Muted'}}
 function switchCallCam(){facing=facing=='user'?'environment':'user';
 if(callStream){callStream.getTracks().forEach(t=>t.stop());callStream=null}
 navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true})
@@ -493,7 +570,7 @@ s.push({img:lastPhoto,time:Date.now()});
 try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
 closeCamera()}
 function viewStory(){let s=JSON.parse(localStorage.focusStories||'[]');
-if(!s.length)return alert('Abhi koi story nahi hai. Your Story dabakar pehli story lagao');
+if(!s.length)return alert('No stories yet. Tap Your Story to add the first one');
 el('storyImg').src=s[s.length-1].img;el('storyView').style.display='block'}
 function toggleAct(key){let a=acts();a[key]=!a[key];saveActs(a);show()}
 function toggleMenu(key){let m=el('menu_'+key);
@@ -510,9 +587,9 @@ let tap=pid?' onclick="openPerson(\''+pid+'\')"':'';
 return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+avatar+'</div><b'+tap+'>'+name+'</b><div class="sp"></div>'+followBtn+
 '<span class="dots" onclick="toggleMenu(\''+key+'\')">⋮</span></div>'+
 '<div class="menu" id="menu_'+key+'">'+
-'<button class="grey" onclick="alert(\'🚩 Report bhej di gayi\')">🚩 Report</button>'+
-'<button class="grey" onclick="alert(\'⛔ Block kar diya\')">⛔ Block</button>'+
-'<button class="grey" onclick="toggleMenu(\''+key+'\')">Band Karo</button></div>'+
+'<button class="grey" onclick="addReport(\''+name+'\')">🚩 Report</button>'+
+'<button class="grey" onclick="alert(\'⛔ Blocked\')">⛔ Block</button>'+
+'<button class="grey" onclick="toggleMenu(\''+key+'\')">Close</button></div>'+
 media+
 '<div class="postFoot">'+
 '<span onclick="toggleAct(\'like_'+key+'\')">'+(liked?'💖':'❤️')+' Like '+(liked?1:0)+'</span>'+
@@ -520,8 +597,8 @@ media+
 '<span onclick="toggleAct(\'repost_'+key+'\')">🔁 '+(reposted?'Reposted':'Repost')+'</span>'+
 '<span>↗️ Share</span></div>'+
 '<div class="comments">'+comments.map(c=>'<div>💬 <b>'+(me().name||'You')+':</b> '+c+'</div>').join('')+'</div>'+
-'<div style="padding:0 12px 12px"><input id="c_'+key+'" placeholder="Comment likho..." style="width:68%">'+
-'<button class="smallBtn" onclick="addComment(\''+key+'\')">Bhejo</button></div></div>'}
+'<div style="padding:0 12px 12px"><input id="c_'+key+'" placeholder="Add a comment..." style="width:68%">'+
+'<button class="smallBtn" onclick="addComment(\''+key+'\')">Send</button></div></div>'}
 let observer=null;
 function watchVideos(){
 if(observer)observer.disconnect();
@@ -540,7 +617,7 @@ let vid='<video class="autoVid" src="'+myVideo+'" controls loop playsinline></vi
 let html='';
 if(myVideo)html+=postHTML('myvideo',av,m.name||id,vid,true);
 html+=s.slice().reverse().map((x,i)=>postHTML('mypost'+i,av,m.name||id,'<img src="'+x.img+'">',true)).join('');
-html+=postHTML('sana1','🌸','Sana Khan','<div class="sample">🌸</div>',false,'sana');
+if(rel().sana!='blocked')html+=postHTML('sana1','🌸','Sana Khan','<div class="sample">🌸</div>',false,'sana');
 el('feed').innerHTML=html;
 el('reelFeed').innerHTML=myVideo?postHTML('reel1',av,m.name||id,vid,true):'';
 watchVideos()}
