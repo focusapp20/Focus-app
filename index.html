@@ -46,6 +46,7 @@ nav small{display:block;font-size:11px;text-align:center}
 #createSheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:12}
 .sheet{position:absolute;bottom:0;left:0;right:0;background:#17102b;border-radius:28px 28px 0 0;padding:22px;text-align:center}
 .sheet button{width:100%;font-size:18px;padding:16px;margin:6px 0}
+.bioLine{margin:3px 0;opacity:.92}
 </style></head><body>
 
 <div id="loginPage">
@@ -72,7 +73,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 12</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 13</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -140,9 +141,17 @@ nav small{display:block;font-size:11px;text-align:center}
 <h2 id="pName" style="margin:4px"></h2>
 <p id="pUser" style="opacity:.7;margin:2px"></p>
 <p id="pStatus" style="color:#00c2ff"></p>
-<input id="statusInput" placeholder="Apna status likho...">
-<button class="bigBtn" onclick="saveStatus()">Status Lagao</button>
+<div id="bioShow"></div>
 <p><b id="postCount">0</b> Posts &nbsp; <b>0</b> Friends</p>
+</div>
+<div class="card">
+<h3>✍️ Mera Biodata</h3>
+<input id="statusInput" placeholder="Status: aaj ka mood...">
+<input id="bioInput" placeholder="Bio: apne baare me 2 line">
+<input id="cityInput" placeholder="🏙️ City, Country">
+<input id="workInput" placeholder="💼 Kaam: kya karte ho">
+<input id="hobbyInput" placeholder="❤️ Shauk: gym, music, travel...">
+<button class="bigBtn" onclick="saveBio()">Biodata Save Karo</button>
 </div>
 <div class="grid" id="myGrid"></div>
 <div class="card"><h3>About FOCUS</h3>
@@ -220,7 +229,7 @@ function signup(){let u=users();
 let fn=el('fullname').value.trim(),id=el('suid').value.trim(),pw=el('spass').value;
 if(!fn||!id||!pw)return alert('Fill name, username and password');
 if(u[id])return alert('Username already taken, tap Log In');
-u[id]={name:fn,pass:pw,dp:'',status:''};saveUsers(u);openApp(id)}
+u[id]={name:fn,pass:pw,dp:'',status:'',bio:'',city:'',work:'',hobby:''};saveUsers(u);openApp(id)}
 function login(){let u=users();let id=el('uid').value.trim(),pw=el('pass').value;
 if(!u[id])return alert('Username not found. Please Create Account');
 if(u[id].pass!==pw)return alert('Wrong password');openApp(id)}
@@ -233,6 +242,16 @@ el('pName').innerText=m.name||'';
 el('pUser').innerText='@'+id;
 el('pStatus').innerText=m.status||'';
 el('statusInput').value=m.status||'';
+el('bioInput').value=m.bio||'';
+el('cityInput').value=m.city||'';
+el('workInput').value=m.work||'';
+el('hobbyInput').value=m.hobby||'';
+let h='';
+if(m.bio)h+='<p class="bioLine">'+m.bio+'</p>';
+if(m.city)h+='<p class="bioLine">🏙️ '+m.city+'</p>';
+if(m.work)h+='<p class="bioLine">💼 '+m.work+'</p>';
+if(m.hobby)h+='<p class="bioLine">❤️ '+m.hobby+'</p>';
+el('bioShow').innerHTML=h;
 if(m.dp){el('dpBox').innerHTML='<img src="'+m.dp+'">';
 el('yourRing').innerHTML='<img src="'+m.dp+'">'}
 let s=JSON.parse(localStorage.focusStories||'[]');
@@ -248,9 +267,14 @@ let u=users();u[localStorage.focusLogin].dp=cv.toDataURL('image/jpeg',.85);
 saveUsers(u);refreshProfile();alert('✅ Profile photo lag gayi')};
 img.src=r.result};
 r.readAsDataURL(f)}
-function saveStatus(){let u=users();
-u[localStorage.focusLogin].status=el('statusInput').value.trim();
-saveUsers(u);refreshProfile();alert('✅ Status lag gaya')}
+function saveBio(){let u=users(),m=u[localStorage.focusLogin];
+m.status=el('statusInput').value.trim();
+m.bio=el('bioInput').value.trim();
+m.city=el('cityInput').value.trim();
+m.work=el('workInput').value.trim();
+m.hobby=el('hobbyInput').value.trim();
+saveUsers(u);refreshProfile();window.scrollTo(0,0);
+alert('✅ Biodata save ho gaya')}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.style.display='none');
 el(id).style.display='block';window.scrollTo(0,0);refreshProfile();show()}
