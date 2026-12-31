@@ -81,7 +81,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 15</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 16</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -273,10 +273,8 @@ let btn='<button onclick="answerReq(\''+p.id+'\',\'friend\')">✅ Accept</button
 return personHTML(p,btn)}).join('')
 :'<p>Abhi koi request nahi aayi hai.</p>';
 el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length}
-function addFriend(id){let r=rel();r[id]='sent';saveRel(r);renderPeople();
-alert('✅ Friend request bhej di. Samne wala Accept, Decline ya Hold karega')}
-function answerReq(id,ans){let r=rel();r[id]=ans;saveRel(r);renderPeople();
-alert(ans=='friend'?'✅ Dost ban gaya':ans=='hold'?'⏸️ Hold par rakh diya':'❌ Decline kar diya')}
+function addFriend(id){let r=rel();r[id]='sent';saveRel(r);renderPeople()}
+function answerReq(id,ans){let r=rel();r[id]=ans;saveRel(r);renderPeople()}
 function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
 let r=rel();
@@ -310,7 +308,7 @@ img.onload=function(){let cv=document.createElement('canvas');
 cv.width=400;cv.height=400;
 cv.getContext('2d').drawImage(img,0,0,400,400);
 let u=users();u[localStorage.focusLogin].dp=cv.toDataURL('image/jpeg',.85);
-saveUsers(u);refreshProfile();alert('✅ Profile photo lag gayi')};
+saveUsers(u);refreshProfile()};
 img.src=r.result};
 r.readAsDataURL(f)}
 function saveBio(){let u=users(),m=u[localStorage.focusLogin];
@@ -319,10 +317,11 @@ m.bio=el('bioInput').value.trim();
 m.city=el('cityInput').value.trim();
 m.work=el('workInput').value.trim();
 m.hobby=el('hobbyInput').value.trim();
-saveUsers(u);refreshProfile();window.scrollTo(0,0);
-alert('✅ Biodata save ho gaya')}
+saveUsers(u);refreshProfile();window.scrollTo(0,0)}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+function pauseVideos(){document.querySelectorAll('video.autoVid').forEach(v=>v.pause())}
+function showPage(id){pauseVideos();
+document.querySelectorAll('.page').forEach(p=>p.style.display='none');
 el(id).style.display='block';window.scrollTo(0,0);refreshProfile();show()}
 function openCreate(){el('createSheet').style.display='block'}
 function closeCreate(){el('createSheet').style.display='none'}
@@ -336,12 +335,12 @@ cv.getContext('2d').drawImage(img,0,0,w,h);
 let s=JSON.parse(localStorage.focusStories||'[]');
 s.push({img:cv.toDataURL('image/jpeg',.88),time:Date.now()});
 try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
-closeCreate();showPage('homePage');alert('✅ Gallery ki photo lag gayi')};
+closeCreate();showPage('homePage')};
 img.src=r.result};
 r.readAsDataURL(f)}
 function galleryVideoFn(input){let f=input.files[0];if(!f)return;
 myVideo=URL.createObjectURL(f);
-closeCreate();showPage('homePage');alert('✅ Video lag gayi, Home par chalegi')}
+closeCreate();showPage('homePage')}
 function openCamera(){el('cameraPage').style.display='block';
 if(localStorage.focusCamAllowed=='yes')allowAll()}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
@@ -371,7 +370,7 @@ function addStory(){if(!lastPhoto)return alert('Take a photo first');
 let s=JSON.parse(localStorage.focusStories||'[]');
 s.push({img:lastPhoto,time:Date.now()});
 try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
-alert('✅ Story added');closeCamera()}
+closeCamera()}
 function viewStory(){let s=JSON.parse(localStorage.focusStories||'[]');
 if(!s.length)return alert('Abhi koi story nahi hai. Your Story dabakar pehli story lagao');
 el('storyImg').src=s[s.length-1].img;el('storyView').style.display='block'}
@@ -390,23 +389,34 @@ media+
 '<span onclick="toggleAct(\'like_'+key+'\')">'+(liked?'💖':'❤️')+' Like '+(liked?1:0)+'</span>'+
 '<span>💬 Comment '+comments.length+'</span>'+
 '<span onclick="toggleAct(\'repost_'+key+'\')">🔁 '+(reposted?'Reposted':'Repost')+'</span>'+
-'<span onclick="alert(\'↗️ Share link copy ho gaya\')">↗️ Share</span></div>'+
+'<span>↗️ Share</span></div>'+
 '<div class="comments">'+comments.map(c=>'<div>💬 <b>'+(me().name||'You')+':</b> '+c+'</div>').join('')+'</div>'+
 '<div style="padding:0 12px 12px"><input id="c_'+key+'" placeholder="Comment likho..." style="width:68%">'+
 '<button class="smallBtn" onclick="addComment(\''+key+'\')">Bhejo</button>'+
 '<p><button class="smallBtn grey" onclick="alert(\'🚩 Reported\')">🚩 Report</button>'+
 '<button class="smallBtn grey" onclick="alert(\'⛔ Blocked\')">⛔ Block</button></p></div></div>'}
+let observer=null;
+function watchVideos(){
+if(observer)observer.disconnect();
+observer=new IntersectionObserver(function(entries){
+entries.forEach(function(e){
+if(e.isIntersecting&&e.intersectionRatio>0.5){e.target.play().catch(function(){})}
+else{e.target.pause()}
+})},{threshold:[0,0.5,1]});
+document.querySelectorAll('video.autoVid').forEach(v=>observer.observe(v))}
 function show(){let s=JSON.parse(localStorage.focusStories||'[]');
 s=s.filter(x=>Date.now()-x.time<86400000);
 try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
 let m=me(),id=localStorage.focusLogin||'you';
 let av=m.dp?'<img src="'+m.dp+'">':'👤';
+let vid='<video class="autoVid" src="'+myVideo+'" controls loop playsinline></video>';
 let html='';
-if(myVideo)html+=postHTML('myvideo',av,m.name||id,'<video src="'+myVideo+'" controls playsinline></video>',true);
+if(myVideo)html+=postHTML('myvideo',av,m.name||id,vid,true);
 html+=s.slice().reverse().map((x,i)=>postHTML('mypost'+i,av,m.name||id,'<img src="'+x.img+'">',true)).join('');
 html+=postHTML('sana1','🌸','Sana Khan','<div class="sample">🌸</div>',false);
 el('feed').innerHTML=html;
-el('reelFeed').innerHTML=myVideo?postHTML('reel1',av,m.name||id,'<video src="'+myVideo+'" controls playsinline></video>',true):''}
+el('reelFeed').innerHTML=myVideo?postHTML('reel1',av,m.name||id,vid,true):'';
+watchVideos()}
 setLang(localStorage.focusLang||'en');
 if(localStorage.focusLogin&&users()[localStorage.focusLogin])openApp(localStorage.focusLogin);
 </script></body></html>
