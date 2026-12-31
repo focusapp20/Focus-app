@@ -90,7 +90,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 19</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 20</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -118,7 +118,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div id="newPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>🌸 New Friends</p></header>
 <div class="card"><h3>👥 Friend Requests</h3><div id="requests"></div></div>
-<div class="card"><h3>🌸 Naye Log</h3><p>Biodata padho, pasand aaye to Add Friend dabao. Samne wala Accept, Decline ya Hold karega.</p>
+<div class="card"><h3>🌸 Naye Log</h3><p>Naam dabakar profile dekho. Pasand aaye to Add Friend dabao.</p>
 <div id="people"></div></div>
 </div>
 
@@ -141,7 +141,7 @@ nav small{display:block;font-size:11px;text-align:center}
 
 <div id="reelsPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Reels</div></div>
-<div class="card"><h3>🎬 Reels</h3><p>Doston ki chhoti video yaha chalegi. Server judte hi video chalegi.</p></div>
+<div class="card"><h3>🎬 Reels</h3><p>Doston ki chhoti video yaha chalegi.</p></div>
 <div id="reelFeed"></div>
 </div>
 
@@ -152,13 +152,20 @@ nav small{display:block;font-size:11px;text-align:center}
 
 <div id="talkPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('chatPage')">⬅</button>
-<div class="avatar" id="talkEmoji">🌸</div><b id="talkName"></b><div class="sp"></div>
+<div class="avatar" id="talkEmoji" onclick="openPerson(talkId)">🌸</div>
+<b id="talkName" onclick="openPerson(talkId)"></b><div class="sp"></div>
 <span class="icons"><span id="talkAudio">📞</span><span id="talkVideo">📹</span></span></div>
 <div class="card" id="chatBox"></div>
 <div class="chatBar">
 <input id="chatInput" placeholder="Message likho...">
 <button onclick="sendChat()">Bhejo ➤</button>
 </div>
+</div>
+
+<div id="personPage" class="page">
+<div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Profile</div></div>
+<div class="card" style="text-align:center" id="personCard"></div>
+<div id="personPosts"></div>
 </div>
 
 <div id="profilePage" class="page">
@@ -259,9 +266,9 @@ nav small{display:block;font-size:11px;text-align:center}
 <script>
 let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null,talkId='';
 const PEOPLE=[
-{id:'rahul',name:'Rahul Kumar',emoji:'😊',bio:'Fitness aur dosti dono pasand',city:'Patna, India',work:'Gym Trainer',hobby:'Gym, Music'},
-{id:'sana',name:'Sana Khan',emoji:'🌸',bio:'Photo lena mera shauk hai',city:'Lucknow, India',work:'Teacher',hobby:'Photography, Travel'},
-{id:'imran',name:'Imran Sheikh',emoji:'⭐',bio:'Naye logo se milna achha lagta hai',city:'Riyadh, Saudi Arabia',work:'Driver',hobby:'Cricket, Chai'}];
+{id:'rahul',name:'Rahul Kumar',emoji:'😊',bio:'Fitness aur dosti dono pasand',city:'Patna, India',work:'Gym Trainer',hobby:'Gym, Music',status:'Aaj gym day hai 💪'},
+{id:'sana',name:'Sana Khan',emoji:'🌸',bio:'Photo lena mera shauk hai',city:'Lucknow, India',work:'Teacher',hobby:'Photography, Travel',status:'Nayi photo jald aayegi 🌸'},
+{id:'imran',name:'Imran Sheikh',emoji:'⭐',bio:'Naye logo se milna achha lagta hai',city:'Riyadh, Saudi Arabia',work:'Driver',hobby:'Cricket, Chai',status:'Chai time ☕'}];
 function el(id){return document.getElementById(id)}
 function setLang(l){localStorage.focusLang=l;el('lang').value=l}
 function showSignup(){el('loginForm').style.display='none';el('signupForm').style.display='block'}
@@ -294,11 +301,40 @@ function loadVideoFile(){idb().then(function(db){
 let q=db.transaction('files').objectStore('files').get('myVideo');
 q.onsuccess=function(){if(q.result){myVideo=URL.createObjectURL(q.result);show()}}})}
 function personHTML(p,buttons){
-return '<div class="person" style="margin:14px 0"><div class="avatar">'+p.emoji+'</div><div>'+
-'<b>'+p.name+'</b> <span style="opacity:.6">@'+p.id+'</span>'+
+return '<div class="person" style="margin:14px 0"><div class="avatar" onclick="openPerson(\''+p.id+'\')">'+p.emoji+'</div><div>'+
+'<b onclick="openPerson(\''+p.id+'\')">'+p.name+'</b> <span style="opacity:.6">@'+p.id+'</span>'+
 '<p class="bioLine">'+p.bio+'</p>'+
 '<p class="bioLine">🏙️ '+p.city+' &nbsp; 💼 '+p.work+'</p>'+
 '<p class="bioLine">❤️ '+p.hobby+'</p>'+buttons+'</div></div>'}
+function openPerson(id){let p=PEOPLE.find(x=>x.id==id);if(!p)return;
+let r=rel(),a=acts();
+let following=a['follow_'+id+'1'];
+let btns='';
+if(r[id]=='friend'){
+btns='<button onclick="openChat(\''+id+'\')">💬 Chat</button>'+
+'<button onclick="startCall(\''+id+'\',false)">📞 Audio</button>'+
+'<button onclick="startCall(\''+id+'\',true)">📹 Video</button>'}
+else if(r[id]=='sent'){btns='<button class="grey">⏳ Request Sent</button>'}
+else if(r[id]=='incoming'||r[id]=='hold'){
+btns='<button onclick="answerReq(\''+id+'\',\'friend\');openPerson(\''+id+'\')">✅ Accept</button>'+
+'<button class="grey" onclick="answerReq(\''+id+'\',\'declined\');openPerson(\''+id+'\')">❌ Decline</button>'+
+'<button class="grey" onclick="answerReq(\''+id+'\',\'hold\');openPerson(\''+id+'\')">⏸️ Hold</button>'}
+else{btns='<button onclick="addFriend(\''+id+'\');openPerson(\''+id+'\')">➕ Add Friend</button>'}
+btns+='<button class="grey" onclick="toggleAct(\'follow_'+id+'1\');openPerson(\''+id+'\')">'+(following?'Following':'Follow')+'</button>';
+el('personCard').innerHTML=
+'<div class="dp">'+p.emoji+'</div>'+
+'<h2 style="margin:6px">'+p.name+'</h2>'+
+'<p style="opacity:.7;margin:2px">@'+p.id+'</p>'+
+'<p style="color:#00c2ff">'+p.status+'</p>'+
+'<p class="bioLine">'+p.bio+'</p>'+
+'<p class="bioLine">🏙️ '+p.city+'</p>'+
+'<p class="bioLine">💼 '+p.work+'</p>'+
+'<p class="bioLine">❤️ '+p.hobby+'</p>'+
+'<p><b>1</b> Post &nbsp; <b>'+(r[id]=='friend'?1:0)+'</b> Friend</p>'+btns+
+'<p><button class="grey smallBtn" onclick="alert(\'🚩 Report bhej di gayi\')">🚩 Report</button>'+
+'<button class="grey smallBtn" onclick="alert(\'⛔ Block kar diya\')">⛔ Block</button></p>';
+el('personPosts').innerHTML=postHTML(id+'1',p.emoji,p.name,'<div class="sample">'+p.emoji+'</div>',false,id);
+showPage('personPage')}
 function renderPeople(){let r=rel();
 el('people').innerHTML=PEOPLE.map(p=>{
 let st=r[p.id];
@@ -466,11 +502,12 @@ function addComment(key){let inp=el('c_'+key);
 let txt=inp.value.trim();if(!txt)return;
 let a=acts();a['comments_'+key]=a['comments_'+key]||[];
 a['comments_'+key].push(txt);saveActs(a);show()}
-function postHTML(key,avatar,name,media,own){let a=acts();
+function postHTML(key,avatar,name,media,own,pid){let a=acts();
 let liked=a['like_'+key],reposted=a['repost_'+key],following=a['follow_'+key];
 let comments=a['comments_'+key]||[];
 let followBtn=own?'':'<button class="smallBtn '+(following?'grey':'')+'" onclick="toggleAct(\'follow_'+key+'\')">'+(following?'Following':'Follow')+'</button>';
-return '<div class="post"><div class="postHead"><div class="avatar">'+avatar+'</div><b>'+name+'</b><div class="sp"></div>'+followBtn+
+let tap=pid?' onclick="openPerson(\''+pid+'\')"':'';
+return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+avatar+'</div><b'+tap+'>'+name+'</b><div class="sp"></div>'+followBtn+
 '<span class="dots" onclick="toggleMenu(\''+key+'\')">⋮</span></div>'+
 '<div class="menu" id="menu_'+key+'">'+
 '<button class="grey" onclick="alert(\'🚩 Report bhej di gayi\')">🚩 Report</button>'+
@@ -503,7 +540,7 @@ let vid='<video class="autoVid" src="'+myVideo+'" controls loop playsinline></vi
 let html='';
 if(myVideo)html+=postHTML('myvideo',av,m.name||id,vid,true);
 html+=s.slice().reverse().map((x,i)=>postHTML('mypost'+i,av,m.name||id,'<img src="'+x.img+'">',true)).join('');
-html+=postHTML('sana1','🌸','Sana Khan','<div class="sample">🌸</div>',false);
+html+=postHTML('sana1','🌸','Sana Khan','<div class="sample">🌸</div>',false,'sana');
 el('feed').innerHTML=html;
 el('reelFeed').innerHTML=myVideo?postHTML('reel1',av,m.name||id,vid,true):'';
 watchVideos()}
