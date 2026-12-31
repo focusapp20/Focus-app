@@ -45,7 +45,6 @@ nav small{display:block;font-size:11px;text-align:center}
 <option value="en">English (US)</option><option value="hi">Hindi</option>
 <option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option>
 </select>
-
 <div id="loginForm">
 <h3>Log In</h3>
 <input id="uid" placeholder="Username">
@@ -53,7 +52,6 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="bigBtn" onclick="login()">Log In</button>
 <div class="switch" onclick="showSignup()">New here? Create Account</div>
 </div>
-
 <div id="signupForm" style="display:none">
 <h3>Create Account</h3>
 <input id="fullname" placeholder="Full name">
@@ -62,9 +60,8 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
-
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 8</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 9</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -74,10 +71,10 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="rings">
 <div class="ringItem" onclick="openCamera()"><div>➕</div>Your Story</div>
 <div class="ringItem" onclick="viewStory()"><div>😊</div>Friends</div>
-<div class="ringItem" onclick="viewStory()"><div>🌸</div>New</div>
+<div class="ringItem" onclick="showPage('newPage')"><div>🌸</div>New</div>
 <div class="ringItem" onclick="showPage('reelsPage')"><div>🎬</div>Reels</div>
-<div class="ringItem" onclick="showPage('reelsPage')"><div>🔥</div>Trending</div>
-<div class="ringItem" onclick="showPage('searchPage')"><div>⭐</div>Stars</div>
+<div class="ringItem" onclick="showPage('trendingPage')"><div>🔥</div>Trending</div>
+<div class="ringItem" onclick="showPage('starsPage')"><div>⭐</div>Stars</div>
 </div>
 <div id="feed"></div>
 </div>
@@ -89,6 +86,23 @@ nav small{display:block;font-size:11px;text-align:center}
 <p>👥 Koi dost bane to yaha dikhega.</p></div>
 </div>
 
+<div id="newPage" class="page">
+<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>🌸 New Friends</p></header>
+<div class="card"><p>Naye dost yaha dikhenge. Jise chaho dost banao.</p>
+<p>👤 Naya dost &nbsp;<button>Add Friend</button></p></div>
+</div>
+
+<div id="trendingPage" class="page">
+<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>🔥 Trending</p></header>
+<div class="card"><p>Aaj sabse zyada dekhi gayi photo aur video yaha aayegi.</p>
+<p>🔥 Number 1 post</p><p>🔥 Number 2 post</p><p>🔥 Number 3 post</p></div>
+</div>
+
+<div id="starsPage" class="page">
+<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>⭐ Stars</p></header>
+<div class="card"><p>Jin logo ko sabse zyada pasand kiya jata hai, wo yaha dikhenge.</p></div>
+</div>
+
 <div id="searchPage" class="page">
 <div class="topbar"><div class="logo">Search</div></div>
 <div class="card"><input placeholder="🔍 Search friends...">
@@ -97,7 +111,7 @@ nav small{display:block;font-size:11px;text-align:center}
 
 <div id="reelsPage" class="page">
 <div class="topbar"><div class="logo">Reels</div></div>
-<div class="card"><h3>🎬 Reels</h3><p>Doston ki reels yaha dikhengi. Server judte hi video chalegi.</p></div>
+<div class="card"><h3>🎬 Reels</h3><p>Doston ki chhoti video yaha chalegi. Server judte hi video chalegi.</p></div>
 </div>
 
 <div id="chatPage" class="page">
