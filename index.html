@@ -7,12 +7,14 @@
 .icons{font-size:26px}.icons span{padding:10px}
 .rings{display:flex;gap:16px;overflow-x:auto;padding:8px 16px}
 .ringItem{text-align:center;font-size:12px;min-width:68px}
-.ringItem div{width:62px;height:62px;border-radius:50%;background:#1d1238;border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto}
+.ringItem div{width:62px;height:62px;border-radius:50%;background:#1d1238;border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto;overflow:hidden}
+.ringItem img{width:100%;height:100%;object-fit:cover}
 .card{background:#17102b;margin:14px;padding:16px;border-radius:22px;line-height:1.6;border:1px solid #3a2566}
 .post{margin:14px;background:#17102b;border-radius:22px;overflow:hidden;border:1px solid #3a2566}
 .postHead{display:flex;align-items:center;gap:10px;padding:12px}
-.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3);display:flex;align-items:center;justify-content:center;font-size:20px}
-.post img{width:100%;display:block}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.post img,.post video{width:100%;display:block}
 .postFoot{padding:12px;font-size:24px}.postFoot span{margin-right:8px;padding:8px}
 input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;background:#120a26;color:#fff;margin:6px 0;font-size:16px}
 button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
@@ -37,6 +39,13 @@ nav small{display:block;font-size:11px;text-align:center}
 #enableCam{position:absolute;top:42%;left:0;right:0;text-align:center}
 #storyView{position:fixed;inset:0;background:#000;display:none;z-index:11;text-align:center}
 #storyView img{width:100%;height:88%;object-fit:contain}
+.dp{width:110px;height:110px;border-radius:50%;margin:auto;background:#1d1238;border:4px solid #f107a3;box-shadow:0 0 18px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden}
+.dp img{width:100%;height:100%;object-fit:cover}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:14px}
+.grid img{width:100%;height:110px;object-fit:cover;border-radius:10px}
+#createSheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:12}
+.sheet{position:absolute;bottom:0;left:0;right:0;background:#17102b;border-radius:28px 28px 0 0;padding:22px;text-align:center}
+.sheet button{width:100%;font-size:18px;padding:16px;margin:6px 0}
 </style></head><body>
 
 <div id="loginPage">
@@ -63,7 +72,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Already have account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 10</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 12</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -71,7 +80,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="topbar"><div class="logo">FOCUS</div><div class="sp"></div>
 <div class="icons"><span onclick="showPage('notifyPage')">❤️</span><span onclick="showPage('chatPage')">💬</span></div></div>
 <div class="rings">
-<div class="ringItem" onclick="openCamera()"><div>➕</div>Your Story</div>
+<div class="ringItem" onclick="openCreate()"><div id="yourRing">➕</div>Your Story</div>
 <div class="ringItem" onclick="viewStory()"><div>😊</div>Friends</div>
 <div class="ringItem" onclick="showPage('newPage')"><div>🌸</div>New</div>
 <div class="ringItem" onclick="showPage('reelsPage')"><div>🎬</div>Reels</div>
@@ -114,6 +123,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div id="reelsPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Reels</div></div>
 <div class="card"><h3>🎬 Reels</h3><p>Doston ki chhoti video yaha chalegi. Server judte hi video chalegi.</p></div>
+<div id="reelFeed"></div>
 </div>
 
 <div id="chatPage" class="page">
@@ -122,7 +132,19 @@ nav small{display:block;font-size:11px;text-align:center}
 </div>
 
 <div id="profilePage" class="page">
-<header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p id="welcome"></p></header>
+<div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Profile</div></div>
+<div class="card" style="text-align:center">
+<div class="dp" id="dpBox" onclick="el('dpFile').click()">👤</div>
+<input type="file" id="dpFile" accept="image/*" style="display:none" onchange="setDP(this)">
+<p><button onclick="el('dpFile').click()">📷 Profile Photo Lagao</button></p>
+<h2 id="pName" style="margin:4px"></h2>
+<p id="pUser" style="opacity:.7;margin:2px"></p>
+<p id="pStatus" style="color:#00c2ff"></p>
+<input id="statusInput" placeholder="Apna status likho...">
+<button class="bigBtn" onclick="saveStatus()">Status Lagao</button>
+<p><b id="postCount">0</b> Posts &nbsp; <b>0</b> Friends</p>
+</div>
+<div class="grid" id="myGrid"></div>
 <div class="card"><h3>About FOCUS</h3>
 <p>Meet friends, share HD photos and stories, watch reels, chat and talk face to face on audio and video calls, with full privacy.</p>
 <label>🌐 Language</label>
@@ -140,11 +162,22 @@ nav small{display:block;font-size:11px;text-align:center}
 <nav>
 <div onclick="showPage('homePage')">🏠<small>Home</small></div>
 <div onclick="showPage('searchPage')">🔍<small>Search</small></div>
-<div class="plus" onclick="openCamera()">＋</div>
+<div class="plus" onclick="openCreate()">＋</div>
 <div onclick="showPage('reelsPage')">🎬<small>Reels</small></div>
 <div onclick="showPage('profilePage')">👤<small>Profile</small></div>
 </nav>
 </div>
+
+<div id="createSheet">
+<div class="sheet">
+<h3>Photo ya Video Lagao</h3>
+<button onclick="closeCreate();openCamera()">📸 Camera se Photo</button>
+<button onclick="el('galleryPhoto').click()">🖼️ Gallery se Photo</button>
+<button onclick="el('galleryVideo').click()">🎬 Gallery se Video</button>
+<button onclick="closeCreate()" style="background:#2a1a52">⬅ Band Karo</button>
+</div></div>
+<input type="file" id="galleryPhoto" accept="image/*" style="display:none" onchange="galleryPhotoFn(this)">
+<input type="file" id="galleryVideo" accept="video/*" style="display:none" onchange="galleryVideoFn(this)">
 
 <div id="storyView">
 <div class="camTop"><div class="glass" onclick="el('storyView').style.display='none'">⬅</div></div>
@@ -176,27 +209,69 @@ nav small{display:block;font-size:11px;text-align:center}
 </div></div>
 
 <script>
-let filter='none',lastPhoto='',facing='user',stream=null;
+let filter='none',lastPhoto='',facing='user',stream=null,myVideo='';
 function el(id){return document.getElementById(id)}
 function setLang(l){localStorage.focusLang=l;el('lang').value=l}
 function showSignup(){el('loginForm').style.display='none';el('signupForm').style.display='block'}
 function showLogin(){el('signupForm').style.display='none';el('loginForm').style.display='block'}
 function users(){return JSON.parse(localStorage.focusUsers||'{}')}
+function saveUsers(u){localStorage.focusUsers=JSON.stringify(u)}
 function signup(){let u=users();
 let fn=el('fullname').value.trim(),id=el('suid').value.trim(),pw=el('spass').value;
 if(!fn||!id||!pw)return alert('Fill name, username and password');
 if(u[id])return alert('Username already taken, tap Log In');
-u[id]={name:fn,pass:pw};localStorage.focusUsers=JSON.stringify(u);openApp(id)}
+u[id]={name:fn,pass:pw,dp:'',status:''};saveUsers(u);openApp(id)}
 function login(){let u=users();let id=el('uid').value.trim(),pw=el('pass').value;
 if(!u[id])return alert('Username not found. Please Create Account');
 if(u[id].pass!==pw)return alert('Wrong password');openApp(id)}
+function me(){return users()[localStorage.focusLogin]||{}}
 function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
-el('welcome').innerText='👋 '+users()[id].name+' (@'+id+')';
-showPage('homePage')}
+refreshProfile();showPage('homePage')}
+function refreshProfile(){let m=me(),id=localStorage.focusLogin;
+el('pName').innerText=m.name||'';
+el('pUser').innerText='@'+id;
+el('pStatus').innerText=m.status||'';
+el('statusInput').value=m.status||'';
+if(m.dp){el('dpBox').innerHTML='<img src="'+m.dp+'">';
+el('yourRing').innerHTML='<img src="'+m.dp+'">'}
+let s=JSON.parse(localStorage.focusStories||'[]');
+el('postCount').innerText=s.length;
+el('myGrid').innerHTML=s.slice().reverse().map(x=>'<img src="'+x.img+'">').join('')}
+function setDP(input){let f=input.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=function(){let img=new Image();
+img.onload=function(){let cv=document.createElement('canvas');
+cv.width=400;cv.height=400;
+cv.getContext('2d').drawImage(img,0,0,400,400);
+let u=users();u[localStorage.focusLogin].dp=cv.toDataURL('image/jpeg',.85);
+saveUsers(u);refreshProfile();alert('✅ Profile photo lag gayi')};
+img.src=r.result};
+r.readAsDataURL(f)}
+function saveStatus(){let u=users();
+u[localStorage.focusLogin].status=el('statusInput').value.trim();
+saveUsers(u);refreshProfile();alert('✅ Status lag gaya')}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-el(id).style.display='block';window.scrollTo(0,0);show()}
+el(id).style.display='block';window.scrollTo(0,0);refreshProfile();show()}
+function openCreate(){el('createSheet').style.display='block'}
+function closeCreate(){el('createSheet').style.display='none'}
+function galleryPhotoFn(input){let f=input.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=function(){let img=new Image();
+img.onload=function(){let cv=document.createElement('canvas');
+let w=Math.min(img.width,1080),h=img.height*w/img.width;
+cv.width=w;cv.height=h;
+cv.getContext('2d').drawImage(img,0,0,w,h);
+let s=JSON.parse(localStorage.focusStories||'[]');
+s.push({img:cv.toDataURL('image/jpeg',.88),time:Date.now()});
+try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
+closeCreate();showPage('homePage');alert('✅ Gallery ki photo lag gayi')};
+img.src=r.result};
+r.readAsDataURL(f)}
+function galleryVideoFn(input){let f=input.files[0];if(!f)return;
+myVideo=URL.createObjectURL(f);
+closeCreate();showPage('homePage');alert('✅ Video lag gayi, Home par chalegi')}
 function openCamera(){el('cameraPage').style.display='block';
 if(localStorage.focusCamAllowed=='yes')allowAll()}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
@@ -225,20 +300,26 @@ setTimeout(()=>{el('photo').style.display='none';cam.style.display='block'},2500
 function addStory(){if(!lastPhoto)return alert('Take a photo first');
 let s=JSON.parse(localStorage.focusStories||'[]');
 s.push({img:lastPhoto,time:Date.now()});
-localStorage.focusStories=JSON.stringify(s);alert('✅ Story added');closeCamera()}
+try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
+alert('✅ Story added');closeCamera()}
 function viewStory(){let s=JSON.parse(localStorage.focusStories||'[]');
 if(!s.length)return alert('Abhi koi story nahi hai. Your Story dabakar pehli story lagao');
 el('storyImg').src=s[s.length-1].img;el('storyView').style.display='block'}
+function postHTML(media){let m=me(),id=localStorage.focusLogin||'you';
+let av=m.dp?'<img src="'+m.dp+'">':'👤';
+return '<div class="post"><div class="postHead"><div class="avatar">'+av+'</div><b>'+(m.name||id)+'</b></div>'+
+media+'<div class="postFoot"><span onclick="this.innerText=\'💖\'">❤️</span><span>💬</span><span>↗️</span></div>'+
+'<div style="padding:0 12px 12px"><button onclick="alert(\'🚩 Reported\')">🚩 Report</button>'+
+'<button onclick="alert(\'⛔ Blocked\')">⛔ Block</button></div></div>'}
 function show(){let s=JSON.parse(localStorage.focusStories||'[]');
 s=s.filter(x=>Date.now()-x.time<86400000);
-localStorage.focusStories=JSON.stringify(s);
-let me=localStorage.focusLogin||'you';
-el('feed').innerHTML=s.slice().reverse().map(x=>
-'<div class="post"><div class="postHead"><div class="avatar">👤</div><b>'+me+'</b></div>'+
-'<img src="'+x.img+'"><div class="postFoot"><span onclick="this.innerText=\'💖\'">❤️</span><span>💬</span><span>↗️</span></div>'+
-'<div style="padding:0 12px 12px"><button onclick="alert(\'🚩 Reported\')">🚩 Report</button>'+
-'<button onclick="alert(\'⛔ Blocked\')">⛔ Block</button></div></div>').join('')
-||'<div class="card"><h3>Welcome to FOCUS ✨</h3><p>Neeche beech wala ➕ dabao, photo lo aur story lagao. Tumhari post yaha dikhegi.</p></div>'}
+try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
+let html='';
+if(myVideo)html+=postHTML('<video src="'+myVideo+'" controls playsinline></video>');
+html+=s.slice().reverse().map(x=>postHTML('<img src="'+x.img+'">')).join('');
+el('feed').innerHTML=html
+||'<div class="card"><h3>Welcome to FOCUS ✨</h3><p>Neeche beech wala ➕ dabao, camera ya gallery se photo video lagao.</p></div>';
+el('reelFeed').innerHTML=myVideo?postHTML('<video src="'+myVideo+'" controls playsinline></video>'):''}
 setLang(localStorage.focusLang||'en');
 if(localStorage.focusLogin&&users()[localStorage.focusLogin])openApp(localStorage.focusLogin);
 </script></body></html>
