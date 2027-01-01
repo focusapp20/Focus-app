@@ -1,6 +1,7 @@
-<!DOCTYPE html><html lang="en-US"><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en-US"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FOCUS</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png"><link rel="icon" href="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png"><meta name="theme-color" content="#0a0618">
 <style>body{margin:0;font-family:Arial;background:#0a0618;color:#fff;padding-bottom:76px}
+#toast{position:fixed;left:16px;right:16px;bottom:92px;background:#241547;border:1px solid #f107a3;color:#fff;padding:14px;border-radius:16px;text-align:center;font-weight:bold;display:none;z-index:99}
 #splash{position:fixed;inset:0;background:#0a0618;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .topbar{display:flex;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;background:#0a0618;z-index:5}
 .topbar .sp{flex:1}
@@ -68,6 +69,7 @@ nav small{display:block;font-size:11px;text-align:center}
 .chatBar{display:flex;gap:8px;align-items:center;margin:14px}
 .chatBar input{flex:1}
 </style></head><body>
+<div id="toast"></div>
 <div id="splash"><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png"><h2>FOCUS</h2><p>Share Moments. Connect. Focus.</p></div>
 
 <div id="loginPage">
@@ -82,7 +84,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div id="loginForm">
 <h3>Log In</h3>
 <input id="uid" placeholder="Username">
-<input id="pass" type="password" placeholder="Password">
+<input id="pass" type="password" placeholder="🔒 Password">
 <button class="bigBtn" onclick="login()">Log In</button>
 <div class="switch" onclick="showForgot()">Password bhool gaye?</div>
 <div class="switch" onclick="showSignup()">New here? Create Account</div>
@@ -100,12 +102,13 @@ nav small{display:block;font-size:11px;text-align:center}
 <input id="fullname" placeholder="Full name">
 <input id="suid" placeholder="Username">
 <input id="smail" placeholder="Email">
-<input id="spass" type="password" placeholder="Password">
+<input id="spass" type="password" placeholder="🔒 Password">
+<input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div>
 </div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 25</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 26</p>
 </div></div>
 
 <div id="mainApp" style="display:none">
@@ -129,6 +132,12 @@ nav small{display:block;font-size:11px;text-align:center}
 <img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png">
 <h1>FOCUS</h1><p>🛡️ Admin Panel</p></header>
 <div class="card"><h3>📊 Overview</h3><div id="adminStats"></div></div>
+<div class="card"><h3>📋 Circle me baantne ki list</h3>
+<p>1. Link bhejo: focus.focussapp.workers.dev</p>
+<p>2. Bolo Create Account dabaye</p>
+<p>3. Username, email aur dono password ek jaise rakhe</p>
+<p>4. Log In karke pehli photo lagaye</p>
+<p>5. New me Sana Khan ko Accept karke chat check kare</p></div>
 <div class="card"><h3>👥 All Users</h3><div id="adminUsers"></div></div>
 <div class="card"><h3>🖼️ Posts Remove Karo</h3><div id="adminPosts"></div></div>
 <div class="card"><h3>💬 Comments Remove Karo</h3><div id="adminComments"></div></div>
@@ -296,12 +305,14 @@ nav small{display:block;font-size:11px;text-align:center}
 
 <script>
 let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null,talkId='';
-let tapCount=0,tapTimer=null;
+let tapCount=0,tapTimer=null,toastTimer=null;
 const PEOPLE=[
 {id:'rahul',name:'Rahul Kumar',emoji:'😊',bio:'Fitness and friendship',city:'Patna, India',work:'Gym Trainer',hobby:'Gym, Music',status:'Gym day 💪'},
 {id:'sana',name:'Sana Khan',emoji:'🌸',bio:'I love photography',city:'Lucknow, India',work:'Teacher',hobby:'Photography, Travel',status:'New photo coming soon 🌸'},
 {id:'imran',name:'Imran Sheikh',emoji:'⭐',bio:'Love meeting new people',city:'Riyadh, Saudi Arabia',work:'Driver',hobby:'Cricket, Tea',status:'Tea time ☕'}];
 function el(id){return document.getElementById(id)}
+function toast(m){let t=el('toast');t.innerText=m;t.style.display='block';
+clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none'},3000)}
 function logoTap(){tapCount++;clearTimeout(tapTimer);
 tapTimer=setTimeout(function(){tapCount=0},2000);
 if(tapCount>=5){tapCount=0;openAdmin();return}
@@ -313,30 +324,31 @@ function showForgot(){el('loginForm').style.display='none';el('signupForm').styl
 function users(){return JSON.parse(localStorage.focusUsers||'{}')}
 function saveUsers(u){localStorage.focusUsers=JSON.stringify(u)}
 function signup(){let u=users();
-let fn=el('fullname').value.trim(),id=el('suid').value.trim(),mail=el('smail').value.trim(),pw=el('spass').value;
-if(!fn||!id||!mail||!pw)return alert('Full name, username, email aur password likho');
-if(u[id])return alert('Username already taken, tap Log In');
+let fn=el('fullname').value.trim(),id=el('suid').value.trim(),mail=el('smail').value.trim(),pw=el('spass').value,cpw=el('scpass').value;
+if(!fn||!id||!mail||!pw||!cpw)return toast('Full name, username, email aur dono password likho');
+if(pw!==cpw)return toast('Dono password ek jaise nahi hai');
+if(u[id])return toast('Username already taken, tap Log In');
 u[id]={name:fn,email:mail,pass:pw,dp:'',status:'',bio:'',city:'',work:'',hobby:'',state:'active'};saveUsers(u);
-alert('✅ Account ban gaya. Ab Username aur Password daal kar Log In karo');
-el('uid').value=id;showLogin()}
+el('uid').value=id;el('pass').value='';showLogin();
+toast('✅ Account ban gaya. Ab Username aur Password daal kar Log In karo')}
 function login(){let u=users();let id=el('uid').value.trim(),pw=el('pass').value;
-if(!u[id])return alert('Username not found. Please Create Account');
-if(u[id].pass!==pw)return alert('Wrong password. Neeche Password bhool gaye dabao');
-if(u[id].state=='blocked')return alert('⛔ This account is blocked by Admin');
-if(u[id].state=='hold')return alert('⏸️ This account is on hold by Admin');
+if(!u[id])return toast('Username not found. Please Create Account');
+if(u[id].pass!==pw)return toast('Wrong password. Neeche Password bhool gaye dabao');
+if(u[id].state=='blocked')return toast('⛔ This account is blocked by Admin');
+if(u[id].state=='hold')return toast('⏸️ This account is on hold by Admin');
 openApp(id)}
 function forgotPass(){let u=users();
 let id=el('fuid').value.trim(),mail=el('fmail').value.trim(),pw=el('fpass').value;
-if(!u[id])return alert('Username nahi mila');
-if(!u[id].email)return alert('Is purane account me email nahi hai. Admin se password reset karwao');
-if(u[id].email.toLowerCase()!=mail.toLowerCase())return alert('Email galat hai');
-if(!pw)return alert('Naya password likho');
-u[id].pass=pw;saveUsers(u);
-alert('✅ Naya password ban gaya. Ab Log In karo');showLogin()}
+if(!u[id])return toast('Username nahi mila');
+if(!u[id].email)return toast('Is purane account me email nahi hai. Admin se password reset karwao');
+if(u[id].email.toLowerCase()!=mail.toLowerCase())return toast('Email galat hai');
+if(!pw)return toast('Naya password likho');
+u[id].pass=pw;saveUsers(u);showLogin();
+toast('✅ Naya password ban gaya. Ab Log In karo')}
 function shareApp(){let data={title:'FOCUS',text:'Focus par aao, photo story chat sab hai',url:location.href};
 if(navigator.share){navigator.share(data).catch(function(){})}
-else if(navigator.clipboard){navigator.clipboard.writeText(location.href);alert('✅ Link copy ho gaya, dost ko bhej do')}
-else alert(location.href)}
+else if(navigator.clipboard){navigator.clipboard.writeText(location.href);toast('✅ Link copy ho gaya, dost ko bhej do')}
+else toast(location.href)}
 function me(){return users()[localStorage.focusLogin]||{}}
 function rel(){return JSON.parse(localStorage.focusRel||'{}')}
 function saveRel(r){localStorage.focusRel=JSON.stringify(r)}
@@ -345,11 +357,11 @@ function saveActs(a){localStorage.focusActs=JSON.stringify(a)}
 function chats(){return JSON.parse(localStorage.focusChats||'{}')}
 function saveChats(c){localStorage.focusChats=JSON.stringify(c)}
 function reports(){return JSON.parse(localStorage.focusReports||'[]')}
-function addReport(who){let r=reports();r.push(who);localStorage.focusReports=JSON.stringify(r);alert('🚩 Report sent')}
+function addReport(who){let r=reports();r.push(who);localStorage.focusReports=JSON.stringify(r);toast('🚩 Report sent')}
 function openAdmin(){let pw=prompt('🛡️ Admin Password');
 if(pw===null)return;
 let saved=localStorage.focusAdminPass||'admin123';
-if(pw!==saved)return alert('Wrong admin password');
+if(pw!==saved)return toast('Wrong admin password');
 if(el('mainApp').style.display=='none'){
 el('loginPage').style.display='none';el('mainApp').style.display='block'}
 showPage('adminPage');renderAdmin()}
@@ -393,18 +405,18 @@ function adminRemoveComment(k,i){let a=acts();a[k].splice(i,1);saveActs(a);rende
 function adminSetState(id,st){let u=users();if(u[id]){u[id].state=st;saveUsers(u)}renderAdmin()}
 function adminResetPass(){let id=el('adminTarget').value.trim();
 let pw=el('adminNewPass').value;let u=users();
-if(!u[id])return alert('Username not found');
-if(!pw)return alert('Write the new password');
+if(!u[id])return toast('Username not found');
+if(!pw)return toast('Write the new password');
 u[id].pass=pw;saveUsers(u);el('adminNewPass').value='';
-alert('✅ Password changed for @'+id)}
+toast('✅ Password changed for @'+id)}
 function changeAdminPass(){let pw=el('adminPassInput').value;
-if(!pw)return alert('Write the new admin password');
+if(!pw)return toast('Write the new admin password');
 localStorage.focusAdminPass=pw;el('adminPassInput').value='';
-alert('✅ Admin password saved. Remember it')}
+toast('✅ Admin password saved. Remember it')}
 function changeMyPass(){let pw=el('myNewPass').value;
-if(!pw)return alert('Write the new password');
+if(!pw)return toast('Write the new password');
 let u=users();u[localStorage.focusLogin].pass=pw;saveUsers(u);
-el('myNewPass').value='';alert('✅ Password changed')}
+el('myNewPass').value='';toast('✅ Password changed')}
 function renderSearch(){let q=el('searchInput').value.trim().toLowerCase();
 let list=PEOPLE.filter(p=>!q||p.name.toLowerCase().indexOf(q)>=0||p.id.indexOf(q)>=0||p.city.toLowerCase().indexOf(q)>=0);
 el('searchList').innerHTML=list.length?list.map(p=>personHTML(p,
@@ -554,7 +566,7 @@ function saveBio(){let u=users(),m=u[localStorage.focusLogin];
 m.status=el('statusInput').value.trim();m.bio=el('bioInput').value.trim();
 m.city=el('cityInput').value.trim();m.work=el('workInput').value.trim();
 m.hobby=el('hobbyInput').value.trim();
-saveUsers(u);refreshProfile();window.scrollTo(0,0)}
+saveUsers(u);refreshProfile();window.scrollTo(0,0);toast('✅ Profile save ho gaya')}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function pauseVideos(){document.querySelectorAll('video.autoVid').forEach(v=>v.pause())}
 function showPage(id){pauseVideos();
@@ -586,12 +598,12 @@ navigator.mediaDevices.getUserMedia({
 video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:true})
 .then(s=>{stream=s;el('cam').srcObject=s;
 localStorage.focusCamAllowed='yes';el('enableCam').style.display='none'})
-.catch(()=>alert('Please tap Allow for camera and microphone'))}
+.catch(()=>toast('Please tap Allow for camera and microphone'))}
 function switchCam(){facing=facing=='user'?'environment':'user';
 if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}allowAll()}
 function setFilter(f){filter=f;el('cam').style.filter=f}
 function takePhoto(){let cam=el('cam'),cv=el('cv');
-if(!cam.videoWidth)return alert('Tap Enable Camera first');
+if(!cam.videoWidth)return toast('Tap Enable Camera first');
 cv.width=cam.videoWidth;cv.height=cam.videoHeight;
 let x=cv.getContext('2d');x.filter=filter;x.drawImage(cam,0,0);
 let txt=el('text').value;
@@ -601,13 +613,13 @@ x.fillStyle='#fff';x.fillText(txt,cv.width/2,cv.height-130)}
 lastPhoto=cv.toDataURL('image/jpeg',.95);
 el('photo').src=lastPhoto;el('photo').style.display='block';cam.style.display='none';
 setTimeout(()=>{el('photo').style.display='none';cam.style.display='block'},2500)}
-function addStory(){if(!lastPhoto)return alert('Take a photo first');
+function addStory(){if(!lastPhoto)return toast('Take a photo first');
 let s=JSON.parse(localStorage.focusStories||'[]');
 s.push({img:lastPhoto,time:Date.now()});
 try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
 closeCamera()}
 function viewStory(){let s=JSON.parse(localStorage.focusStories||'[]');
-if(!s.length)return alert('No stories yet. Tap Your Story to add the first one');
+if(!s.length)return toast('No stories yet. Tap Your Story to add the first one');
 el('storyImg').src=s[s.length-1].img;el('storyView').style.display='block'}
 function toggleAct(key){let a=acts();a[key]=!a[key];saveActs(a);show();renderExtra()}
 function toggleMenu(key){let m=el('menu_'+key);
@@ -625,7 +637,7 @@ return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+ava
 '<span class="dots" onclick="toggleMenu(\''+key+'\')">⋮</span></div>'+
 '<div class="menu" id="menu_'+key+'">'+
 '<button class="grey" onclick="addReport(\''+name+'\')">🚩 Report</button>'+
-'<button class="grey" onclick="alert(\'⛔ Blocked\')">⛔ Block</button>'+
+'<button class="grey" onclick="toast(\'⛔ Blocked\')">⛔ Block</button>'+
 '<button class="grey" onclick="toggleMenu(\''+key+'\')">Close</button></div>'+
 media+
 '<div class="postFoot">'+
