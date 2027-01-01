@@ -669,4 +669,146 @@ el('reelFeed').innerHTML=myVideo?postHTML('reel1',av,m.name||id,vid,true):'';
 watchVideos()}
 setLang(localStorage.focusLang||'en');
 setTimeout(function(){el('splash').style.display='none'},1800);
+</script><script>
+PEOPLE.length=0;
+let r0=rel();r0.sana='blocked';r0.rahul='blocked';r0.imran='blocked';saveRel(r0);
+async function loadUsers(){
+try{
+let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'users'})});
+let j=await r.json();
+if(j.ok&&j.users){
+PEOPLE.length=0;
+j.users.forEach(function(u){
+if(u.username==localStorage.focusLogin)return;
+PEOPLE.push({id:u.username,name:u.name||u.username,emoji:u.dp?'<img src="'+u.dp+'">':'👤',dp:u.dp||'',bio:u.bio||'',city:u.city||'',work:u.work||'',hobby:u.hobby||'',status:u.status||''});
+});
+renderPeople();renderSearch();renderExtra();
+}}catch(e){}
+}
+let oldOpenApp=openApp;
+openApp=function(id){oldOpenApp(id);loadUsers()};
+signup=async function(){
+let fn=el('fullname').value.trim(),id=el('suid').value.trim().toLowerCase(),mail=el('smail').value.trim(),pw=el('spass').value,cpw=el('scpass').value;
+if(!fn||!id||!mail||!pw||!cpw)return toast('Full name, username, email aur dono password likho');
+if(pw!==cpw)return toast('Dono password ek jaise nahi hai');
+toast('Account ban raha hai...');
+let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'signup',username:id,name:fn,email:mail,pass:pw})});
+let j=await r.json();
+if(j.ok){saveLocalUser(id,fn,mail,pw,j.user||{});el('uid').value=id;showLogin();toast('✅ Account ban gaya. Ab Log In karo')}
+else toast(j.msg||'Signup nahi hua');
+};
+login=async function(){
+let id=el('uid').value.trim().toLowerCase(),pw=el('pass').value;
+if(!id||!pw)return toast('Username aur password likho');
+toast('Log In ho raha hai...');
+let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'login',id:id,pass:pw})});
+let j=await r.json();
+if(j.ok){saveLocalUser(id,j.user.name,j.user.email,pw,j.user);openApp(id)}
+else toast(j.msg||'Username not found. Please Create Account');
+};
+renderPeople=function(){
+let r=rel();
+let naye=PEOPLE.filter(p=>r[p.id]!='friend'&&r[p.id]!='blocked'&&r[p.id]!='declined');
+el('requests').innerHTML=naye.length?naye.map(p=>personHTML(p,
+'<button onclick="answerReq(\''+p.id+'\',\'friend\')">✅ Accept</button>'+
+'<button class="grey" onclick="answerReq(\''+p.id+'\',\'declined\')">❌ Decline</button>')).join('')
+:'<p>Abhi koi naya user nahi hai.</p>';
+el('people').innerHTML=naye.length?naye.map(p=>personHTML(p,
+'<button class="smallBtn" onclick="openPerson(\''+p.id+'\')">Profile dekho</button>')).join('')
+:'<p>Abhi koi naya user nahi hai.</p>';
+el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length;
+let friends=PEOPLE.filter(p=>r[p.id]=='friend');
+el('friendList').innerHTML=friends.length?friends.map(p=>personHTML(p,
+'<button class="smallBtn" onclick="openChat(\''+p.id+'\')">💬 Chat</button>')).join('')
+:'<p>Abhi koi dost nahi hai. New me jaa kar Accept karo.</p>';
+};
+document.querySelectorAll('.ringItem')[1].onclick=function(){loadUsers();showPage('chatPage')};
+document.querySelectorAll('.ringItem')[1].lastChild.textContent='Friends';
+function fixVideos(){
+document.querySelectorAll('video.autoVid').forEach(function(v){
+v.controls=false;v.muted=true;v.loop=true;v.playsInline=true;
+if(v.dataset.fixed)return;v.dataset.fixed='1';
+let wrap=document.createElement('div');wrap.style.position='relative';
+v.parentNode.insertBefore(wrap,v);wrap.appendChild(v);
+let bar=document.createElement('div');
+bar.style.cssText='position:absolute;left:0;bottom:0;height:4px;width:0;background:linear-gradient(90deg,#7b2ff7,#f107a3,#00c2ff)';
+wrap.appendChild(bar);
+v.ontimeupdate=function(){if(v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'};
+v.onclick=function(){v.paused?v.play():v.pause()};
+});
+}
+new MutationObserver(fixVideos).observe(document.body,{childList:true,subtree:true});
+fixVideos();
+if(localStorage.focusLogin)loadUsers();
+</script><script>
+PEOPLE.length=0;
+let r0=rel();r0.sana='blocked';r0.rahul='blocked';r0.imran='blocked';saveRel(r0);
+async function loadUsers(){
+try{
+let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'users'})});
+let j=await r.json();
+if(j.ok&&j.users){
+PEOPLE.length=0;
+j.users.forEach(function(u){
+if(u.username==localStorage.focusLogin)return;
+PEOPLE.push({id:u.username,name:u.name||u.username,emoji:u.dp?'<img src="'+u.dp+'">':'👤',dp:u.dp||'',bio:u.bio||'',city:u.city||'',work:u.work||'',hobby:u.hobby||'',status:u.status||''});
+});
+renderPeople();renderSearch();renderExtra();
+}}catch(e){}
+}
+let oldOpenApp=openApp;
+openApp=function(id){oldOpenApp(id);loadUsers()};
+signup=async function(){
+let fn=el('fullname').value.trim(),id=el('suid').value.trim().toLowerCase(),mail=el('smail').value.trim(),pw=el('spass').value,cpw=el('scpass').value;
+if(!fn||!id||!mail||!pw||!cpw)return toast('Full name, username, email aur dono password likho');
+if(pw!==cpw)return toast('Dono password ek jaise nahi hai');
+toast('Account ban raha hai...');
+let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'signup',username:id,name:fn,email:mail,pass:pw})});
+let j=await r.json();
+if(j.ok){saveLocalUser(id,fn,mail,pw,j.user||{});el('uid').value=id;showLogin();toast('✅ Account ban gaya. Ab Log In karo')}
+else toast(j.msg||'Signup nahi hua');
+};
+login=async function(){
+let id=el('uid').value.trim().toLowerCase(),pw=el('pass').value;
+if(!id||!pw)return toast('Username aur password likho');
+toast('Log In ho raha hai...');
+let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'login',id:id,pass:pw})});
+let j=await r.json();
+if(j.ok){saveLocalUser(id,j.user.name,j.user.email,pw,j.user);openApp(id)}
+else toast(j.msg||'Username not found. Please Create Account');
+};
+renderPeople=function(){
+let r=rel();
+let naye=PEOPLE.filter(p=>r[p.id]!='friend'&&r[p.id]!='blocked'&&r[p.id]!='declined');
+el('requests').innerHTML=naye.length?naye.map(p=>personHTML(p,
+'<button onclick="answerReq(\''+p.id+'\',\'friend\')">✅ Accept</button>'+
+'<button class="grey" onclick="answerReq(\''+p.id+'\',\'declined\')">❌ Decline</button>')).join('')
+:'<p>Abhi koi naya user nahi hai.</p>';
+el('people').innerHTML=naye.length?naye.map(p=>personHTML(p,
+'<button class="smallBtn" onclick="openPerson(\''+p.id+'\')">Profile dekho</button>')).join('')
+:'<p>Abhi koi naya user nahi hai.</p>';
+el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length;
+let friends=PEOPLE.filter(p=>r[p.id]=='friend');
+el('friendList').innerHTML=friends.length?friends.map(p=>personHTML(p,
+'<button class="smallBtn" onclick="openChat(\''+p.id+'\')">💬 Chat</button>')).join('')
+:'<p>Abhi koi dost nahi hai. New me jaa kar Accept karo.</p>';
+};
+document.querySelectorAll('.ringItem')[1].onclick=function(){loadUsers();showPage('chatPage')};
+document.querySelectorAll('.ringItem')[1].lastChild.textContent='Friends';
+function fixVideos(){
+document.querySelectorAll('video.autoVid').forEach(function(v){
+v.controls=false;v.muted=true;v.loop=true;v.playsInline=true;
+if(v.dataset.fixed)return;v.dataset.fixed='1';
+let wrap=document.createElement('div');wrap.style.position='relative';
+v.parentNode.insertBefore(wrap,v);wrap.appendChild(v);
+let bar=document.createElement('div');
+bar.style.cssText='position:absolute;left:0;bottom:0;height:4px;width:0;background:linear-gradient(90deg,#7b2ff7,#f107a3,#00c2ff)';
+wrap.appendChild(bar);
+v.ontimeupdate=function(){if(v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'};
+v.onclick=function(){v.paused?v.play():v.pause()};
+});
+}
+new MutationObserver(fixVideos).observe(document.body,{childList:true,subtree:true});
+fixVideos();
+if(localStorage.focusLogin)loadUsers();
 </script></body></html>
