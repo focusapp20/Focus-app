@@ -61,7 +61,6 @@ nav small{display:block;font-size:11px;text-align:center}
 .bioLine{margin:3px 0;opacity:.92}
 .person{display:flex;gap:12px;align-items:flex-start}
 .person .avatar{width:58px;height:58px;font-size:28px}
-.sample{height:300px;background:linear-gradient(135deg,#2b0a4a,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:80px}
 .callInfo{position:absolute;top:70px;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000}
 .endCall{background:#e02424;font-size:18px;padding:16px 26px}
 .bubbleMe{background:linear-gradient(135deg,#7b2ff7,#f107a3);padding:10px 14px;border-radius:18px 18px 4px 18px;margin:8px 0 8px auto;max-width:75%;width:fit-content}
@@ -104,7 +103,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 29</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 30</p>
 </div></div>
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
@@ -268,7 +267,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <button onclick="closeCamera()">⬅ Back</button></p>
 </div></div>
 <script>
-let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null,talkId='';
+let filter='none',lastPhoto='',facing='user',stream=null,myVideos=[],callStream=null,talkId='';
 let tapCount=0,tapTimer=null,toastTimer=null,ringTimer=null;
 const PEOPLE=[];
 const API='https://focus-api.focussapp.workers.dev';
@@ -287,17 +286,28 @@ function users(){return JSON.parse(localStorage.focusUsers||'{}')}
 function saveUsers(u){localStorage.focusUsers=JSON.stringify(u)}
 function saveLocalUser(id,name,mail,pw,extra){
 let u=users(),old=u[id]||{};
-u[id]=Object.assign({},old,extra||{});
-u[id].name=(extra&&(extra.name||extra.fullname))||name||old.name||id;
-u[id].email=(extra&&extra.email)||mail||old.email||'';
+let merged=Object.assign({},old);
+if(extra){Object.keys(extra).forEach(function(k){
+if(extra[k]!==''&&extra[k]!==null&&extra[k]!==undefined)merged[k]=extra[k];
+});}
+u[id]=merged;
+if(name)u[id].name=name;
+else if(!u[id].name)u[id].name=id;
+if(mail)u[id].email=mail;
 u[id].pass=pw;
 if(!u[id].state)u[id].state='active';
-['dp','status','bio','city','work','hobby'].forEach(function(k){if(u[id][k]==null)u[id][k]=''});
+['dp','status','bio','city','work','hobby'].forEach(function(k){
+if(u[id][k]==null)u[id][k]=old[k]||'';
+});
 saveUsers(u);
 }
 async function api(data){
 let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
 return await r.json();
+}
+function profileServerParBhejo(){
+let m=me();
+api({a:'update',username:localStorage.focusLogin,name:m.name,dp:m.dp,status:m.status,bio:m.bio,city:m.city,work:m.work,hobby:m.hobby}).catch(function(){});
 }
 async function signup(){
 let fn=el('fullname').value.trim(),id=el('suid').value.trim().toLowerCase(),mail=el('smail').value.trim(),pw=el('spass').value,cpw=el('scpass').value;
@@ -444,7 +454,9 @@ el('notifyList').innerHTML=notes.length?notes.map(n=>'<p>'+n+'</p>').join(''):'<
 let s=JSON.parse(localStorage.focusStories||'[]');
 let m=me(),av=m.dp?'<img src="'+m.dp+'">':'👤';
 let trend='';
-if(myVideo)trend+=postHTML('myvideo',av,m.name||'You',videoHTML(myVideo),true);
+myVideos.slice().reverse().forEach(function(src,i){
+trend+=postHTML('myvideo'+i,av,m.name||'You',videoHTML(src),true);
+});
 trend+=s.slice().reverse().map((x,i)=>postHTML('mypost'+i,av,m.name||'You','<img src="'+x.img+'">',true)).join('');
 el('trendingList').innerHTML=trend||'<div class="card"><p>Abhi koi post nahi hai. Pehli photo tum lagao 🔥</p></div>';
 el('starsList').innerHTML=PEOPLE.length?PEOPLE.map(p=>personHTML(p,
@@ -455,11 +467,21 @@ function idb(){return new Promise(function(res,rej){
 let r=indexedDB.open('focusDB',1);
 r.onupgradeneeded=function(){r.result.createObjectStore('files')};
 r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
-function saveVideoFile(f){idb().then(function(db){
-db.transaction('files','readwrite').objectStore('files').put(f,'myVideo')})}
-function loadVideoFile(){idb().then(function(db){
-let q=db.transaction('files').objectStore('files').get('myVideo');
-q.onsuccess=function(){if(q.result){myVideo=URL.createObjectURL(q.result);show()}}})}
+function loadVideoFile(){
+idb().then(function(db){
+let store=db.transaction('files').objectStore('files');
+let q=store.get('myVideos');
+q.onsuccess=function(){
+let list=q.result||[];
+myVideos=list.map(function(f){return URL.createObjectURL(f)});
+let q2=store.get('myVideo');
+q2.onsuccess=function(){
+if(q2.result&&!list.length)myVideos.push(URL.createObjectURL(q2.result));
+show();
+};
+};
+});
+}
 function personHTML(p,buttons){
 return '<div class="person" style="margin:14px 0"><div class="avatar" onclick="openPerson(\''+p.id+'\')">'+p.emoji+'</div><div>'+
 '<b onclick="openPerson(\''+p.id+'\')">'+p.name+'</b> <span style="opacity:.6">@'+p.id+'</span>'+
@@ -562,7 +584,7 @@ el('bioShow').innerHTML=h;
 if(m.dp){el('dpBox').innerHTML='<img src="'+m.dp+'">';
 el('yourRing').innerHTML='<img src="'+m.dp+'">'}
 let s=JSON.parse(localStorage.focusStories||'[]');
-el('postCount').innerText=s.length;
+el('postCount').innerText=s.length+myVideos.length;
 el('myGrid').innerHTML=s.slice().reverse().map(x=>'<img src="'+x.img+'">').join('');
 renderPeople();renderSearch();renderExtra()}
 function setDP(input){let f=input.files[0];if(!f)return;
@@ -572,13 +594,13 @@ img.onload=function(){let cv=document.createElement('canvas');
 cv.width=400;cv.height=400;
 cv.getContext('2d').drawImage(img,0,0,400,400);
 let u=users();u[localStorage.focusLogin].dp=cv.toDataURL('image/jpeg',.85);
-saveUsers(u);refreshProfile()};img.src=r.result};
+saveUsers(u);profileServerParBhejo();refreshProfile()};img.src=r.result};
 r.readAsDataURL(f)}
 function saveBio(){let u=users(),m=u[localStorage.focusLogin];
 m.status=el('statusInput').value.trim();m.bio=el('bioInput').value.trim();
 m.city=el('cityInput').value.trim();m.work=el('workInput').value.trim();
 m.hobby=el('hobbyInput').value.trim();
-saveUsers(u);refreshProfile();window.scrollTo(0,0);toast('✅ Profile save ho gaya')}
+saveUsers(u);profileServerParBhejo();refreshProfile();window.scrollTo(0,0);toast('✅ Profile save ho gaya')}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function pauseVideos(){document.querySelectorAll('video.autoVid').forEach(v=>v.pause())}
 function showPage(id){pauseVideos();
@@ -598,8 +620,18 @@ try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
 closeCreate();bajao([659,784,1046]);showPage('homePage')};img.src=r.result};
 r.readAsDataURL(f)}
 function galleryVideoFn(input){let f=input.files[0];if(!f)return;
-saveVideoFile(f);myVideo=URL.createObjectURL(f);
-closeCreate();bajao([659,784,1046]);showPage('homePage')}
+idb().then(function(db){
+let store=db.transaction('files','readwrite').objectStore('files');
+let q=store.get('myVideos');
+q.onsuccess=function(){
+let list=q.result||[];
+list.push(f);
+store.put(list,'myVideos');
+myVideos.push(URL.createObjectURL(f));
+closeCreate();bajao([659,784,1046]);showPage('homePage');
+};
+});
+}
 function openCamera(){el('cameraPage').style.display='block';
 if(localStorage.focusCamAllowed=='yes')allowAll()}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
@@ -631,10 +663,11 @@ s.push({img:lastPhoto,time:Date.now()});
 try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
 bajao([659,784,1046]);closeCamera()}
 function viewStory(){let s=JSON.parse(localStorage.focusStories||'[]');
-if(!s.length&&!myVideo)return toast('No stories yet. Tap Your Story to add the first one');
-if(myVideo){
+if(!s.length&&!myVideos.length)return toast('No stories yet. Tap Your Story to add the first one');
+if(myVideos.length){
 el('storyImg').style.display='none';
-let v=el('storyVideo');v.style.display='block';v.src=myVideo;v.muted=true;
+let v=el('storyVideo');v.style.display='block';
+v.src=myVideos[myVideos.length-1];v.muted=true;
 }else{
 el('storyVideo').style.display='none';
 el('storyImg').style.display='block';
@@ -723,48 +756,6 @@ try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
 let m=me(),id=localStorage.focusLogin||'you';
 let av=m.dp?'<img src="'+m.dp+'">':'👤';
 let html='';
-if(myVideo)html+=postHTML('myvideo',av,m.name||id,videoHTML(myVideo),true);
-html+=s.slice().reverse().map((x,i)=>postHTML('mypost'+i,av,m.name||id,'<img src="'+x.img+'">',true)).join('');
-el('feed').innerHTML=html||'<div class="card"><p>Abhi koi post nahi hai. Upar ＋ dabaa kar pehli photo ya video lagao.</p></div>';
-el('reelFeed').innerHTML=myVideo?postHTML('reel1',av,m.name||id,videoHTML(myVideo),true):'';
-fixVideos()}
-setLang(localStorage.focusLang||'en');
-setTimeout(function(){el('splash').style.display='none'},1800);
-if(localStorage.focusLogin)loadUsers();
-</script><script>
-let myVideos=[];
-function videosLoadKaro(){
-idb().then(function(db){
-let q=db.transaction('files').objectStore('files').get('myVideos');
-q.onsuccess=function(){
-let list=q.result||[];
-myVideos=list.map(function(f){return URL.createObjectURL(f)});
-if(myVideo&&myVideos.indexOf(myVideo)<0)myVideos.push(myVideo);
-show();
-};
-});
-}
-galleryVideoFn=function(input){
-let f=input.files[0];if(!f)return;
-idb().then(function(db){
-let store=db.transaction('files','readwrite').objectStore('files');
-let q=store.get('myVideos');
-q.onsuccess=function(){
-let list=q.result||[];
-list.push(f);
-store.put(list,'myVideos');
-myVideos.push(URL.createObjectURL(f));
-closeCreate();bajao([659,784,1046]);showPage('homePage');
-};
-});
-};
-show=function(){
-let s=JSON.parse(localStorage.focusStories||'[]');
-s=s.filter(x=>Date.now()-x.time<86400000);
-try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
-let m=me(),id=localStorage.focusLogin||'you';
-let av=m.dp?'<img src="'+m.dp+'">':'👤';
-let html='';
 myVideos.slice().reverse().forEach(function(src,i){
 html+=postHTML('myvideo'+i,av,m.name||id,videoHTML(src),true);
 });
@@ -773,9 +764,8 @@ el('feed').innerHTML=html||'<div class="card"><p>Abhi koi post nahi hai. Upar �
 el('reelFeed').innerHTML=myVideos.slice().reverse().map(function(src,i){
 return postHTML('reel'+i,av,m.name||id,videoHTML(src),true);
 }).join('');
-fixVideos();
-};
-let puranaOpenApp2=openApp;
-openApp=function(id){puranaOpenApp2(id);videosLoadKaro()};
-if(localStorage.focusLogin)videosLoadKaro();
+fixVideos()}
+setLang(localStorage.focusLang||'en');
+setTimeout(function(){el('splash').style.display='none'},1800);
+if(localStorage.focusLogin)loadUsers();
 </script></body></html>
