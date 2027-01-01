@@ -71,7 +71,6 @@ nav small{display:block;font-size:11px;text-align:center}
 </style></head><body>
 <div id="toast"></div>
 <div id="splash"><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png"><h2>FOCUS</h2><p>Share Moments. Connect. Focus.</p></div>
-
 <div id="loginPage">
 <header><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
 <p>Share Moments. Connect. Focus.</p></header>
@@ -81,36 +80,29 @@ nav small{display:block;font-size:11px;text-align:center}
 <option value="en">English (US)</option><option value="hi">Hindi</option>
 <option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option>
 </select>
-<div id="loginForm">
-<h3>Log In</h3>
+<div id="loginForm"><h3>Log In</h3>
 <input id="uid" placeholder="Username">
 <input id="pass" type="password" placeholder="🔒 Password">
 <button class="bigBtn" onclick="login()">Log In</button>
 <div class="switch" onclick="showForgot()">Password bhool gaye?</div>
-<div class="switch" onclick="showSignup()">New here? Create Account</div>
-</div>
-<div id="forgotForm" style="display:none">
-<h3>Password bhool gaye?</h3>
+<div class="switch" onclick="showSignup()">New here? Create Account</div></div>
+<div id="forgotForm" style="display:none"><h3>Password bhool gaye?</h3>
 <input id="fuid" placeholder="Username">
 <input id="fmail" placeholder="Email jo account banate time diya tha">
 <input id="fpass" type="password" placeholder="Naya password">
 <button class="bigBtn" onclick="forgotPass()">Naya password banao</button>
-<div class="switch" onclick="showLogin()">Wapas Log In</div>
-</div>
-<div id="signupForm" style="display:none">
-<h3>Create Account</h3>
+<div class="switch" onclick="showLogin()">Wapas Log In</div></div>
+<div id="signupForm" style="display:none"><h3>Create Account</h3>
 <input id="fullname" placeholder="Full name">
 <input id="suid" placeholder="Username">
 <input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password">
 <input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button>
-<div class="switch" onclick="showLogin()">Already have an account? Log In</div>
-</div>
+<div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 26</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 27</p>
 </div></div>
-
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
 <div class="topbar"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
@@ -123,10 +115,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="ringItem" onclick="showPage('reelsPage')"><div>🎬</div>Reels</div>
 <div class="ringItem" onclick="showPage('trendingPage')"><div>🔥</div>Trending</div>
 <div class="ringItem" onclick="showPage('starsPage')"><div>⭐</div>Stars</div>
-</div>
-<div id="feed"></div>
-</div>
-
+</div><div id="feed"></div></div>
 <div id="adminPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button>
 <img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png">
@@ -151,46 +140,31 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="card"><h3>🚩 Reports</h3><div id="adminReports"></div>
 <button class="grey" onclick="localStorage.removeItem('focusReports');renderAdmin()">Reports saaf karo</button></div>
 </div>
-
 <div id="notifyPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>❤️ Notifications</p></header>
-<div class="card" id="notifyList"></div>
-</div>
-
+<div class="card" id="notifyList"></div></div>
 <div id="newPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>🌸 New Friends</p></header>
 <div class="card"><h3>👥 Friend Requests</h3><div id="requests"></div></div>
 <div class="card"><h3>🌸 Suggested for You</h3><p>Tap a name to view their profile. Tap Add Friend if you like their bio.</p>
-<div id="people"></div></div>
-</div>
-
+<div id="people"></div></div></div>
 <div id="trendingPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>🔥 Trending</p></header>
-<div id="trendingList"></div>
-</div>
-
+<div id="trendingList"></div></div>
 <div id="starsPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>⭐ Stars</p></header>
-<div class="card" id="starsList"></div>
-</div>
-
+<div class="card" id="starsList"></div></div>
 <div id="searchPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Search</div></div>
 <div class="card"><input id="searchInput" placeholder="🔍 Naam likho" oninput="renderSearch()">
-<div id="searchList"></div></div>
-</div>
-
+<div id="searchList"></div></div></div>
 <div id="reelsPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Reels</div></div>
 <div class="card"><h3>🎬 Reels</h3><p>Short videos from your friends will play here.</p></div>
-<div id="reelFeed"></div>
-</div>
-
+<div id="reelFeed"></div></div>
 <div id="chatPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>💬 Messages</p></header>
-<div class="card"><h3>My Friends</h3><div id="friendList"></div></div>
-</div>
-
+<div class="card"><h3>My Friends</h3><div id="friendList"></div></div></div>
 <div id="talkPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('chatPage')">⬅</button>
 <div class="avatar" id="talkEmoji" onclick="openPerson(talkId)">🌸</div>
@@ -198,15 +172,11 @@ nav small{display:block;font-size:11px;text-align:center}
 <span class="icons"><span id="talkAudio">📞</span><span id="talkVideo">📹</span></span></div>
 <div class="card" id="chatBox"></div>
 <div class="chatBar"><input id="chatInput" placeholder="Message...">
-<button onclick="sendChat()">Send ➤</button></div>
-</div>
-
+<button onclick="sendChat()">Send ➤</button></div></div>
 <div id="personPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Profile</div></div>
 <div class="card" style="text-align:center" id="personCard"></div>
-<div id="personPosts"></div>
-</div>
-
+<div id="personPosts"></div></div>
 <div id="profilePage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Profile</div></div>
 <div class="card" style="text-align:center">
@@ -217,8 +187,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <p id="pUser" style="opacity:.7;margin:2px"></p>
 <p id="pStatus" style="color:#00c2ff"></p>
 <div id="bioShow"></div>
-<p><b id="postCount">0</b> Posts &nbsp; <b id="friendCount">0</b> Friends</p>
-</div>
+<p><b id="postCount">0</b> Posts &nbsp; <b id="friendCount">0</b> Friends</p></div>
 <div class="card"><h3>✍️ Edit Profile</h3>
 <input id="statusInput" placeholder="Status">
 <input id="bioInput" placeholder="Bio">
@@ -244,18 +213,14 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="card"><h3>📜 Terms & Conditions</h3>
 <p>Post only your own photos and videos. Do not post anything harmful or harass anyone, or your account may be closed. Never share your password. Use Report for bad posts and Block for people who bother you.</p></div>
 </div>
-
 <nav>
 <div onclick="showPage('homePage')">🏠<small>Home</small></div>
 <div onclick="showPage('searchPage')">🔍<small>Search</small></div>
 <div class="plus" onclick="openCreate()">＋</div>
 <div onclick="showPage('reelsPage')">🎬<small>Reels</small></div>
 <div onclick="showPage('profilePage')">👤<small>Profile</small></div>
-</nav>
-</div>
-
-<div id="createSheet"><div class="sheet">
-<h3>Create</h3>
+</nav></div>
+<div id="createSheet"><div class="sheet"><h3>Create</h3>
 <button onclick="closeCreate();openCamera()">📸 Take Photo</button>
 <button onclick="el('galleryPhoto').click()">🖼️ Upload Photo</button>
 <button onclick="el('galleryVideo').click()">🎬 Upload Video</button>
@@ -263,13 +228,10 @@ nav small{display:block;font-size:11px;text-align:center}
 </div></div>
 <input type="file" id="galleryPhoto" accept="image/*" style="display:none" onchange="galleryPhotoFn(this)">
 <input type="file" id="galleryVideo" accept="video/*" style="display:none" onchange="galleryVideoFn(this)">
-
 <div id="storyView">
 <div class="camTop"><div class="glass" onclick="el('storyView').style.display='none'">⬅</div></div>
 <img id="storyImg">
-<p><button onclick="el('storyView').style.display='none'">⬅ Back</button></p>
-</div>
-
+<p><button onclick="el('storyView').style.display='none'">⬅ Back</button></p></div>
 <div id="callPage">
 <video id="callCam" autoplay playsinline muted></video>
 <div class="callInfo"><div style="font-size:64px" id="callEmoji">🌸</div>
@@ -279,7 +241,6 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="endCall" onclick="endCall()">🔴 End Call</button>
 <button class="grey" onclick="switchCallCam()">🔄 Camera</button>
 </div></div>
-
 <div id="cameraPage">
 <video id="cam" autoplay playsinline muted></video>
 <img id="photo" style="display:none">
@@ -302,7 +263,6 @@ nav small{display:block;font-size:11px;text-align:center}
 <p><button onclick="addStory()">⏰ Add to Story</button>
 <button onclick="closeCamera()">⬅ Back</button></p>
 </div></div>
-
 <script>
 let filter='none',lastPhoto='',facing='user',stream=null,myVideo='',callStream=null,talkId='';
 let tapCount=0,tapTimer=null,toastTimer=null;
@@ -323,28 +283,66 @@ function showLogin(){el('signupForm').style.display='none';el('forgotForm').styl
 function showForgot(){el('loginForm').style.display='none';el('signupForm').style.display='none';el('forgotForm').style.display='block'}
 function users(){return JSON.parse(localStorage.focusUsers||'{}')}
 function saveUsers(u){localStorage.focusUsers=JSON.stringify(u)}
-function signup(){let u=users();
-let fn=el('fullname').value.trim(),id=el('suid').value.trim(),mail=el('smail').value.trim(),pw=el('spass').value,cpw=el('scpass').value;
+const API='https://focus-api.focussapp.workers.dev';
+async function apiCall(paths,data){
+let last={status:0,j:{error:'Server se jawab nahi aaya, internet check karo'}};
+for(let p of paths){
+try{
+let r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+let j={};try{j=await r.json()}catch(e){}
+if(r.status!=404)return{status:r.status,j:j};
+last={status:r.status,j:j};
+}catch(e){}
+}
+return last;
+}
+function saveLocalUser(id,name,mail,pw,extra){
+let u=users(),old=u[id]||{};
+u[id]=Object.assign({},old,extra||{});
+u[id].name=(extra&&(extra.name||extra.fullname))||name||old.name||id;
+u[id].email=(extra&&extra.email)||mail||old.email||'';
+u[id].pass=pw;
+if(!u[id].state)u[id].state='active';
+['dp','status','bio','city','work','hobby'].forEach(function(k){if(u[id][k]==null)u[id][k]=''});
+saveUsers(u);
+}
+async function signup(){
+let fn=el('fullname').value.trim(),id=el('suid').value.trim().toLowerCase(),mail=el('smail').value.trim(),pw=el('spass').value,cpw=el('scpass').value;
 if(!fn||!id||!mail||!pw||!cpw)return toast('Full name, username, email aur dono password likho');
+if(mail.indexOf('@')<0)return toast('Email sahi likho');
+if(pw.length<4)return toast('Password kam se kam 4 akshar ka rakho');
 if(pw!==cpw)return toast('Dono password ek jaise nahi hai');
-if(u[id])return toast('Username already taken, tap Log In');
-u[id]={name:fn,email:mail,pass:pw,dp:'',status:'',bio:'',city:'',work:'',hobby:'',state:'active'};saveUsers(u);
+toast('Account ban raha hai...');
+let r=await apiCall(['/signup','/api/signup','/register','/api/register'],{fullname:fn,name:fn,username:id,email:mail,password:pw});
+if(r.j.ok||r.status==200||r.status==201){
+saveLocalUser(id,fn,mail,pw,r.j.user||{});
 el('uid').value=id;el('pass').value='';showLogin();
-toast('✅ Account ban gaya. Ab Username aur Password daal kar Log In karo')}
-function login(){let u=users();let id=el('uid').value.trim(),pw=el('pass').value;
-if(!u[id])return toast('Username not found. Please Create Account');
-if(u[id].pass!==pw)return toast('Wrong password. Neeche Password bhool gaye dabao');
-if(u[id].state=='blocked')return toast('⛔ This account is blocked by Admin');
-if(u[id].state=='hold')return toast('⏸️ This account is on hold by Admin');
-openApp(id)}
-function forgotPass(){let u=users();
-let id=el('fuid').value.trim(),mail=el('fmail').value.trim(),pw=el('fpass').value;
-if(!u[id])return toast('Username nahi mila');
-if(!u[id].email)return toast('Is purane account me email nahi hai. Admin se password reset karwao');
-if(u[id].email.toLowerCase()!=mail.toLowerCase())return toast('Email galat hai');
-if(!pw)return toast('Naya password likho');
-u[id].pass=pw;saveUsers(u);showLogin();
-toast('✅ Naya password ban gaya. Ab Log In karo')}
+toast('✅ Account ban gaya. Ab Username aur Password daal kar Log In karo');
+}else toast(r.j.error||r.j.message||'Signup nahi hua, dobara try karo');
+}
+async function login(){
+let id=el('uid').value.trim().toLowerCase(),pw=el('pass').value;
+if(!id||!pw)return toast('Username aur password likho');
+toast('Log In ho raha hai...');
+let r=await apiCall(['/login','/api/login'],{username:id,password:pw});
+if(r.j.ok||r.status==200){
+let usr=r.j.user||{};
+if(usr.state=='blocked')return toast('⛔ This account is blocked by Admin');
+if(usr.state=='hold')return toast('⏸️ This account is on hold by Admin');
+saveLocalUser(id,id,'',pw,usr);
+openApp(id);
+}else toast(r.j.error||r.j.message||'Username not found. Please Create Account');
+}
+async function forgotPass(){
+let id=el('fuid').value.trim().toLowerCase(),mail=el('fmail').value.trim(),pw=el('fpass').value;
+if(!id||!mail||!pw)return toast('Username, email aur naya password likho');
+toast('Password badal raha hai...');
+let r=await apiCall(['/forgot','/api/forgot','/reset-password','/api/reset-password'],{username:id,email:mail,password:pw,newPassword:pw});
+if(r.j.ok||r.status==200){
+let u=users();if(u[id]){u[id].pass=pw;saveUsers(u)}
+showLogin();toast('✅ Naya password ban gaya. Ab Log In karo');
+}else toast(r.j.error||r.j.message||'Password nahi badla, email check karo');
+}
 function shareApp(){let data={title:'FOCUS',text:'Focus par aao, photo story chat sab hai',url:location.href};
 if(navigator.share){navigator.share(data).catch(function(){})}
 else if(navigator.clipboard){navigator.clipboard.writeText(location.href);toast('✅ Link copy ho gaya, dost ko bhej do')}
