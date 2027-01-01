@@ -811,4 +811,34 @@ v.onclick=function(){v.paused?v.play():v.pause()};
 new MutationObserver(fixVideos).observe(document.body,{childList:true,subtree:true});
 fixVideos();
 if(localStorage.focusLogin)loadUsers();
+</script><script>
+function speakerLagao(){
+document.querySelectorAll('video.autoVid').forEach(function(v){
+v.ontimeupdate=null;
+if(v.parentNode){
+v.parentNode.querySelectorAll('div').forEach(function(d){
+if(d.style.height=='4px')d.remove();
+});
+v.parentNode.style.position='relative';
+}
+if(v.dataset.speaker)return;
+v.dataset.speaker='1';
+v.muted=true;
+let b=document.createElement('div');
+b.textContent='🔇';
+b.style.cssText='position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:22px;z-index:3';
+v.parentNode.appendChild(b);
+b.onclick=function(e){
+e.stopPropagation();
+let awaazChalu=v.muted;
+setTimeout(function(){
+v.muted=!awaazChalu;
+b.textContent=awaazChalu?'🔊':'🔇';
+if(awaazChalu)v.play().catch(function(){});
+},80);
+};
+});
+}
+new MutationObserver(speakerLagao).observe(document.body,{childList:true,subtree:true});
+speakerLagao();
 </script></body></html>
