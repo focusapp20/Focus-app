@@ -99,7 +99,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <input id="fullname" placeholder="Full name"><input id="suid" placeholder="Username, like dilshad123"><input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password"><input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button><div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
-<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 54</p></div></div>
+<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 55</p></div></div>
 <div id="mainApp" style="display:none;background-color:#0a0618;color:#fff">
 <div id="homePage" class="page" style="background-color:#0a0618;color:#fff"><div class="topbar" style="background-color:#0a0618"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
 <div class="logo" onclick="logoTap()">FOCUS</div><div class="sp"></div>
@@ -165,7 +165,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <p>Ek achha samaj ek achhe insaan se shuru hota hai. Aao, milkar use banayein. 🤝</p>
 <p style="text-align:center"><b>👨‍💻 Developer</b><br><span style="font-size:22px;font-weight:bold">Dilshad Alam</span><br>Founder &amp; Developer, FOCUS<br><i>Share Moments. Connect. Focus.</i></p>
 <p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p><p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 54</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 55</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3><p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms</h3><p>Post only your own photos and videos. Do not harass anyone. Never share your password. Use Report and Block.</p></div></div>
 <nav style="background-color:#120a26;color:#fff"><div onclick="showPage('homePage')">🏠<small>Home</small></div><div onclick="showPage('searchPage')">🔍<small>Search</small></div>
@@ -214,6 +214,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <button onclick="closeCamera()">⬅ Back</button></p></div></div>
 <script>
 document.body.style.backgroundColor='#0a0618';document.body.style.color='#ffffff';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 const LANGS={ar:{Home:'الرئيسية',Search:'بحث',Reels:'ريلز',Profile:'الملف الشخصي','Log In':'تسجيل الدخول',Messages:'الرسائل',Send:'إرسال',Friends:'الأصدقاء',Save:'حفظ','Log Out':'تسجيل الخروج',Create:'إنشاء',Cancel:'إلغاء',Back:'رجوع',Message:'رسالة',Online:'متصل',New:'جديد'},
 hi:{Home:'होम',Search:'खोजें',Reels:'रील्स',Profile:'प्रोफ़ाइल','Log In':'लॉग इन',Messages:'संदेश',Send:'भेजें',Friends:'दोस्त',Save:'सहेजें','Log Out':'लॉग आउट',Create:'बनाएं',Cancel:'रद्द करें',Back:'वापस',Message:'संदेश',Online:'ऑनलाइन',New:'नया'},
 bn:{Home:'হোম',Search:'খুঁজুন',Reels:'রিলস',Profile:'প্রোফাইল'},ur:{Home:'ہوم',Search:'تلاش',Reels:'ریلز',Profile:'پروفائل'}};
@@ -263,6 +264,40 @@ let sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
 sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
 await api({a:'subscribe',username:localStorage.focusLogin,endpoint:sub.endpoint,
 p256dh:b64e(sub.getKey('p256dh')),auth:b64e(sub.getKey('auth'))})}catch(e){}}
+async function sharedCheck(){
+let q=new URLSearchParams(location.search);
+if(!q.get('shared')&&!q.get('text')&&!q.get('url')&&!q.get('title'))return;
+let caption=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).join(' ');
+try{let cache=await caches.open('focus-shared');
+let textRes=await cache.match('/shared-text');
+if(textRes){let j=await textRes.json();
+caption=[j.title,j.text,j.url].filter(Boolean).join(' ')}
+let fileRes=await cache.match('/shared-file');
+if(fileRes){let blob=await fileRes.blob();
+await cache.delete('/shared-file');await cache.delete('/shared-text');
+history.replaceState(null,'',location.pathname);
+let r=new FileReader();
+r.onload=function(){
+if(blob.type.indexOf('video')==0){
+captionKholo(r.result,'video','<video src="'+r.result+'" muted playsinline></video>');
+}else{
+photoChhoti(r.result,function(data){
+captionKholo(data,'photo','<img src="'+data+'">');
+el('captionInput').value=caption})}
+if(blob.type.indexOf('video')==0)el('captionInput').value=caption};
+r.readAsDataURL(blob);return}
+await cache.delete('/shared-text')}catch(e){}
+history.replaceState(null,'',location.pathname);
+if(caption){
+let cv=document.createElement('canvas');cv.width=640;cv.height=640;
+let x=cv.getContext('2d');
+let g=x.createLinearGradient(0,0,640,640);
+g.addColorStop(0,'#2b0a4a');g.addColorStop(.5,'#7b2ff7');g.addColorStop(1,'#f107a3');
+x.fillStyle=g;x.fillRect(0,0,640,640);
+x.fillStyle='#fff';x.font='bold 64px Arial';x.textAlign='center';
+x.fillText('FOCUS',320,330);
+captionKholo(cv.toDataURL('image/jpeg',.8),'photo','<img src="'+cv.toDataURL('image/jpeg',.8)+'">');
+el('captionInput').value=caption}}
 function callMinimize(){let p=el('callPage');p.classList.toggle('minimized');
 el('minBtn').innerText=p.classList.contains('minimized')?'⬆':'⬇'}
 function icePoora(p){return new Promise(r=>{if(p.iceGatheringState=='complete')return r();
@@ -647,7 +682,8 @@ setInterval(()=>checkInbox(false),5000);
 setInterval(()=>{if(localStorage.focusLogin)loadUsers()},60000);
 function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
-refreshProfile();showPage('homePage');loadVideoFile();loadUsers();loadPosts();checkInbox(true)}
+refreshProfile();showPage('homePage');loadVideoFile();loadUsers();loadPosts();checkInbox(true);
+setTimeout(sharedCheck,800)}
 function refreshProfile(){let m=me(),id=localStorage.focusLogin;
 el('pName').innerText=m.name||'';el('pUser').innerText='@'+id;el('pStatus').innerText=m.status||'';
 el('statusInput').value=m.status||'';el('bioInput').value=m.bio||'';
