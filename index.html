@@ -117,7 +117,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 46</p></div></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 47</p></div></div>
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
 <div class="topbar"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
@@ -188,7 +188,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <select id="lang3" onchange="setLang(this.value)"><option value="en">English (US)</option><option value="hi">Hindi</option><option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option></select>
 <p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p>
 <p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 46</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 47</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3><p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms & Conditions</h3><p>Post only your own photos and videos. Do not post anything harmful or harass anyone, or your account may be closed. Never share your password. Use Report for bad posts and Block for people who bother you.</p></div></div>
 <nav><div onclick="showPage('homePage')">🏠<small>Home</small></div>
@@ -286,7 +286,7 @@ const ICE_SERVERS={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun
 {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]};
 function el(id){return document.getElementById(id)}
 function toast(m){let t=el('toast');t.innerText=m;t.style.display='block';
-clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none'},4000)}
+clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none'},5000)}
 function logoTap(){tapCount++;clearTimeout(tapTimer);
 tapTimer=setTimeout(function(){tapCount=0},2000);
 if(tapCount>=5){tapCount=0;openAdmin();return}
@@ -310,7 +310,8 @@ saveUsers(u);
 }
 async function api(data){
 let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-return await r.json();
+let txt=await r.text();
+try{return JSON.parse(txt)}catch(e){throw new Error('Server jawab: '+txt.slice(0,80))}
 }
 function b64uToBytes(s){
 let pad='='.repeat((4-s.length%4)%4);
@@ -552,15 +553,7 @@ try{
 let j=await api({a:'repost',postid:id,username:localStorage.focusLogin});
 if(j.ok){toast('🔁 Reposted');bajao([659,784]);loadPosts()}
 else toast(j.msg||'Could not repost');
-}catch(e){toast('Could not repost, check your internet')}
-}
-function sharePost(id){
-let p=serverPosts.find(x=>x.id==id);
-let txt='FOCUS par '+nameOf(p?p.username:'')+' ki post dekho'+(p&&p.caption?': '+p.caption:'');
-let data={title:'FOCUS',text:txt,url:location.href};
-if(navigator.share)navigator.share(data).catch(function(){});
-else if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+location.href);toast('✅ Link copied')}
-else toast(location.href);
+}catch(e){toast('Repost galti: '+e.message)}
 }
 function audioKholo(){
 try{
@@ -677,7 +670,7 @@ try{
 let j=await api({a:'posts'});
 if(j.ok){serverPosts=j.posts||[];serverLikes=j.likes||[];serverComments=j.comments||[];serverSaves=j.saves||[];show()}
 else toast(j.msg||'Posts nahi aaye');
-}catch(e){}
+}catch(e){toast('Posts galti: '+e.message)}
 }
 function photoChhoti(data,cb){
 let img=new Image();
@@ -700,7 +693,7 @@ let j=await api({a:'post',username:localStorage.focusLogin,img:img,kind:kind||'p
 if(j.ok)toast(kind=='video'?'✅ Video posted':'✅ Photo posted');
 else toast(j.msg||'Could not post');
 loadPosts();
-}catch(e){toast('Could not post, check your internet')}
+}catch(e){toast('Post galti: '+e.message)}
 }
 function captionKholo(img,kind,previewHTML){
 pendingPost={img:img,kind:kind};
@@ -803,7 +796,7 @@ el('chatInput').value='';
 try{
 let j=await api({a:'sendmsg',frm:localStorage.focusLogin,too:talkId,txt:txt});
 if(j.ok)loadChat();else toast(j.msg||'Message not sent');
-}catch(e){toast('Message not sent, check your internet')}
+}catch(e){toast('Message galti: '+e.message)}
 }
 async function checkInbox(chup){
 if(!localStorage.focusLogin)return;
@@ -1119,16 +1112,25 @@ function closeStory(){el('storyVideo').pause();el('storyView').style.display='no
 function toggleMenu(key){let m=el('menu_'+key);m.style.display=m.style.display=='block'?'none':'block'}
 async function likePost(id){
 bajao([880]);
-await api({a:'like',postid:id,username:localStorage.focusLogin});loadPosts();
+try{
+let j=await api({a:'like',postid:id,username:localStorage.focusLogin});
+if(j.ok)loadPosts();else toast(j.msg||'Like nahi hua');
+}catch(e){toast('Like galti: '+e.message)}
 }
 async function savePost(id){
+try{
 let j=await api({a:'savepost',postid:id,username:localStorage.focusLogin});
-toast(j.saved?'🔖 Post saved':'Removed from saved');loadPosts();
+if(j.ok){toast(j.saved?'🔖 Post saved':'Removed from saved');loadPosts()}
+else toast(j.msg||'Save nahi hua');
+}catch(e){toast('Save galti: '+e.message)}
 }
 async function commentPost(id){
 let inp=el('c_sp'+id),txt=inp.value.trim();if(!txt)return;
 inp.value='';
-await api({a:'comment',postid:id,username:localStorage.focusLogin,txt:txt});loadPosts();
+try{
+let j=await api({a:'comment',postid:id,username:localStorage.focusLogin,txt:txt});
+if(j.ok)loadPosts();else toast(j.msg||'Comment nahi gaya');
+}catch(e){toast('Comment galti: '+e.message)}
 }
 function videoHTML(src){
 return '<div class="vidWrap"><video class="autoVid" src="'+src+'" loop playsinline muted></video></div>';
@@ -1158,8 +1160,7 @@ return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+ava
 '<span onclick="likePost('+p.id+')">'+(liked?'💖':'❤️')+' Like '+likes.length+'</span>'+
 '<span>💬 Comment '+comments.length+'</span>'+
 '<span onclick="repostPost('+p.id+')">🔁 Repost</span>'+
-'<span onclick="savePost('+p.id+')">'+(saved?'🔖 Saved':'🔖 Save')+'</span>'+
-'<span onclick="sharePost('+p.id+')">↗️ Share</span></div>'+
+'<span onclick="savePost('+p.id+')">'+(saved?'🔖 Saved':'🔖 Save')+'</span></div>'+
 '<div class="comments">'+comments.map(c=>'<div>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+'</div>').join('')+'</div>'+
 '<div style="padding:0 12px 12px"><input id="c_sp'+p.id+'" placeholder="Add a comment..." style="width:68%">'+
 '<button class="smallBtn" onclick="commentPost('+p.id+')">Send</button></div></div>';
