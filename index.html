@@ -23,8 +23,10 @@ nav{background-color:#120a26!important;color:#ffffff!important}
 .avatar img{width:100%;height:100%;object-fit:cover}.post img{width:100%;display:block}
 .post video{width:100%;display:block;max-height:58vh;object-fit:cover;background:#000}
 .multi{display:flex;overflow-x:auto}.multi img{min-width:88%}
-.caption{padding:10px 14px 2px}.postFoot{padding:10px 12px;display:flex;justify-content:space-between;flex-wrap:wrap}
-.postFoot span{padding:8px 4px}.comments{padding:0 14px 10px;line-height:1.7}
+.caption{padding:10px 14px 2px}
+.postFoot{padding:10px 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;font-size:14px;gap:2px}
+.postFoot span{padding:8px 2px;white-space:nowrap}
+.comments{padding:0 14px 10px;line-height:1.7}
 input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;background:#120a26;color:#fff;margin:6px 0;font-size:16px}
 button{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;border:0;padding:13px 18px;border-radius:25px;font-weight:bold;margin:4px}
 .bigBtn{width:100%;font-size:17px;padding:15px}.grey{background:#2a1a52}.red{background:#e02424}.smallBtn{padding:8px 14px;font-size:14px}
@@ -96,7 +98,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <input id="fullname" placeholder="Full name"><input id="suid" placeholder="Username, like dilshad123"><input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password"><input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button><div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
-<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 51</p></div></div>
+<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 52</p></div></div>
 <div id="mainApp" style="display:none;background-color:#0a0618;color:#fff">
 <div id="homePage" class="page" style="background-color:#0a0618;color:#fff"><div class="topbar" style="background-color:#0a0618"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
 <div class="logo" onclick="logoTap()">FOCUS</div><div class="sp"></div>
@@ -162,7 +164,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <p>Ek achha samaj ek achhe insaan se shuru hota hai. Aao, milkar use banayein. 🤝</p>
 <p style="text-align:center"><b>👨‍💻 Developer</b><br><span style="font-size:22px;font-weight:bold">Dilshad Alam</span><br>Founder &amp; Developer, FOCUS<br><i>Share Moments. Connect. Focus.</i></p>
 <p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p><p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 51</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 52</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3><p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms</h3><p>Post only your own photos and videos. Do not harass anyone. Never share your password. Use Report and Block.</p></div></div>
 <nav style="background-color:#120a26;color:#fff"><div onclick="showPage('homePage')">🏠<small>Home</small></div><div onclick="showPage('searchPage')">🔍<small>Search</small></div>
@@ -373,6 +375,12 @@ async function repostPost(id){try{
 let j=await api({a:'repost',postid:id,username:localStorage.focusLogin});
 if(j.ok){toast('🔁 Reposted');bajao([523,659]);loadPosts()}else toast(j.msg||'Could not repost')}
 catch(e){toast('Repost galti: '+e.message)}}
+function sharePost(id){let p=serverPosts.find(x=>x.id==id);
+let txt=p?(nameOf(p.username)+' ki post FOCUS par'+(p.caption?' : '+p.caption:'')):'FOCUS par dekho';
+let d={title:'FOCUS',text:txt,url:location.href};
+if(navigator.share)navigator.share(d).catch(()=>{});
+else if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+location.href);toast('✅ Link copy ho gaya')}
+else toast(location.href)}
 function audioKholo(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
 if(audioCtx.state=='suspended')audioCtx.resume()}catch(e){}}
 document.addEventListener('touchstart',audioKholo);document.addEventListener('click',audioKholo);
@@ -790,8 +798,9 @@ return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+ava
 '<button class="grey" onclick="addReport(\''+nameOf(p.username)+'\')">🚩 Report</button>'+
 '<button class="grey" onclick="toggleMenu(\'sp'+p.id+'\')">Close</button></div>'+media+note+
 '<div class="postFoot"><span onclick="likePost('+p.id+')">'+(liked?'💖':'❤️')+' Like '+likes.length+'</span>'+
-'<span>💬 Comment '+comments.length+'</span>'+
+'<span>💬 '+comments.length+'</span>'+
 '<span onclick="repostPost('+p.id+')">🔁 Repost</span>'+
+'<span onclick="sharePost('+p.id+')">↗️ Share</span>'+
 '<span onclick="savePost('+p.id+')">'+(saved?'🔖 Saved':'🔖 Save')+'</span></div>'+
 '<div class="comments">'+comments.map(c=>'<div>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+'</div>').join('')+'</div>'+
 '<div style="padding:0 12px 12px"><input id="c_sp'+p.id+'" placeholder="Add a comment..." style="width:68%">'+
@@ -832,7 +841,7 @@ let reels=serverPosts.filter(p=>p.kind=='video').map(postHTML).join('');
 let m=me();
 reels+=[...myVideos].reverse().map(src=>'<div class="post"><div class="postHead"><div class="avatar">'+
 (m.dp?'<img src="'+m.dp+'">':'👤')+'</div><b>'+(m.name||'You')+'</b></div>'+videoHTML(src)+
-'<div class="postFoot"><span>❤️ Like</span><span>💬 Comment</span><span>🔁 Repost</span><span>🔖 Save</span></div></div>').join('');
+'<div class="postFoot"><span>❤️ Like</span><span>💬 0</span><span>🔁 Repost</span><span onclick="shareApp()">↗️ Share</span><span>🔖 Save</span></div></div>').join('');
 el('reelFeed').innerHTML=reels||'<div class="card"><p>No reels yet.</p></div>';
 fixVideos();translatePage()}
 setLang(localStorage.focusLang||'en');
