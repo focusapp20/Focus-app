@@ -28,7 +28,7 @@ body{margin:0;font-family:Arial;padding-bottom:76px}
 .multi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
 .multi img{min-width:88%;scroll-snap-align:start}
 .caption{padding:10px 14px 2px;line-height:1.6}
-.postFoot{padding:10px 12px;font-size:17px;display:flex;justify-content:space-between}
+.postFoot{padding:10px 12px;font-size:16px;display:flex;justify-content:space-between;flex-wrap:wrap}
 .postFoot span{padding:8px 4px}
 .comments{padding:0 14px 10px;line-height:1.7}
 input,select{width:92%;padding:14px;border-radius:14px;border:1px solid #4a3480;background:#120a26;color:#fff;margin:6px 0;font-size:16px}
@@ -66,7 +66,7 @@ nav small{display:block;font-size:11px;text-align:center}
 .filters button{background:rgba(20,10,45,.6);border:1px solid #8a5cff}
 #enableCam{position:absolute;top:42%;left:0;right:0;text-align:center;z-index:3}
 #storyView{position:fixed;inset:0;background:#000;display:none;z-index:11;text-align:center}
-#storyView img,#storyView video{width:100%;height:88%;object-fit:contain}
+#storyView img,#storyView video{width:100%;height:80%;object-fit:contain}
 .dp{width:110px;height:110px;border-radius:50%;margin:auto;background:#1d1238;border:4px solid #f107a3;box-shadow:0 0 18px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden}
 .dp img{width:100%;height:100%;object-fit:cover}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:14px}
@@ -117,7 +117,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 45</p></div></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 46</p></div></div>
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
 <div class="topbar"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
@@ -143,6 +143,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="card"><h3>🌸 Suggested for You</h3><p>Tap a name to view their profile.</p><div id="people"></div></div></div>
 <div id="trendingPage" class="page"><header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>🔥 Trending</p></header><div id="trendingList"></div></div>
 <div id="starsPage" class="page"><header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>⭐ Stars</p></header><div class="card" id="starsList"></div></div>
+<div id="savedPage" class="page"><div class="topbar"><button class="back2" onclick="showPage('profilePage')">⬅</button><div class="logo">Saved</div></div><div id="savedList"></div></div>
 <div id="searchPage" class="page"><div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Search</div></div>
 <div class="card"><input id="searchInput" placeholder="🔍 Search by name" oninput="renderSearch()"><div id="searchList"></div></div></div>
 <div id="reelsPage" class="page"><div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Reels</div></div><div id="reelFeed"></div></div>
@@ -161,6 +162,9 @@ nav small{display:block;font-size:11px;text-align:center}
 <p><button onclick="el('dpFile').click()">📷 Change Profile Photo</button></p>
 <h2 id="pName" style="margin:4px"></h2><p id="pUser" style="opacity:.7;margin:2px"></p><p id="pStatus" style="color:#00c2ff"></p>
 <div id="bioShow"></div><p><b id="postCount">0</b> Posts &nbsp; <b id="friendCount">0</b> Friends</p></div>
+<div class="card"><h3>🔖 Saved Posts</h3>
+<button class="bigBtn" onclick="showSaved()">🔖 Saved Posts</button></div>
+<div class="card"><h3>⛔ Blocked People</h3><div id="blockedList"></div></div>
 <div class="card"><h3>🌐 Language</h3>
 <select id="lang2" onchange="setLang(this.value)"><option value="en">English (US)</option><option value="hi">Hindi</option><option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option></select></div>
 <div class="card"><h3>🔔 Notifications When App Is Closed</h3>
@@ -184,7 +188,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <select id="lang3" onchange="setLang(this.value)"><option value="en">English (US)</option><option value="hi">Hindi</option><option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option></select>
 <p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p>
 <p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 45</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 46</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3><p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms & Conditions</h3><p>Post only your own photos and videos. Do not post anything harmful or harass anyone, or your account may be closed. Never share your password. Use Report for bad posts and Block for people who bother you.</p></div></div>
 <nav><div onclick="showPage('homePage')">🏠<small>Home</small></div>
@@ -206,6 +210,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <input type="file" id="galleryVideo" accept="video/*" style="display:none" onchange="galleryVideoFn(this)">
 <div id="storyView"><div class="camTop"><div class="glass" onclick="closeStory()">⬅</div></div>
 <img id="storyImg"><video id="storyVideo" class="autoVid" loop playsinline muted style="display:none"></video>
+<div id="storyViewers"></div>
 <p><button onclick="closeStory()">⬅ Back</button></p></div>
 <div id="incomingBox"><div class="dp" id="incomingDp">👤</div><h2 id="incomingName"></h2><p id="incomingType"></p>
 <p style="margin-top:40px"><button class="greenBtn" onclick="callUthao()">✅ Answer</button>
@@ -241,10 +246,10 @@ nav small{display:block;font-size:11px;text-align:center}
 <button onclick="closeCamera()">⬅ Back</button></p></div></div>
 <script>
 const LANGS={
-ar:{Home:'الرئيسية',Search:'بحث',Reels:'ريلز',Profile:'الملف الشخصي','Log In':'تسجيل الدخول',Language:'اللغة',Notifications:'الإشعارات','New Friends':'أصدقاء جدد',Trending:'الرائج',Stars:'النجوم',Messages:'الرسائل',Send:'إرسال',Posts:'المنشورات',Friends:'الأصدقاء','Go Live':'ابدأ البث','Save':'حفظ','Log Out':'تسجيل الخروج',Create:'إنشاء','New Post':'منشور جديد',Cancel:'إلغاء',Back:'رجوع',Answer:'رد',Decline:'رفض','Add Friend':'إضافة صديق',Message:'رسالة',Audio:'صوت',Video:'فيديو',Follow:'متابعة',Report:'إبلاغ',Block:'حظر',Online:'متصل','Your Story':'قصتك',New:'جديد',Like:'إعجاب',Comment:'تعليق',Share:'مشاركة',Delete:'حذف',Close:'إغلاق',Post:'نشر'},
-hi:{Home:'होम',Search:'खोजें',Reels:'रील्स',Profile:'प्रोफ़ाइल','Log In':'लॉग इन',Language:'भाषा',Notifications:'सूचनाएं',Messages:'संदेश',Send:'भेजें',Friends:'दोस्त','Go Live':'लाइव जाएं',Save:'सहेजें','Log Out':'लॉग आउट',Create:'बनाएं','New Post':'नई पोस्ट',Cancel:'रद्द करें',Back:'वापस',Answer:'उठाएं',Decline:'काटें','Add Friend':'दोस्त बनाएं',Message:'संदेश',Follow:'फ़ॉलो करें',Online:'ऑनलाइन','Your Story':'आपकी स्टोरी',New:'नया',Like:'पसंद',Comment:'टिप्पणी',Share:'साझा करें'},
-bn:{Home:'হোম',Search:'খুঁজুন',Reels:'রিলস',Profile:'প্রোফাইল','Log In':'লগ ইন',Language:'ভাষা',Messages:'বার্তা',Send:'পাঠান',Friends:'বন্ধু',Save:'সেভ করুন','Log Out':'লগ আউট',Create:'তৈরি করুন',Cancel:'বাতিল',Back:'পিছনে',Message:'বার্তা',Online:'অনলাইন','Your Story':'আপনার স্টোরি',New:'নতুন'},
-ur:{Home:'ہوم',Search:'تلاش',Reels:'ریلز',Profile:'پروفائل','Log In':'لاگ ان',Language:'زبان',Messages:'پیغامات',Send:'بھیجیں',Friends:'دوست',Save:'محفوظ کریں','Log Out':'لاگ آؤٹ',Create:'بنائیں',Cancel:'منسوخ',Back:'واپس',Message:'پیغام',Online:'آن لائن','Your Story':'آپ کی اسٹوری',New:'نیا'}
+ar:{Home:'الرئيسية',Search:'بحث',Reels:'ريلز',Profile:'الملف الشخصي','Log In':'تسجيل الدخول',Language:'اللغة',Notifications:'الإشعارات','New Friends':'أصدقاء جدد',Trending:'الرائج',Stars:'النجوم',Messages:'الرسائل',Send:'إرسال',Posts:'المنشورات',Friends:'الأصدقاء','Go Live':'ابدأ البث','Save':'حفظ','Log Out':'تسجيل الخروج',Create:'إنشاء','New Post':'منشور جديد',Cancel:'إلغاء',Back:'رجوع',Answer:'رد',Decline:'رفض','Add Friend':'إضافة صديق',Message:'رسالة',Audio:'صوت',Video:'فيديو',Follow:'متابعة',Report:'إبلاغ',Block:'حظر',Online:'متصل','Your Story':'قصتك',New:'جديد',Like:'إعجاب',Comment:'تعليق',Share:'مشاركة',Delete:'حذف',Close:'إغلاق',Post:'نشر',Repost:'إعادة نشر',Saved:'المحفوظة'},
+hi:{Home:'होम',Search:'खोजें',Reels:'रील्स',Profile:'प्रोफ़ाइल','Log In':'लॉग इन',Language:'भाषा',Notifications:'सूचनाएं',Messages:'संदेश',Send:'भेजें',Friends:'दोस्त','Go Live':'लाइव जाएं',Save:'सहेजें','Log Out':'लॉग आउट',Create:'बनाएं','New Post':'नई पोस्ट',Cancel:'रद्द करें',Back:'वापस',Answer:'उठाएं',Decline:'काटें','Add Friend':'दोस्त बनाएं',Message:'संदेश',Follow:'फ़ॉलो करें',Online:'ऑनलाइन','Your Story':'आपकी स्टोरी',New:'नया',Like:'पसंद',Comment:'टिप्पणी',Share:'साझा करें',Repost:'रीपोस्ट',Saved:'सहेजे हुए'},
+bn:{Home:'হোম',Search:'খুঁজুন',Reels:'রিলস',Profile:'প্রোফাইল','Log In':'লগ ইন',Language:'ভাষা',Messages:'বার্তা',Send:'পাঠান',Friends:'বন্ধু',Save:'সেভ করুন','Log Out':'লগ আউট',Create:'তৈরি করুন',Cancel:'বাতিল',Back:'পিছনে',Message:'বার্তা',Online:'অনলাইন','Your Story':'আপনার স্টোরি',New:'নতুন',Repost:'রিপোস্ট'},
+ur:{Home:'ہوم',Search:'تلاش',Reels:'ریلز',Profile:'پروفائل','Log In':'لاگ ان',Language:'زبان',Messages:'پیغامات',Send:'بھیجیں',Friends:'دوست',Save:'محفوظ کریں','Log Out':'لاگ آؤٹ',Create:'بنائیں',Cancel:'منسوخ',Back:'واپس',Message:'پیغام',Online:'آن لائن','Your Story':'آپ کی اسٹوری',New:'نیا',Repost:'ری پوسٹ'}
 };
 function translatePage(){
 let lang=localStorage.focusLang||'en';
@@ -271,7 +276,7 @@ let filter='none',lastPhoto='',facing='user',stream=null,myVideos=[],callStream=
 let tapCount=0,tapTimer=null,toastTimer=null,ringTimer=null,ringTimeout=null;
 let serverPosts=[],serverLikes=[],serverComments=[],serverSaves=[],unreadMap={},unreadTotal=-1,chatTimer=null;
 let pc=null,callId=null,iceList=[],iceSeen=0,callPoll=null,incomingCall=null;
-let callCancel=false,audioCtx=null,sentReq={},pendingPost=null;
+let callCancel=false,audioCtx=null,sentReq={},pendingPost=null,blockedList=[];
 let liveId=null,liveHost=false,liveStream=null,livePoll=null,livePeers={},liveViewerRow=null,liveList=[];
 const PEOPLE=[];
 const API='https://focus-api.focussapp.workers.dev';
@@ -495,7 +500,7 @@ PEOPLE.push({id:u.username,name:u.name||u.username,emoji:u.dp?'<img src="'+u.dp+
 renderPeople();renderSearch();show();
 }
 }catch(e){}
-loadFriends();loadLives();
+loadFriends();loadLives();loadBlocks();
 }
 async function loadFriends(){
 if(!localStorage.focusLogin)return;
@@ -513,6 +518,49 @@ else if(f.state=='blocked')r[dusra]='blocked';
 saveRel(r);renderPeople();
 }
 }catch(e){}
+}
+async function loadBlocks(){
+if(!localStorage.focusLogin)return;
+try{
+let j=await api({a:'blocks',me:localStorage.focusLogin});
+blockedList=(j.blocks||[]).map(function(b){return b.too});
+renderBlocks();
+}catch(e){}
+}
+function renderBlocks(){
+el('blockedList').innerHTML=blockedList.length?blockedList.map(function(id){
+return '<p>⛔ <b>'+nameOf(id)+'</b> @'+id+
+' <button class="smallBtn" onclick="unblockKaro(\''+id+'\')">Unblock</button></p>';
+}).join(''):'<p>No one is blocked.</p>';
+translatePage();
+}
+async function unblockKaro(id){
+await api({a:'unblock',frm:localStorage.focusLogin,too:id});
+let r=rel();delete r[id];saveRel(r);
+loadBlocks();renderPeople();
+toast('✅ Unblocked');
+}
+function showSaved(){
+let savedIds=serverSaves.filter(s=>s.username==localStorage.focusLogin).map(s=>s.postid);
+let list=serverPosts.filter(p=>savedIds.indexOf(p.id)>=0);
+el('savedList').innerHTML=list.length?list.map(postServerHTML).join('')
+:'<div class="card"><p>No saved posts yet. Tap 🔖 Save on any post.</p></div>';
+showPage('savedPage');
+}
+async function repostPost(id){
+try{
+let j=await api({a:'repost',postid:id,username:localStorage.focusLogin});
+if(j.ok){toast('🔁 Reposted');bajao([659,784]);loadPosts()}
+else toast(j.msg||'Could not repost');
+}catch(e){toast('Could not repost, check your internet')}
+}
+function sharePost(id){
+let p=serverPosts.find(x=>x.id==id);
+let txt='FOCUS par '+nameOf(p?p.username:'')+' ki post dekho'+(p&&p.caption?': '+p.caption:'');
+let data={title:'FOCUS',text:txt,url:location.href};
+if(navigator.share)navigator.share(data).catch(function(){});
+else if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+location.href);toast('✅ Link copied')}
+else toast(location.href);
 }
 function audioKholo(){
 try{
@@ -628,6 +676,7 @@ async function loadPosts(){
 try{
 let j=await api({a:'posts'});
 if(j.ok){serverPosts=j.posts||[];serverLikes=j.likes||[];serverComments=j.comments||[];serverSaves=j.saves||[];show()}
+else toast(j.msg||'Posts nahi aaye');
 }catch(e){}
 }
 function photoChhoti(data,cb){
@@ -705,7 +754,7 @@ toast(j.following?'✅ Following':'Unfollowed');
 }
 async function blockKaro(id){
 await api({a:'block',frm:localStorage.focusLogin,too:id});
-answerReq(id,'blocked');showPage('homePage');toast('⛔ Blocked');
+answerReq(id,'blocked');loadBlocks();showPage('homePage');toast('⛔ Blocked');
 }
 function renderPeople(){
 let r=rel();
@@ -954,7 +1003,7 @@ if(m.dp)el('dpBox').innerHTML='<img src="'+m.dp+'">';
 let meri=serverPosts.filter(p=>p.username==id&&p.kind!='story');
 el('postCount').innerText=meri.length;
 el('myGrid').innerHTML=meri.filter(p=>p.kind!='video').map(x=>'<img src="'+pehliPhoto(x.img)+'">').join('');
-renderPeople();renderSearch()}
+renderPeople();renderSearch();renderBlocks()}
 function setDP(input){let f=input.files[0];if(!f)return;
 let r=new FileReader();
 r.onload=function(){let img=new Image();
@@ -1043,7 +1092,7 @@ bajao([659,784,1046]);let data=lastPhoto;closeCamera();photoServerPar(data,'stor
 function photoPost(){if(!lastPhoto)return toast('Take a photo first');
 let data=lastPhoto;stopCam();el('cameraPage').style.display='none';
 captionKholo(data,'photo','<img src="'+data+'">')}
-function viewStory(id){
+async function viewStory(id){
 let stories=serverPosts.filter(p=>p.kind=='story'&&(!id||p.username==id));
 if(!stories.length)return toast('No stories yet');
 let s=stories[0];
@@ -1056,7 +1105,15 @@ let v=el('storyVideo');v.style.display='block';v.src=src;v.muted=false;v.play().
 el('storyVideo').style.display='none';
 el('storyImg').style.display='block';el('storyImg').src=src;
 }
+el('storyViewers').innerHTML='';
 el('storyView').style.display='block';
+if(s.username==localStorage.focusLogin){
+try{
+let j=await api({a:'storyviews'});
+let dekhneWale=(j.views||[]).filter(v=>v.postid==s.id).map(v=>nameOf(v.username));
+el('storyViewers').innerHTML='<p>👁️ '+(dekhneWale.length?dekhneWale.join(', '):'Abhi kisi ne nahi dekhi')+'</p>';
+}catch(e){}
+}
 }
 function closeStory(){el('storyVideo').pause();el('storyView').style.display='none'}
 function toggleMenu(key){let m=el('menu_'+key);m.style.display=m.style.display=='block'?'none':'block'}
@@ -1100,8 +1157,9 @@ return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+ava
 '<div class="postFoot">'+
 '<span onclick="likePost('+p.id+')">'+(liked?'💖':'❤️')+' Like '+likes.length+'</span>'+
 '<span>💬 Comment '+comments.length+'</span>'+
+'<span onclick="repostPost('+p.id+')">🔁 Repost</span>'+
 '<span onclick="savePost('+p.id+')">'+(saved?'🔖 Saved':'🔖 Save')+'</span>'+
-'<span onclick="shareApp()">↗️ Share</span></div>'+
+'<span onclick="sharePost('+p.id+')">↗️ Share</span></div>'+
 '<div class="comments">'+comments.map(c=>'<div>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+'</div>').join('')+'</div>'+
 '<div style="padding:0 12px 12px"><input id="c_sp'+p.id+'" placeholder="Add a comment..." style="width:68%">'+
 '<button class="smallBtn" onclick="commentPost('+p.id+')">Send</button></div></div>';
