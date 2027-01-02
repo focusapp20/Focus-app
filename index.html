@@ -82,6 +82,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 .speakerBtn{position:absolute;right:12px;bottom:14px;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:23px;z-index:3}
 #liveComments{position:absolute;left:14px;right:14px;bottom:150px;z-index:3;text-shadow:0 2px 6px #000;line-height:1.7;color:#fff}
 .liveBadge{background:#e02424;padding:4px 12px;border-radius:12px;font-weight:bold;color:#fff}
+#loginMsg{color:#ff5c5c;font-weight:bold;text-align:center;min-height:22px}
 </style></head><body style="background-color:#0a0618;color:#ffffff">
 <div id="toast"></div>
 <div id="splash"><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png"><h2>FOCUS</h2><p>Share Moments. Connect. Focus.</p></div>
@@ -89,6 +90,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <div id="loginPage" style="background-color:#0a0618;color:#fff"><header><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()"><p>Share Moments. Connect. Focus.</p></header>
 <div class="card"><label>🌐 Language</label>
 <select id="lang" onchange="setLang(this.value)"><option value="en">English (US)</option><option value="hi">Hindi</option><option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option></select>
+<p id="loginMsg"></p>
 <div id="loginForm"><h3>Log In</h3><input id="uid" placeholder="Username"><input id="pass" type="password" placeholder="🔒 Password">
 <button class="bigBtn" onclick="login()">Log In</button><div class="switch" onclick="showForgot()">Forgot Password?</div>
 <div class="switch" onclick="showSignup()">New here? Create Account</div></div>
@@ -99,7 +101,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <input id="fullname" placeholder="Full name"><input id="suid" placeholder="Username, like dilshad123"><input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password"><input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button><div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
-<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 55</p></div></div>
+<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 56</p></div></div>
 <div id="mainApp" style="display:none;background-color:#0a0618;color:#fff">
 <div id="homePage" class="page" style="background-color:#0a0618;color:#fff"><div class="topbar" style="background-color:#0a0618"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
 <div class="logo" onclick="logoTap()">FOCUS</div><div class="sp"></div>
@@ -155,17 +157,17 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <div class="card"><h3>🔑 Change My Password</h3><input id="myNewPass" type="password" placeholder="New password">
 <button class="bigBtn" onclick="changeMyPass()">Change Password</button></div>
 <div class="grid" id="myGrid"></div>
-<div class="card"><h3>🌟 FOCUS ke baare me</h3>
-<p>FOCUS sirf ek social media app nahi hai, ye dilo ko jodne ki ek chhoti si koshish hai.</p>
-<p>Ye app isliye banaya gaya hai taaki log ek dusre se judein, apni khushi baantein, dost banayein, parivar se baat karein, aur ek dusre ki madad karein, chahe wo kitni hi door kyun na ho.</p>
-<p><b>Is app ko use karne se kya fayda hoga?</b></p>
-<p>🤝 Doston aur parivar se har roz jude rahenge<br>🖼️ Photo, video aur apni baat duniya tak pahuncha sakenge<br>🌸 Naye dost milenge<br>💼 Kaam, hunar aur rozgar ki baat aage badhegi<br>💪 Sehat aur fitness ki prerna milegi</p>
-<p><b>Hamara sandesh</b></p>
-<p>Samaj tab badalta hai jab hum badalte hain. Har insaan ki izzat karo, khaas taur par auraton aur buzurgon ki. Jhooth, nafrat aur buri baat se door raho. Kisi ki madad kar sakte ho to zaroor karo, kisi ka dil mat dukhao. Sach bolo, mehnat karo, aur logo ke liye misaal bano.</p>
-<p>Ek achha samaj ek achhe insaan se shuru hota hai. Aao, milkar use banayein. 🤝</p>
+<div class="card"><h3>🌟 About FOCUS</h3>
+<p>FOCUS is not just a social media app. It is a small effort to bring hearts closer.</p>
+<p>This app was made so people can stay connected, share their happiness, make friends, talk to family, and help each other, no matter how far apart they are.</p>
+<p><b>How does this app help you?</b></p>
+<p>🤝 Stay connected with friends and family every day<br>🖼️ Share photos, videos, and your voice with the world<br>🌸 Make new friends<br>💼 Grow your work, skills, and income<br>💪 Find motivation for health and fitness</p>
+<p><b>Our Message</b></p>
+<p>Society changes when we change. Respect every person, especially women and elders. Stay away from lies, hate, and hurtful words. Help others when you can, and never break anyone's heart. Speak the truth, work hard, and be an example for others.</p>
+<p>A better society begins with a better person. Let us build it together. 🤝</p>
 <p style="text-align:center"><b>👨‍💻 Developer</b><br><span style="font-size:22px;font-weight:bold">Dilshad Alam</span><br>Founder &amp; Developer, FOCUS<br><i>Share Moments. Connect. Focus.</i></p>
 <p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p><p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 55</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 56</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3><p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms</h3><p>Post only your own photos and videos. Do not harass anyone. Never share your password. Use Report and Block.</p></div></div>
 <nav style="background-color:#120a26;color:#fff"><div onclick="showPage('homePage')">🏠<small>Home</small></div><div onclick="showPage('searchPage')">🔍<small>Search</small></div>
@@ -178,7 +180,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <button onclick="el('galleryVideo').click()">🎬 Upload Video</button>
 <button onclick="closeCreate()" class="grey">Cancel</button></div></div>
 <div id="captionSheet"><div class="sheet"><h3>New Post</h3><div id="captionPreview"></div>
-<input id="captionInput" placeholder="✍️ Headline / note likho...">
+<input id="captionInput" placeholder="✍️ Write a headline or note...">
 <button onclick="confirmPost()">🖼️ Post</button><button onclick="closeCaption()" class="grey">Cancel</button></div></div>
 <input type="file" id="galleryPhoto" accept="image/*" multiple style="display:none" onchange="galleryPhotoFn(this)">
 <input type="file" id="galleryVideo" accept="video/*" style="display:none" onchange="galleryVideoFn(this)">
@@ -280,11 +282,11 @@ let r=new FileReader();
 r.onload=function(){
 if(blob.type.indexOf('video')==0){
 captionKholo(r.result,'video','<video src="'+r.result+'" muted playsinline></video>');
+el('captionInput').value=caption;
 }else{
 photoChhoti(r.result,function(data){
 captionKholo(data,'photo','<img src="'+data+'">');
-el('captionInput').value=caption})}
-if(blob.type.indexOf('video')==0)el('captionInput').value=caption};
+el('captionInput').value=caption})}};
 r.readAsDataURL(blob);return}
 await cache.delete('/shared-text')}catch(e){}
 history.replaceState(null,'',location.pathname);
@@ -296,7 +298,8 @@ g.addColorStop(0,'#2b0a4a');g.addColorStop(.5,'#7b2ff7');g.addColorStop(1,'#f107
 x.fillStyle=g;x.fillRect(0,0,640,640);
 x.fillStyle='#fff';x.font='bold 64px Arial';x.textAlign='center';
 x.fillText('FOCUS',320,330);
-captionKholo(cv.toDataURL('image/jpeg',.8),'photo','<img src="'+cv.toDataURL('image/jpeg',.8)+'">');
+let pic=cv.toDataURL('image/jpeg',.8);
+captionKholo(pic,'photo','<img src="'+pic+'">');
 el('captionInput').value=caption}}
 function callMinimize(){let p=el('callPage');p.classList.toggle('minimized');
 el('minBtn').innerText=p.classList.contains('minimized')?'⬆':'⬇'}
@@ -356,22 +359,27 @@ localStorage.focusLogin=n;el('newUsername').value='';
 refreshProfile();loadUsers();loadPosts()}}catch(e){}}
 async function signup(){let fn=el('fullname').value.trim(),id=el('suid').value.trim().toLowerCase(),
 mail=el('smail').value.trim(),pw=el('spass').value;
-if(!fn||!id||!mail||!pw||id.includes('@')||!mail.includes('@')||pw.length<4||pw!==el('scpass').value)return;
+if(!fn||!id||!mail||!pw||id.includes('@')||!mail.includes('@')||pw.length<4||pw!==el('scpass').value){
+el('loginMsg').innerText='Please fill in all fields. Password must be at least 4 characters.';return}
 try{let j=await api({a:'signup',username:id,name:fn,email:mail,pass:pw});
-if(j.ok){saveLocalUser(id,fn,mail,pw,j.user||{});el('uid').value=id;showLogin()}}catch(e){}}
+if(j.ok){el('loginMsg').innerText='';saveLocalUser(id,fn,mail,pw,j.user||{});el('uid').value=id;showLogin()}
+else el('loginMsg').innerText=j.msg||''}catch(e){}}
 async function login(){let id=el('uid').value.trim().toLowerCase(),pw=el('pass').value;
 if(!id||!pw)return;
 try{let j=await api({a:'login',id:id,pass:pw});
-if(j.ok){let a=j.user.username||id;saveLocalUser(a,j.user.name,j.user.email,pw,j.user);openApp(a)}}catch(e){}}
+if(j.ok){el('loginMsg').innerText='';let a=j.user.username||id;saveLocalUser(a,j.user.name,j.user.email,pw,j.user);openApp(a)}
+else el('loginMsg').innerText=j.msg||''}catch(e){}}
 async function forgotPass(){let id=el('fuid').value.trim().toLowerCase(),
 mail=el('fmail').value.trim(),pw=el('fpass').value;if(!id||!mail||!pw)return;
 try{let j=await api({a:'forgot',username:id,email:mail,pass:pw});
-if(j.ok)showLogin()}catch(e){}}
+if(j.ok){el('loginMsg').innerText='';showLogin()}
+else el('loginMsg').innerText=j.msg||''}catch(e){}}
 async function loadUsers(){try{let j=await api({a:'users',me:localStorage.focusLogin});
 if(j.ok){PEOPLE.length=0;
 j.users.forEach(u=>{if(u.username!=localStorage.focusLogin)
 PEOPLE.push({id:u.username,name:u.name||u.username,emoji:u.dp?'<img src="'+u.dp+'">':'👤',
-bio:u.bio||'',city:u.city||'',work:u.work||'',hobby:u.hobby||'',status:u.status||'',lastseen:+u.lastseen||0})});
+bio:u.bio||'',city:u.city||'',work:u.work||'',hobby:u.hobby||'',status:u.status||'',lastseen:+u.lastseen||0,
+accountstatus:u.accountstatus||'active'})});
 renderPeople();renderSearch();show()}}catch(e){}
 loadFriends();loadLives();loadBlocks()}
 async function loadFriends(){try{let j=await api({a:'friends',me:localStorage.focusLogin});
@@ -397,7 +405,7 @@ async function repostPost(id){try{
 let j=await api({a:'repost',postid:id,username:localStorage.focusLogin});
 if(j.ok){bajao([523,659]);loadPosts()}}catch(e){}}
 function sharePost(id){let p=serverPosts.find(x=>x.id==id);
-let txt=p?(nameOf(p.username)+' ki post FOCUS par'+(p.caption?' : '+p.caption:'')):'FOCUS par dekho';
+let txt=p?(nameOf(p.username)+' on FOCUS'+(p.caption?' : '+p.caption:'')):'See this on FOCUS';
 let d={title:'FOCUS',text:txt,url:location.href};
 if(navigator.share)navigator.share(d).catch(()=>{});
 else if(navigator.clipboard)navigator.clipboard.writeText(txt+' '+location.href)}
@@ -432,14 +440,30 @@ function openAdmin(){let pw=prompt('🛡️ Admin Password');if(pw===null)return
 if(pw!==(localStorage.focusAdminPass||'admin123'))return;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
 showPage('adminPage');renderAdmin()}
+function statusLabel(s){return s=='blocked'?'Blocked':s=='hold'?'On Hold':'Active'}
+function adminButtons(id){
+let p=PEOPLE.find(x=>x.id==id),s=p?(p.accountstatus||'active'):'active';
+let b='';
+if(s=='blocked')b+='<button class="smallBtn" onclick="adminStatus(\''+id+'\',\'active\')">✅ Unblock Account</button>';
+else b+='<button class="smallBtn red" onclick="adminStatus(\''+id+'\',\'blocked\')">⛔ Block Account</button>';
+if(s=='hold')b+='<button class="smallBtn" onclick="adminStatus(\''+id+'\',\'active\')">▶️ Remove Hold</button>';
+else if(s!='blocked')b+='<button class="smallBtn grey" onclick="adminStatus(\''+id+'\',\'hold\')">⏸️ Put on Hold</button>';
+return b}
+async function adminStatus(id,st){
+if(st=='blocked'&&!confirm('Block this account?'))return;
+await api({a:'adminstatus',username:id,status:st});
+await loadUsers();renderAdmin()}
 async function renderAdmin(){
 el('adminStats').innerHTML='<p>👥 Users: <b>'+PEOPLE.length+'</b></p><p>🖼️ Posts: <b>'+serverPosts.length+'</b></p>';
 el('adminUsers').innerHTML=PEOPLE.map(p=>'<div style="margin:12px 0"><b>'+p.name+'</b> @'+p.id+
-'<br><button class="smallBtn red" onclick="adminDelUser(\''+p.id+'\')">🗑️ Delete</button></div>').join('')||'<p>No users.</p>';
-el('adminPosts').innerHTML=serverPosts.map(x=>'<div><b>'+nameOf(x.username)+'</b> '+
-(x.kind=='video'?'🎬':'🖼️')+' <button class="smallBtn red" onclick="deletePost('+x.id+')">🗑️</button></div>').join('')||'<p>No posts.</p>';
-el('adminComments').innerHTML=serverComments.map(c=>'<p>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+
-' <button class="smallBtn red" onclick="adminDelComment('+c.id+')">🗑️</button></p>').join('')||'<p>No comments.</p>';
+'<br>Status: <b>'+statusLabel(p.accountstatus)+'</b><br>'+adminButtons(p.id)+
+'<button class="smallBtn red" onclick="adminDelUser(\''+p.id+'\')">🗑️ Delete</button></div>').join('')||'<p>No users.</p>';
+el('adminPosts').innerHTML=serverPosts.map(x=>'<div style="margin:12px 0"><b>'+nameOf(x.username)+'</b> @'+x.username+' '+
+(x.kind=='video'?'🎬':'🖼️')+'<br><button class="smallBtn red" onclick="deletePost('+x.id+')">🗑️ Remove Post</button>'+
+adminButtons(x.username)+'</div>').join('')||'<p>No posts.</p>';
+el('adminComments').innerHTML=serverComments.map(c=>'<div style="margin:12px 0">💬 <b>'+nameOf(c.username)+':</b> '+c.txt+
+'<br><button class="smallBtn red" onclick="adminDelComment('+c.id+')">🗑️ Remove Comment</button>'+
+adminButtons(c.username)+'</div>').join('')||'<p>No comments.</p>';
 try{let j=await api({a:'reports'});
 el('adminReports').innerHTML=(j.reports||[]).map(x=>'<p>🚩 '+nameOf(x.frm)+' reported '+x.too+'</p>').join('')||'<p>No reports.</p>'}
 catch(e){}}
@@ -447,7 +471,7 @@ async function adminDelUser(id){if(!confirm('Delete '+id+'?'))return;
 await api({a:'deluser',username:id});loadUsers();loadPosts();renderAdmin()}
 async function adminDelComment(id){await api({a:'delcomment',id:id});loadPosts();renderAdmin()}
 async function deletePost(id){if(!confirm('Delete this post?'))return;
-await api({a:'delpost',id:id});loadPosts()}
+await api({a:'delpost',id:id});loadPosts();if(el('adminPage').style.display=='block')renderAdmin()}
 function adminResetPass(){let id=el('adminTarget').value.trim(),pw=el('adminNewPass').value;
 if(id&&pw)api({a:'changepass',username:id,pass:pw})}
 function changeAdminPass(){let pw=el('adminPassInput').value;
@@ -614,7 +638,7 @@ pcBanao(1);callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
 let o=await pc.createOffer();await pc.setLocalDescription(o);
 let j=await api({a:'callstart',frm:localStorage.focusLogin,too:id,video:video,offer:JSON.stringify(o)});
 if(!j.ok){endCall();return}
-callId=j.id;el('callStatus').innerText='🔔 Ring ja rahi hai...';
+callId=j.id;el('callStatus').innerText='🔔 Ringing...';
 api({a:'ice',id:callId,side:1,ice:JSON.stringify(iceList)});
 clearInterval(callPoll);
 callPoll=setInterval(async()=>{try{
@@ -773,7 +797,7 @@ el('storyViewers').innerHTML='';el('storyView').style.display='block';
 if(s.username==localStorage.focusLogin){try{
 let j=await api({a:'storyviews'});
 let w=(j.views||[]).filter(v=>v.postid==s.id).map(v=>nameOf(v.username));
-el('storyViewers').innerHTML='<p>👁️ '+(w.length?w.join(', '):'Abhi kisi ne nahi dekhi')+'</p>'}
+el('storyViewers').innerHTML='<p>👁️ '+(w.length?w.join(', '):'No one has seen this yet')+'</p>'}
 catch(e){}}}
 function closeStory(){el('storyVideo').pause();el('storyView').style.display='none'}
 function toggleMenu(k){let m=el('menu_'+k);
