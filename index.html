@@ -13,6 +13,7 @@
 .ringItem{text-align:center;font-size:12px;min-width:68px}
 .ringItem div{width:62px;height:62px;border-radius:50%;background:#1d1238;border:3px solid #f107a3;box-shadow:0 0 12px #7b2ff7;display:flex;align-items:center;justify-content:center;font-size:26px;margin:auto;overflow:hidden}
 .ringItem img{width:100%;height:100%;object-fit:cover}
+.liveRing{border-color:#e02424!important;box-shadow:0 0 16px #e02424!important}
 .card{background:#17102b;margin:14px;padding:16px;border-radius:22px;line-height:1.6;border:1px solid #3a2566}
 .post{margin:14px;background:#17102b;border-radius:22px;overflow:hidden;border:1px solid #3a2566;position:relative}
 .postHead{display:flex;align-items:center;gap:10px;padding:12px}
@@ -40,9 +41,9 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#120a26;display:flex;justi
 nav small{display:block;font-size:11px;text-align:center}
 .plus{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
 .page{display:none}
-#cameraPage,#callPage{position:fixed;inset:0;background:#000;display:none;z-index:10}
+#cameraPage,#callPage,#livePage{position:fixed;inset:0;background:#000;display:none;z-index:10}
 #cam,#photo{width:100%;height:100%;object-fit:cover}
-#remoteCam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
+#remoteCam,#liveCam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
 #callCam{position:absolute;right:14px;bottom:120px;width:110px;height:150px;object-fit:cover;border-radius:16px;border:2px solid #f107a3;z-index:2;background:#1d1238}
 .camTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:16px;font-size:26px;z-index:3}
 .glass{background:rgba(20,10,45,.55);border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
@@ -76,6 +77,8 @@ nav small{display:block;font-size:11px;text-align:center}
 .vidWrap{position:relative}
 .vidBar{position:absolute;left:0;bottom:0;height:4px;width:0;background:linear-gradient(90deg,#7b2ff7,#f107a3,#00c2ff);z-index:2}
 .speakerBtn{position:absolute;right:12px;bottom:14px;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:23px;z-index:3}
+#liveComments{position:absolute;left:14px;right:14px;bottom:150px;z-index:3;text-shadow:0 2px 6px #000;line-height:1.7;max-height:35%;overflow:hidden}
+.liveBadge{background:#e02424;color:#fff;padding:4px 12px;border-radius:12px;font-weight:bold}
 </style></head><body>
 <div id="toast"></div>
 <div id="splash"><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png"><h2>FOCUS</h2><p>Share Moments. Connect. Focus.</p></div>
@@ -109,7 +112,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 33</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 34</p>
 </div></div>
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
@@ -182,6 +185,11 @@ nav small{display:block;font-size:11px;text-align:center}
 <p id="pStatus" style="color:#00c2ff"></p>
 <div id="bioShow"></div>
 <p><b id="postCount">0</b> Posts &nbsp; <b id="friendCount">0</b> Friends</p></div>
+<div class="card"><h3>🔔 Band Screen Wali Ghanti</h3>
+<p>Pehle Focus ko Home Screen par add karo, phir ye button dabao. Call aur message aane par band screen par bhi khabar aayegi.</p>
+<button class="bigBtn" onclick="ghantiOn()">🔔 Ghanti On Karo</button></div>
+<div class="card"><h3>🔴 Live Aao</h3>
+<button class="bigBtn red" onclick="liveShuru()">🔴 Live Shuru Karo</button></div>
 <div class="card"><h3>✏️ Username Badlo</h3>
 <p>Galat username ban gaya ho to yahan sahi kar lo. Chhota rakho, @ mat lagao.</p>
 <input id="newUsername" placeholder="Naya username, jaise tabassum123">
@@ -206,7 +214,7 @@ nav small{display:block;font-size:11px;text-align:center}
 </select>
 <p><button onclick="shareApp()">↗️ Focus dost ko bhejo</button></p>
 <p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 33</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 34</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3>
 <p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms & Conditions</h3>
@@ -220,6 +228,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div onclick="showPage('profilePage')">👤<small>Profile</small></div>
 </nav></div>
 <div id="createSheet"><div class="sheet"><h3>Create</h3>
+<button onclick="closeCreate();liveShuru()" class="red">🔴 Go Live</button>
 <button onclick="closeCreate();openCamera()">📸 Take Photo</button>
 <button onclick="el('galleryPhoto').click()">🖼️ Upload Photo</button>
 <button onclick="el('galleryVideo').click()">🎬 Upload Video</button>
@@ -240,6 +249,16 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="greenBtn" onclick="callUthao()">✅ Uthao</button>
 <button class="endCall" onclick="callKaato()">🔴 Kaato</button>
 </p></div>
+<div id="livePage">
+<video id="liveCam" autoplay playsinline></video>
+<div class="camTop"><span class="liveBadge">🔴 LIVE</span><b id="liveHostName"></b>
+<span id="liveCount"></span></div>
+<div id="liveComments"></div>
+<div class="camBottom">
+<div class="chatBar" style="margin:0 0 10px"><input id="liveInput" placeholder="Live me likho...">
+<button onclick="liveCommentBhejo()">Send ➤</button></div>
+<button class="endCall" onclick="liveBand()">🔴 Live Band Karo</button>
+</div></div>
 <div id="callPage">
 <video id="remoteCam" autoplay playsinline></video>
 <video id="callCam" autoplay playsinline muted></video>
@@ -270,16 +289,19 @@ nav small{display:block;font-size:11px;text-align:center}
 <input id="text" placeholder="Add text..." style="width:80%">
 <div><button class="capture" onclick="takePhoto()"></button></div>
 <p><button onclick="addStory()">⏰ Add to Story</button>
+<button onclick="photoPost()">🖼️ Post Karo</button>
 <button onclick="closeCamera()">⬅ Back</button></p>
 </div></div>
 <script>
 let filter='none',lastPhoto='',facing='user',stream=null,myVideos=[],callStream=null,talkId='';
 let tapCount=0,tapTimer=null,toastTimer=null,ringTimer=null,ringTimeout=null;
-let serverPosts=[],serverLikes=[],serverComments=[],unreadMap={},unreadTotal=-1,chatTimer=null;
+let serverPosts=[],serverLikes=[],serverComments=[],serverSaves=[],unreadMap={},unreadTotal=-1,chatTimer=null;
 let pc=null,callId=null,iceList=[],iceSeen=0,callPoll=null,incomingCall=null;
 let callCancel=false,audioCtx=null;
+let liveId=null,liveHost=false,liveStream=null,livePoll=null,livePeers={},liveViewerRow=null,liveList=[];
 const PEOPLE=[];
 const API='https://focus-api.focussapp.workers.dev';
+const VAPID_PUB='BI0tOGCdfXR-PeGE4FCUMDpyh4iWkYYNl4oygX7V0AABcDJdzQhvotS-kV5I9qSepCvMiUfiV1ooqHpr2WRAX6M';
 function el(id){return document.getElementById(id)}
 function toast(m){let t=el('toast');t.innerText=m;t.style.display='block';
 clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none'},3000)}
@@ -313,6 +335,160 @@ saveUsers(u);
 async function api(data){
 let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
 return await r.json();
+}
+function b64uToBytes(s){
+let pad='='.repeat((4-s.length%4)%4);
+let bin=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));
+let out=new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+return out;
+}
+function bytesToB64u(buf){
+let bin='';
+new Uint8Array(buf).forEach(function(b){bin+=String.fromCharCode(b)});
+return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function ghantiOn(){
+if(!('serviceWorker' in navigator)||!('PushManager' in window)){
+return toast('Pehle Focus ko Home Screen par add karo, phir wahan se khol kar ye dabao');
+}
+try{
+let perm=await Notification.requestPermission();
+if(perm!=='granted')return toast('Notification ko Allow karo');
+let reg=await navigator.serviceWorker.register('sw.js');
+await navigator.serviceWorker.ready;
+let sub=await reg.pushManager.getSubscription();
+if(!sub){
+sub=await reg.pushManager.subscribe({
+userVisibleOnly:true,
+applicationServerKey:b64uToBytes(VAPID_PUB)
+});
+}
+let j=await api({a:'subscribe',username:localStorage.focusLogin,
+endpoint:sub.endpoint,
+p256dh:bytesToB64u(sub.getKey('p256dh')),
+auth:bytesToB64u(sub.getKey('auth'))});
+if(j.ok)toast('✅ Ghanti on ho gayi. Ab band screen par bhi khabar aayegi');
+else toast('Ghanti on nahi hui');
+}catch(e){toast('Ghanti on nahi hui. Home Screen wale Focus se try karo')}
+}
+function icePoora(pcObj){
+return new Promise(function(res){
+if(pcObj.iceGatheringState=='complete')return res();
+let t=setTimeout(res,2500);
+pcObj.onicegatheringstatechange=function(){
+if(pcObj.iceGatheringState=='complete'){clearTimeout(t);res()}
+};
+});
+}
+async function liveShuru(){
+try{
+liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
+}catch(e){return toast('Camera aur mic ko Allow karo')}
+let j=await api({a:'livestart',username:localStorage.focusLogin});
+if(!j.ok)return toast('Live shuru nahi hua');
+liveId=j.id;liveHost=true;livePeers={};
+el('liveHostName').innerText=me().name||'';
+el('liveCount').innerText='';
+el('liveComments').innerHTML='';
+el('liveCam').srcObject=liveStream;
+el('liveCam').muted=true;
+el('livePage').style.display='block';
+toast('🔴 Tum live ho, doston ko khabar chali gayi');
+clearInterval(livePoll);
+livePoll=setInterval(liveHostPoll,2000);
+}
+async function liveHostPoll(){
+if(!liveId)return;
+try{
+let j=await api({a:'liveviewers',liveid:liveId});
+let list=j.viewers||[];
+el('liveCount').innerText='👁️ '+list.length;
+for(let i=0;i<list.length;i++){
+let v=list[i];
+if(v.state=='waiting'&&!livePeers[v.id]){
+livePeers[v.id]='busy';
+let p=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+liveStream.getTracks().forEach(function(t){p.addTrack(t,liveStream)});
+await p.setRemoteDescription(new RTCSessionDescription(JSON.parse(v.offer)));
+let ans=await p.createAnswer();
+await p.setLocalDescription(ans);
+await icePoora(p);
+await api({a:'liveanswer',id:v.id,answer:JSON.stringify(p.localDescription)});
+livePeers[v.id]=p;
+}
+}
+liveCommentsLoad();
+}catch(e){}
+}
+async function liveJoin(id,host){
+liveId=id;liveHost=false;
+el('liveHostName').innerText=nameOf(host);
+el('liveComments').innerHTML='<p>Jud raha hai...</p>';
+el('livePage').style.display='block';
+let p=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+livePeers={me:p};
+p.ontrack=function(e){
+el('liveCam').srcObject=e.streams[0];
+el('liveCam').muted=false;
+el('liveCam').play().catch(function(){});
+};
+p.addTransceiver('video',{direction:'recvonly'});
+p.addTransceiver('audio',{direction:'recvonly'});
+let offer=await p.createOffer();
+await p.setLocalDescription(offer);
+await icePoora(p);
+let j=await api({a:'livejoin',liveid:id,viewer:localStorage.focusLogin,
+offer:JSON.stringify(p.localDescription)});
+liveViewerRow=j.id;
+clearInterval(livePoll);
+livePoll=setInterval(async function(){
+try{
+let s=await api({a:'livestate',id:liveViewerRow});
+if(s.liveState=='ended'){toast('Live khatam ho gaya');liveBand();return}
+if(s.viewer&&s.viewer.answer&&!p.currentRemoteDescription){
+await p.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.viewer.answer)));
+}
+liveCommentsLoad();
+}catch(e){}
+},2000);
+}
+async function liveCommentsLoad(){
+if(!liveId)return;
+try{
+let j=await api({a:'livecomments',liveid:liveId});
+let list=(j.comments||[]).slice(0,8).reverse();
+el('liveComments').innerHTML=list.map(function(c){
+return '<div>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+'</div>';
+}).join('');
+}catch(e){}
+}
+async function liveCommentBhejo(){
+let txt=el('liveInput').value.trim();if(!txt||!liveId)return;
+el('liveInput').value='';
+await api({a:'livecomment',liveid:liveId,username:localStorage.focusLogin,txt:txt});
+liveCommentsLoad();
+}
+function liveBand(){
+clearInterval(livePoll);livePoll=null;
+if(liveHost&&liveId)api({a:'liveend',liveid:liveId});
+Object.keys(livePeers).forEach(function(k){
+let p=livePeers[k];
+if(p&&p.close)p.close();
+});
+livePeers={};
+if(liveStream){liveStream.getTracks().forEach(function(t){t.stop()});liveStream=null}
+el('liveCam').srcObject=null;
+el('livePage').style.display='none';
+liveId=null;liveHost=false;liveViewerRow=null;
+loadLives();
+}
+async function loadLives(){
+try{
+let j=await api({a:'livecheck',me:localStorage.focusLogin});
+liveList=(j.lives||[]).filter(function(l){return l.host!=localStorage.focusLogin});
+ringsBanao();
+}catch(e){}
 }
 function profileServerParBhejo(){
 let m=me();
@@ -390,7 +566,7 @@ PEOPLE.push({id:u.username,name:u.name||u.username,emoji:u.dp?'<img src="'+u.dp+
 renderPeople();renderSearch();renderExtra();show();
 }
 }catch(e){}
-loadFriends();
+loadFriends();loadLives();
 }
 async function loadFriends(){
 if(!localStorage.focusLogin)return;
@@ -451,8 +627,6 @@ else toast(location.href)}
 function me(){return users()[localStorage.focusLogin]||{}}
 function rel(){return JSON.parse(localStorage.focusRel||'{}')}
 function saveRel(r){localStorage.focusRel=JSON.stringify(r)}
-function acts(){return JSON.parse(localStorage.focusActs||'{}')}
-function saveActs(a){localStorage.focusActs=JSON.stringify(a)}
 function reports(){return JSON.parse(localStorage.focusReports||'[]')}
 function addReport(who){
 let r=reports();r.push(who);localStorage.focusReports=JSON.stringify(r);
@@ -533,18 +707,16 @@ let list=PEOPLE.filter(p=>!q||p.name.toLowerCase().indexOf(q)>=0||p.id.indexOf(q
 el('searchList').innerHTML=list.length?list.map(p=>personHTML(p,
 '<button class="smallBtn" onclick="openPerson(\''+p.id+'\')">Profile dekho</button>')).join('')
 :'<p>Is naam ka koi nahi mila.</p>'}
-function renderExtra(){let r=rel();
-let notes=Object.keys(unreadMap).map(function(id){
-return '💬 '+nameOf(id)+' ke '+unreadMap[id]+' message pade hain';
+async function renderExtra(){
+let notes=[];
+try{
+let j=await api({a:'notifications',me:localStorage.focusLogin});
+(j.notifications||[]).forEach(function(n){
+notes.push('🔔 '+nameOf(n.frm)+' '+n.txt);
 });
-PEOPLE.forEach(p=>{
-if(r[p.id]=='request')notes.push('👥 '+p.name+' ne dost ki request bheji hai');
-if(r[p.id]=='friend')notes.push('✅ '+p.name+' tumhara dost hai');
-});
-serverLikes.forEach(function(l){
-let post=serverPosts.find(p=>p.id==l.postid);
-if(post&&post.username==localStorage.focusLogin&&l.username!=localStorage.focusLogin)
-notes.push('❤️ '+nameOf(l.username)+' ne tumhari post like ki');
+}catch(e){}
+Object.keys(unreadMap).forEach(function(id){
+notes.push('💬 '+nameOf(id)+' ke '+unreadMap[id]+' message pade hain');
 });
 el('notifyList').innerHTML=notes.length?notes.map(n=>'<p>'+n+'</p>').join(''):'<p>Abhi koi notification nahi hai.</p>';
 el('trendingList').innerHTML=serverPosts.filter(p=>p.kind!='story').map(postServerHTML).join('')
@@ -575,6 +747,7 @@ if(j.ok){
 serverPosts=j.posts||[];
 serverLikes=j.likes||[];
 serverComments=j.comments||[];
+serverSaves=j.saves||[];
 show();renderExtra();
 }
 }catch(e){}
@@ -596,7 +769,7 @@ return '<div class="person" style="margin:14px 0"><div class="avatar" onclick="o
 '<p class="bioLine">🏙️ '+(p.city||'')+' &nbsp; 💼 '+(p.work||'')+'</p>'+
 '<p class="bioLine">❤️ '+(p.hobby||'')+'</p>'+buttons+'</div></div>'}
 function openPerson(id){let p=PEOPLE.find(x=>x.id==id);if(!p)return;
-let r=rel(),a=acts();let following=a['follow_'+id+'1'];
+let r=rel();
 let btns='<button onclick="openChat(\''+id+'\')">💬 Chat</button>'+
 '<button onclick="startCall(\''+id+'\',false)">📞 Audio</button>'+
 '<button onclick="startCall(\''+id+'\',true)">📹 Video</button>';
@@ -607,7 +780,7 @@ btns+='<br><button class="smallBtn" onclick="answerReq(\''+id+'\',\'friend\');op
 }else{
 btns+='<br><button class="smallBtn" onclick="requestBhejo(\''+id+'\')">👥 Dost banao</button>';
 }
-btns+='<button class="grey smallBtn" onclick="toggleAct(\'follow_'+id+'1\');openPerson(\''+id+'\')">'+(following?'Following':'Follow')+'</button>';
+btns+='<button class="grey smallBtn" onclick="followKaro(\''+id+'\')">Follow</button>';
 el('personCard').innerHTML='<div class="dp">'+p.emoji+'</div>'+
 '<h2 style="margin:6px">'+p.name+'</h2>'+
 '<p style="opacity:.7;margin:2px">@'+p.id+'</p>'+
@@ -618,10 +791,20 @@ el('personCard').innerHTML='<div class="dp">'+p.emoji+'</div>'+
 '<p class="bioLine">💼 '+(p.work||'')+'</p>'+
 '<p class="bioLine">❤️ '+(p.hobby||'')+'</p>'+btns+
 '<p><button class="grey smallBtn" onclick="addReport(\''+p.name+'\')">🚩 Report</button>'+
-'<button class="grey smallBtn" onclick="answerReq(\''+id+'\',\'blocked\');showPage(\'homePage\')">⛔ Block</button></p>';
+'<button class="grey smallBtn" onclick="blockKaro(\''+id+'\')">⛔ Block</button></p>';
 let unki=serverPosts.filter(x=>x.username==id&&x.kind!='story');
 el('personPosts').innerHTML=unki.map(postServerHTML).join('');
 showPage('personPage')}
+async function followKaro(id){
+let j=await api({a:'follow',frm:localStorage.focusLogin,too:id});
+toast(j.following?'✅ Follow kar liya':'Follow hata diya');
+}
+async function blockKaro(id){
+await api({a:'block',frm:localStorage.focusLogin,too:id});
+answerReq(id,'blocked');
+showPage('homePage');
+toast('⛔ Block kar diya');
+}
 function renderPeople(){
 let r=rel();
 let aayi=PEOPLE.filter(p=>r[p.id]=='request');
@@ -651,7 +834,7 @@ toast('👥 Request chali gayi '+nameOf(id)+' ko');
 function answerReq(id,ans){
 let r=rel();r[id]=ans;saveRel(r);
 api({a:'friendanswer',frm:id,too:localStorage.focusLogin,state:ans=='friend'?'friend':ans});
-renderPeople();renderExtra();
+renderPeople();
 }
 function openChat(id){talkId=id;
 let p=PEOPLE.find(x=>x.id==id);if(!p)return;
@@ -700,7 +883,7 @@ bajao([1046,1318]);
 unreadMap=nayaMap;
 unreadTotal=total;
 document.title=total>0?'('+total+') FOCUS':'FOCUS';
-renderExtra();renderPeople();
+renderPeople();
 }catch(e){}
 }
 function pcBanao(side){
@@ -882,7 +1065,7 @@ if(j.ok&&j.call)incomingDikhao(j.call);
 }
 setInterval(callCheckKaro,2000);
 setInterval(function(){checkInbox(false)},5000);
-setInterval(function(){if(localStorage.focusLogin)loadUsers()},60000);
+setInterval(function(){if(localStorage.focusLogin){loadUsers()}},60000);
 function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
 refreshProfile();showPage('homePage');loadVideoFile();loadUsers();loadPosts();checkInbox(true)}
@@ -902,7 +1085,7 @@ if(m.dp){el('dpBox').innerHTML='<img src="'+m.dp+'">'}
 let meri=serverPosts.filter(p=>p.username==id&&p.kind!='story');
 el('postCount').innerText=meri.length;
 el('myGrid').innerHTML=meri.filter(p=>p.kind!='video').map(x=>'<img src="'+x.img+'">').join('');
-renderPeople();renderSearch();renderExtra()}
+renderPeople();renderSearch()}
 function setDP(input){let f=input.files[0];if(!f)return;
 let r=new FileReader();
 r.onload=function(){let img=new Image();
@@ -921,7 +1104,8 @@ function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function pauseVideos(){document.querySelectorAll('video.autoVid').forEach(v=>v.pause())}
 function showPage(id){pauseVideos();
 document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-el(id).style.display='block';window.scrollTo(0,0);refreshProfile();show()}
+el(id).style.display='block';window.scrollTo(0,0);refreshProfile();show();
+if(id=='notifyPage')renderExtra()}
 function openCreate(){el('createSheet').style.display='block'}
 function closeCreate(){el('createSheet').style.display='none'}
 function galleryPhotoFn(input){let f=input.files[0];if(!f)return;
@@ -990,10 +1174,16 @@ bajao([659,784,1046]);
 let data=lastPhoto;
 closeCamera();
 photoServerPar(data,'story')}
+function photoPost(){if(!lastPhoto)return toast('Take a photo first');
+bajao([659,784,1046]);
+let data=lastPhoto;
+closeCamera();
+photoServerPar(data,'photo')}
 function viewStory(id){
 let stories=serverPosts.filter(p=>p.kind=='story'&&(!id||p.username==id));
 if(!stories.length)return toast('Abhi koi story nahi hai');
 let s=stories[0];
+api({a:'storyview',postid:s.id,username:localStorage.focusLogin});
 if(s.img.indexOf('data:video')==0){
 el('storyImg').style.display='none';
 let v=el('storyVideo');v.style.display='block';
@@ -1007,12 +1197,16 @@ el('storyImg').src=s.img;
 el('storyView').style.display='block';
 }
 function closeStory(){el('storyVideo').pause();el('storyView').style.display='none'}
-function toggleAct(key){let a=acts();a[key]=!a[key];saveActs(a);show();renderExtra()}
 function toggleMenu(key){let m=el('menu_'+key);
 m.style.display=m.style.display=='block'?'none':'block'}
 async function likePost(id){
 bajao([880]);
 await api({a:'like',postid:id,username:localStorage.focusLogin});
+loadPosts();
+}
+async function savePost(id){
+let j=await api({a:'savepost',postid:id,username:localStorage.focusLogin});
+toast(j.saved?'🔖 Post save ho gayi':'Save hata diya');
 loadPosts();
 }
 async function commentPost(id){
@@ -1030,6 +1224,7 @@ function postServerHTML(p){
 let own=p.username==localStorage.focusLogin;
 let likes=serverLikes.filter(l=>l.postid==p.id);
 let liked=likes.some(l=>l.username==localStorage.focusLogin);
+let saved=serverSaves.some(l=>l.postid==p.id&&l.username==localStorage.focusLogin);
 let comments=serverComments.filter(c=>c.postid==p.id);
 let media=p.kind=='video'?videoHTML(p.img):'<img src="'+p.img+'">';
 let tap=own?'':' onclick="openPerson(\''+p.username+'\')"';
@@ -1044,6 +1239,7 @@ media+
 '<div class="postFoot">'+
 '<span onclick="likePost('+p.id+')">'+(liked?'💖':'❤️')+' Like '+likes.length+'</span>'+
 '<span>💬 Comment '+comments.length+'</span>'+
+'<span onclick="savePost('+p.id+')">'+(saved?'🔖 Saved':'🔖 Save')+'</span>'+
 '<span onclick="shareApp()">↗️ Share</span></div>'+
 '<div class="comments">'+comments.map(c=>'<div>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+'</div>').join('')+'</div>'+
 '<div style="padding:0 12px 12px"><input id="c_sp'+p.id+'" placeholder="Add a comment..." style="width:68%">'+
@@ -1094,6 +1290,9 @@ watchVideos();
 function ringsBanao(){
 let m=me();
 let html='<div class="ringItem" onclick="openCreate()"><div id="yourRing">'+(m.dp?'<img src="'+m.dp+'">':'➕')+'</div>Your Story</div>';
+liveList.forEach(function(l){
+html+='<div class="ringItem" onclick="liveJoin('+l.id+',\''+l.host+'\')"><div class="liveRing">'+avatarOf(l.host)+'</div>🔴 '+nameOf(l.host)+' Live</div>';
+});
 let storyWale=[];
 serverPosts.filter(p=>p.kind=='story').forEach(function(p){
 if(storyWale.indexOf(p.username)<0)storyWale.push(p.username);
@@ -1101,6 +1300,7 @@ if(storyWale.indexOf(p.username)<0)storyWale.push(p.username);
 storyWale.forEach(function(id){
 html+='<div class="ringItem" onclick="viewStory(\''+id+'\')"><div>'+avatarOf(id)+'</div>'+nameOf(id)+'</div>';
 });
+html+='<div class="ringItem" onclick="liveShuru()"><div class="liveRing">🔴</div>Go Live</div>';
 html+='<div class="ringItem" onclick="loadUsers();showPage(\'chatPage\')"><div>😊</div>Friends</div>';
 html+='<div class="ringItem" onclick="showPage(\'newPage\')"><div>🌸</div>New</div>';
 html+='<div class="ringItem" onclick="showPage(\'reelsPage\')"><div>🎬</div>Reels</div>';
