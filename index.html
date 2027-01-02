@@ -768,4 +768,266 @@ fixVideos()}
 setLang(localStorage.focusLang||'en');
 setTimeout(function(){el('splash').style.display='none'},1800);
 if(localStorage.focusLogin)loadUsers();
+</script><script>
+let serverPosts=[],unreadMap={},unreadTotal=0,chatTimer=null;
+let pc=null,callId=null,iceList=[],iceSeen=0,callPoll=null,incomingCall=null;
+function apiCall(data){
+return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(r=>r.json());
+}
+function nameOf(id){
+let p=PEOPLE.find(x=>x.id==id);
+if(p)return p.name;
+if(id==localStorage.focusLogin)return me().name||id;
+return id;
+}
+function avatarOf(id){
+let p=PEOPLE.find(x=>x.id==id);
+if(p)return p.emoji;
+let m=me();
+return m.dp?'<img src="'+m.dp+'">':'👤';
+}
+async function loadPosts(){
+try{
+let j=await apiCall({a:'posts'});
+if(j.ok){serverPosts=j.posts||[];showServerPosts()}
+}catch(e){}
+}
+function showServerPosts(){
+let feed=el('feed');if(!feed)return;
+let purana=feed.querySelectorAll('.serverPost');
+purana.forEach(x=>x.remove());
+let html=serverPosts.filter(p=>p.username!=localStorage.focusLogin).map(function(p){
+return '<div class="serverPost">'+postHTML('sp'+p.id,avatarOf(p.username),nameOf(p.username),'<img src="'+p.img+'">',false,p.username)+'</div>';
+}).join('');
+feed.insertAdjacentHTML('afterbegin',html);
+}
+let puranaShow=show;
+show=function(){puranaShow();showServerPosts()};
+async function photoServerPar(img){
+try{
+let j=await apiCall({a:'post',username:localStorage.focusLogin,img:img});
+if(j.ok)toast('✅ Photo sab doston ko dikhegi');
+else toast('Photo server par nahi gayi');
+loadPosts();
+}catch(e){toast('Photo server par nahi gayi, internet check karo')}
+}
+galleryPhotoFn=function(input){
+let f=input.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=function(){let img=new Image();
+img.onload=function(){let cv=document.createElement('canvas');
+let w=Math.min(img.width,800),h=img.height*w/img.width;
+cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
+let data=cv.toDataURL('image/jpeg',.8);
+let s=JSON.parse(localStorage.focusStories||'[]');
+s.push({img:data,time:Date.now()});
+try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
+closeCreate();bajao([659,784,1046]);showPage('homePage');
+photoServerPar(data);
+};img.src=r.result};
+r.readAsDataURL(f);
+};
+let puranaAddStory=addStory;
+addStory=function(){
+if(!lastPhoto)return toast('Take a photo first');
+let data=lastPhoto;
+puranaAddStory();
+photoServerPar(data);
+};
+openChat=function(id){
+talkId=id;
+let p=PEOPLE.find(x=>x.id==id);if(!p)return;
+el('talkName').innerText=p.name;el('talkEmoji').innerHTML=p.emoji;
+el('talkAudio').onclick=function(){startCall(id,false)};
+el('talkVideo').onclick=function(){startCall(id,true)};
+showPage('talkPage');loadChat();
+clearInterval(chatTimer);
+chatTimer=setInterval(function(){
+if(el('talkPage').style.display=='block')loadChat();
+},4000);
+};
+async function loadChat(){
+try{
+let j=await apiCall({a:'msgs',me:localStorage.focusLogin,other:talkId});
+if(!j.ok)return;
+let list=j.msgs||[];
+el('chatBox').innerHTML=list.length?list.map(function(m){
+return '<div class="'+(m.frm==localStorage.focusLogin?'bubbleMe':'bubbleThem')+'">'+m.txt+'</div>';
+}).join(''):'<p style="text-align:center;opacity:.7">Send the first message 👋</p>';
+checkInbox(true);
+}catch(e){}
+}
+sendChat=async function(){
+let txt=el('chatInput').value.trim();if(!txt)return;
+el('chatInput').value='';
+try{
+let j=await apiCall({a:'sendmsg',frm:localStorage.focusLogin,too:talkId,txt:txt});
+if(j.ok){bajao([784]);loadChat()}
+else toast('Message nahi gaya');
+}catch(e){toast('Message nahi gaya, internet check karo')}
+};
+async function checkInbox(chup){
+if(!localStorage.focusLogin)return;
+try{
+let j=await apiCall({a:'inbox',me:localStorage.focusLogin});
+if(!j.ok)return;
+unreadMap={};let total=0;
+(j.unread||[]).forEach(function(u){unreadMap[u.frm]=u.n;total+=u.n});
+if(total>unreadTotal&&!chup){
+let kisne=Object.keys(unreadMap).map(nameOf).join(', ');
+toast('💬 '+kisne+' ka message aaya hai');
+bajao([1046,1318]);
+}
+unreadTotal=total;
+document.title=total>0?'('+total+') FOCUS':'FOCUS';
+let notes=Object.keys(unreadMap).map(function(id){
+return '💬 '+nameOf(id)+' ke '+unreadMap[id]+' message pade hain';
+});
+if(notes.length)el('notifyList').innerHTML=notes.map(n=>'<p>'+n+'</p>').join('');
+}catch(e){}
+}
+function remoteVideoBanao(){
+let v=el('remoteCam');
+if(!v){
+v=document.createElement('video');
+v.id='remoteCam';v.autoplay=true;v.playsInline=true;
+v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000';
+el('callPage').insertBefore(v,el('callPage').firstChild);
+}
+return v;
+}
+function pcBanao(side){
+pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+iceList=[];iceSeen=0;
+pc.ontrack=function(e){remoteVideoBanao().srcObject=e.streams[0]};
+pc.onicecandidate=function(e){
+if(e.candidate){
+iceList.push(e.candidate);
+if(callId)apiCall({a:'ice',id:callId,side:side,ice:JSON.stringify(iceList)});
+}
+};
+return pc;
+}
+function iceLagao(json){
+if(!json)return;
+try{
+let list=JSON.parse(json);
+for(let i=iceSeen;i<list.length;i++){
+pc.addIceCandidate(new RTCIceCandidate(list[i])).catch(function(){});
+}
+iceSeen=list.length;
+}catch(e){}
+}
+startCall=async function(id,video){
+let p=PEOPLE.find(x=>x.id==id);if(!p)return;
+el('callName').innerText=p.name;el('callEmoji').innerHTML=p.emoji;
+el('callStatus').innerText='📞 Ghanti ja rahi hai...';
+el('callPage').style.display='block';
+ringtoneChalu();
+try{
+callStream=await navigator.mediaDevices.getUserMedia({video:video?{facingMode:facing}:false,audio:true});
+el('callCam').srcObject=callStream;
+pcBanao(1);
+callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
+let offer=await pc.createOffer();
+await pc.setLocalDescription(offer);
+let j=await apiCall({a:'callstart',frm:localStorage.focusLogin,too:id,video:video,offer:JSON.stringify(offer)});
+if(!j.ok){toast('Call nahi gayi');return}
+callId=j.id;
+apiCall({a:'ice',id:callId,side:1,ice:JSON.stringify(iceList)});
+clearInterval(callPoll);
+callPoll=setInterval(async function(){
+let s=await apiCall({a:'callstate',id:callId});
+if(!s.call)return;
+if(s.call.state=='accepted'&&s.call.answer&&!pc.currentRemoteDescription){
+ringtoneBand();
+el('callStatus').innerText='Call connected';
+await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.call.answer)));
+}
+iceLagao(s.call.ice2);
+if(s.call.state=='ended'){toast('Call kat gayi');endCall()}
+},2000);
+}catch(e){
+ringtoneBand();
+el('callStatus').innerText='Camera aur mic ko Allow karo';
+}
+};
+function incomingDikhao(c){
+if(incomingCall)return;
+incomingCall=c;
+ringtoneChalu();
+let d=document.createElement('div');
+d.id='incomingBox';
+d.style.cssText='position:fixed;inset:0;background:#0a0618;z-index:30;text-align:center;padding-top:120px';
+d.innerHTML='<div style="font-size:80px">'+avatarOf(c.frm)+'</div>'+
+'<h2>'+nameOf(c.frm)+'</h2>'+
+'<p>'+(c.video?'📹 Video call aa rahi hai':'📞 Audio call aa rahi hai')+'</p>'+
+'<button style="background:#1db954;font-size:18px;padding:16px 26px" onclick="callUthao()">✅ Uthao</button>'+
+'<button class="endCall" onclick="callKaato()">🔴 Kaato</button>';
+document.body.appendChild(d);
+}
+async function callUthao(){
+let c=incomingCall;
+ringtoneBand();
+let box=el('incomingBox');if(box)box.remove();
+el('callName').innerText=nameOf(c.frm);
+el('callEmoji').innerHTML=avatarOf(c.frm);
+el('callStatus').innerText='Call connected';
+el('callPage').style.display='block';
+try{
+callStream=await navigator.mediaDevices.getUserMedia({video:c.video?{facingMode:facing}:false,audio:true});
+el('callCam').srcObject=callStream;
+callId=c.id;
+pcBanao(2);
+callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
+await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(c.offer)));
+let ans=await pc.createAnswer();
+await pc.setLocalDescription(ans);
+await apiCall({a:'callanswer',id:callId,answer:JSON.stringify(ans)});
+apiCall({a:'ice',id:callId,side:2,ice:JSON.stringify(iceList)});
+clearInterval(callPoll);
+callPoll=setInterval(async function(){
+let s=await apiCall({a:'callstate',id:callId});
+if(!s.call)return;
+iceLagao(s.call.ice1);
+if(s.call.state=='ended'){toast('Call kat gayi');endCall()}
+},2000);
+}catch(e){
+el('callStatus').innerText='Camera aur mic ko Allow karo';
+}
+incomingCall=null;
+}
+function callKaato(){
+ringtoneBand();
+if(incomingCall)apiCall({a:'callend',id:incomingCall.id});
+incomingCall=null;
+let box=el('incomingBox');if(box)box.remove();
+}
+let puranaEndCall=endCall;
+endCall=function(){
+ringtoneBand();
+clearInterval(callPoll);
+if(callId)apiCall({a:'callend',id:callId});
+callId=null;incomingCall=null;
+if(pc){pc.close();pc=null}
+let rv=el('remoteCam');if(rv)rv.srcObject=null;
+puranaEndCall();
+};
+async function callCheckKaro(){
+if(!localStorage.focusLogin||incomingCall||callId)return;
+try{
+let j=await apiCall({a:'callcheck',me:localStorage.focusLogin});
+if(j.ok&&j.call)incomingDikhao(j.call);
+}catch(e){}
+}
+setInterval(function(){
+checkInbox(false);
+callCheckKaro();
+},5000);
+let puranaOpenApp3=openApp;
+openApp=function(id){
+puranaOpenApp3(id);
+loadPosts();checkInbox(true);
+};
+if(localStorage.focusLogin){loadPosts();checkInbox(true)}
 </script></body></html>
