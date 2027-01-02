@@ -85,6 +85,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 </style></head><body style="background-color:#0a0618;color:#ffffff">
 <div id="toast"></div>
 <div id="splash"><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png"><h2>FOCUS</h2><p>Share Moments. Connect. Focus.</p></div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.style.display='none'},2000);</script>
 <div id="loginPage" style="background-color:#0a0618;color:#fff"><header><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()"><p>Share Moments. Connect. Focus.</p></header>
 <div class="card"><label>🌐 Language</label>
 <select id="lang" onchange="setLang(this.value)"><option value="en">English (US)</option><option value="hi">Hindi</option><option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option></select>
@@ -98,7 +99,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <input id="fullname" placeholder="Full name"><input id="suid" placeholder="Username, like dilshad123"><input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password"><input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button><div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
-<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 52</p></div></div>
+<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 53</p></div></div>
 <div id="mainApp" style="display:none;background-color:#0a0618;color:#fff">
 <div id="homePage" class="page" style="background-color:#0a0618;color:#fff"><div class="topbar" style="background-color:#0a0618"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
 <div class="logo" onclick="logoTap()">FOCUS</div><div class="sp"></div>
@@ -164,7 +165,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <p>Ek achha samaj ek achhe insaan se shuru hota hai. Aao, milkar use banayein. 🤝</p>
 <p style="text-align:center"><b>👨‍💻 Developer</b><br><span style="font-size:22px;font-weight:bold">Dilshad Alam</span><br>Founder &amp; Developer, FOCUS<br><i>Share Moments. Connect. Focus.</i></p>
 <p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p><p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 52</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 53</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3><p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms</h3><p>Post only your own photos and videos. Do not harass anyone. Never share your password. Use Report and Block.</p></div></div>
 <nav style="background-color:#120a26;color:#fff"><div onclick="showPage('homePage')">🏠<small>Home</small></div><div onclick="showPage('searchPage')">🔍<small>Search</small></div>
@@ -534,7 +535,7 @@ chatTimer=setInterval(()=>{if(el('talkPage').style.display=='block')loadChat()},
 async function loadChat(){try{
 let j=await api({a:'msgs',me:localStorage.focusLogin,other:talkId});if(!j.ok)return;
 el('chatBox').innerHTML=(j.msgs||[]).length?j.msgs.map(m=>{
-let andar=m.txt&&m.txt.indexOf('data:audio')==0?'🎤 <audio controls src="'+m.txt+'"></audio>':m.txt;
+let andar=m.txt&&m.txt.indexOf('data:'+'audio')==0?'🎤 <audio controls src="'+m.txt+'"></audio>':m.txt;
 return '<div class="'+(m.frm==localStorage.focusLogin?'bubbleMe':'bubbleThem')+'">'+andar+'</div>'}).join('')
 :'<p style="text-align:center;opacity:.7">Send the first message 👋</p>';
 checkInbox(true)}catch(e){}}
@@ -751,7 +752,8 @@ let stories=serverPosts.filter(p=>p.kind=='story'&&(!id||p.username==id));
 if(!stories.length)return toast('No stories yet');let s=stories[0];
 api({a:'storyview',postid:s.id,username:localStorage.focusLogin});
 let src=pehliPhoto(s.img);
-if(src.indexOf('data:[STRIPPED]
+if(src.indexOf('data:'+'video')==0){
+el('storyImg').style.display='none';
 let v=el('storyVideo');v.style.display='block';v.src=src;v.muted=false;v.play().catch(()=>{})}
 else{el('storyVideo').style.display='none';
 el('storyImg').style.display='block';el('storyImg').src=src}
