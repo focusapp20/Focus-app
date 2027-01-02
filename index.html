@@ -5,7 +5,7 @@ body{background-color:#0a0618!important;color:#ffffff!important;margin:0;font-fa
 #mainApp,#homePage,.page{background-color:#0a0618!important;color:#ffffff!important;min-height:100vh}
 .topbar{background-color:#0a0618!important;color:#ffffff!important}
 nav{background-color:#120a26!important;color:#ffffff!important}
-#toast{position:fixed;left:16px;right:16px;bottom:92px;background:#241547;border:1px solid #f107a3;padding:14px;border-radius:16px;text-align:center;font-weight:bold;display:none;z-index:99}
+#toast{display:none!important}
 #splash{position:fixed;inset:0;background:#0a0618;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .topbar{display:flex;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;z-index:5}.sp{flex:1}
 .logo{font-weight:bold;letter-spacing:5px;font-size:28px;color:#ff2fb3}
@@ -99,7 +99,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <input id="fullname" placeholder="Full name"><input id="suid" placeholder="Username, like dilshad123"><input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password"><input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button><div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
-<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 53</p></div></div>
+<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 54</p></div></div>
 <div id="mainApp" style="display:none;background-color:#0a0618;color:#fff">
 <div id="homePage" class="page" style="background-color:#0a0618;color:#fff"><div class="topbar" style="background-color:#0a0618"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
 <div class="logo" onclick="logoTap()">FOCUS</div><div class="sp"></div>
@@ -165,7 +165,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <p>Ek achha samaj ek achhe insaan se shuru hota hai. Aao, milkar use banayein. 🤝</p>
 <p style="text-align:center"><b>👨‍💻 Developer</b><br><span style="font-size:22px;font-weight:bold">Dilshad Alam</span><br>Founder &amp; Developer, FOCUS<br><i>Share Moments. Connect. Focus.</i></p>
 <p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p><p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 53</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 54</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3><p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms</h3><p>Post only your own photos and videos. Do not harass anyone. Never share your password. Use Report and Block.</p></div></div>
 <nav style="background-color:#120a26;color:#fff"><div onclick="showPage('homePage')">🏠<small>Home</small></div><div onclick="showPage('searchPage')">🔍<small>Search</small></div>
@@ -224,8 +224,8 @@ if(e.dataset.o===undefined)e.dataset.o=e.textContent;
 let k=e.dataset.o.trim().replace(/^[^A-Za-z]+/,'').trim();
 e.textContent=d[k]?e.dataset.o.trim().slice(0,e.dataset.o.trim().length-k.length)+d[k]:e.dataset.o})}
 function setLang(l){localStorage.focusLang=l;['lang','lang2'].forEach(i=>{if(el(i))el(i).value=l});translatePage()}
-let filter='none',lastPhoto='',facing='user',stream=null,myVideos=[],callStream=null,talkId='';
-let tapCount=0,tapTimer,toastTimer,ringTimer,ringTimeout,chatTimer,callPoll;
+let filter='none',lastPhoto='',facing='user',stream=null,myVideos=[],callStream=null,talkId='',lastChatKey='';
+let tapCount=0,tapTimer,ringTimer,ringTimeout,chatTimer,callPoll;
 let serverPosts=[],serverLikes=[],serverComments=[],serverSaves=[],unreadMap={},unreadTotal=-1;
 let pc=null,callId=null,iceList=[],iceSeen=0,incomingCall=null,callCancel=false,audioCtx=null;
 let sentReq={},pendingPost=null,blockedList=[],liveId=null,liveHost=false,liveStream=null,livePoll,livePeers={},liveViewerRow=null,liveList=[];
@@ -236,8 +236,7 @@ const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l
 {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
 {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]};
 function el(id){return document.getElementById(id)}
-function toast(m){let t=el('toast');t.innerText=m;t.style.display='block';
-clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',5000)}
+function toast(m){}
 function logoTap(){tapCount++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>tapCount=0,2000);
 if(tapCount>=5){tapCount=0;openAdmin();return}
 if(el('mainApp').style.display!='none')showPage('homePage')}
@@ -257,27 +256,25 @@ let o=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)o[i]=bin.charCodeA
 function b64e(b){let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));
 return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function ghantiOn(){
-if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast('First add FOCUS to Home Screen');
-try{if(await Notification.requestPermission()!=='granted')return toast('Please allow notifications');
+if(!('serviceWorker' in navigator)||!('PushManager' in window))return;
+try{if(await Notification.requestPermission()!=='granted')return;
 let reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
 let sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
 sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
-let j=await api({a:'subscribe',username:localStorage.focusLogin,endpoint:sub.endpoint,
-p256dh:b64e(sub.getKey('p256dh')),auth:b64e(sub.getKey('auth'))});
-toast(j.ok?'✅ Notifications are on':(j.msg||'Nahi hua'))}catch(e){toast('Home Screen app se try karo')}}
+await api({a:'subscribe',username:localStorage.focusLogin,endpoint:sub.endpoint,
+p256dh:b64e(sub.getKey('p256dh')),auth:b64e(sub.getKey('auth'))})}catch(e){}}
 function callMinimize(){let p=el('callPage');p.classList.toggle('minimized');
 el('minBtn').innerText=p.classList.contains('minimized')?'⬆':'⬇'}
 function icePoora(p){return new Promise(r=>{if(p.iceGatheringState=='complete')return r();
 let t=setTimeout(r,2500);p.onicegatheringstatechange=()=>{if(p.iceGatheringState=='complete'){clearTimeout(t);r()}}})}
 async function liveShuru(){
 try{liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true})}
-catch(e){return toast('Please allow camera and microphone')}
-let j=await api({a:'livestart',username:localStorage.focusLogin});
-if(!j.ok)return toast(j.msg||'Live nahi hua');
+catch(e){return}
+let j=await api({a:'livestart',username:localStorage.focusLogin});if(!j.ok)return;
 liveId=j.id;liveHost=true;livePeers={};el('liveHostName').innerText=me().name||'';
 el('liveCount').innerText='';el('liveComments').innerHTML='';
 el('liveCam').srcObject=liveStream;el('liveCam').muted=true;
-el('livePage').style.display='block';toast('🔴 You are live');
+el('livePage').style.display='block';
 clearInterval(livePoll);livePoll=setInterval(liveHostPoll,2000)}
 async function liveHostPoll(){if(!liveId)return;try{
 let j=await api({a:'liveviewers',liveid:liveId}),list=j.viewers||[];
@@ -297,7 +294,7 @@ let o=await p.createOffer();await p.setLocalDescription(o);await icePoora(p);
 let j=await api({a:'livejoin',liveid:id,viewer:localStorage.focusLogin,offer:JSON.stringify(p.localDescription)});
 liveViewerRow=j.id;clearInterval(livePoll);
 livePoll=setInterval(async()=>{try{let s=await api({a:'livestate',id:liveViewerRow});
-if(s.liveState=='ended'){toast('Live has ended');liveBand();return}
+if(s.liveState=='ended'){liveBand();return}
 if(s.viewer&&s.viewer.answer&&!p.currentRemoteDescription)
 await p.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.viewer.answer)));
 liveCommentsLoad()}catch(e){}},2000)}
@@ -317,35 +314,24 @@ liveList=(j.lives||[]).filter(l=>l.host!=localStorage.focusLogin&&Date.now()-l.t
 function profileBhejo(){let m=me();api({a:'update',username:localStorage.focusLogin,name:m.name,dp:m.dp,
 status:m.status,bio:m.bio,city:m.city,work:m.work,hobby:m.hobby}).catch(()=>{})}
 async function renameUsername(){let n=el('newUsername').value.trim().toLowerCase();
-if(!n)return toast('Enter a new username');
-if(n.includes('@')||n.includes(' '))return toast('Username cannot have @ or spaces');
+if(!n||n.includes('@')||n.includes(' '))return;
 try{let purana=localStorage.focusLogin,j=await api({a:'rename',old:purana,naya:n});
 if(j.ok){let u=users();u[n]=u[purana]||{};delete u[purana];saveUsers(u);
 localStorage.focusLogin=n;el('newUsername').value='';
-refreshProfile();loadUsers();loadPosts();toast('✅ Username is now @'+n)}
-else toast(j.msg||'Nahi hua')}catch(e){toast('No response from server')}}
+refreshProfile();loadUsers();loadPosts()}}catch(e){}}
 async function signup(){let fn=el('fullname').value.trim(),id=el('suid').value.trim().toLowerCase(),
 mail=el('smail').value.trim(),pw=el('spass').value;
-if(!fn||!id||!mail||!pw||!el('scpass').value)return toast('Sab bharo');
-if(id.includes('@')||id.includes(' '))return toast('Username cannot have @');
-if(!mail.includes('@'))return toast('Enter a valid email');
-if(pw.length<4)return toast('Password must be at least 4 characters');
-if(pw!==el('scpass').value)return toast('Passwords do not match');
+if(!fn||!id||!mail||!pw||id.includes('@')||!mail.includes('@')||pw.length<4||pw!==el('scpass').value)return;
 try{let j=await api({a:'signup',username:id,name:fn,email:mail,pass:pw});
-if(j.ok){saveLocalUser(id,fn,mail,pw,j.user||{});el('uid').value=id;showLogin();
-toast('✅ Account created. Please log in')}else toast(j.msg||'Sign up failed')}
-catch(e){toast('No response from server')}}
+if(j.ok){saveLocalUser(id,fn,mail,pw,j.user||{});el('uid').value=id;showLogin()}}catch(e){}}
 async function login(){let id=el('uid').value.trim().toLowerCase(),pw=el('pass').value;
-if(!id||!pw)return toast('Enter username and password');
+if(!id||!pw)return;
 try{let j=await api({a:'login',id:id,pass:pw});
-if(j.ok){let a=j.user.username||id;saveLocalUser(a,j.user.name,j.user.email,pw,j.user);openApp(a)}
-else toast(j.msg||'Username not found')}catch(e){toast('No response from server')}}
+if(j.ok){let a=j.user.username||id;saveLocalUser(a,j.user.name,j.user.email,pw,j.user);openApp(a)}}catch(e){}}
 async function forgotPass(){let id=el('fuid').value.trim().toLowerCase(),
-mail=el('fmail').value.trim(),pw=el('fpass').value;
-if(!id||!mail||!pw)return toast('Sab bharo');
+mail=el('fmail').value.trim(),pw=el('fpass').value;if(!id||!mail||!pw)return;
 try{let j=await api({a:'forgot',username:id,email:mail,pass:pw});
-if(j.ok){showLogin();toast('✅ New password set')}else toast(j.msg||'Nahi hua')}
-catch(e){toast('No response from server')}}
+if(j.ok)showLogin()}catch(e){}}
 async function loadUsers(){try{let j=await api({a:'users',me:localStorage.focusLogin});
 if(j.ok){PEOPLE.length=0;
 j.users.forEach(u=>{if(u.username!=localStorage.focusLogin)
@@ -367,21 +353,19 @@ function renderBlocks(){el('blockedList').innerHTML=blockedList.length?
 blockedList.map(id=>'<p>⛔ <b>'+nameOf(id)+'</b> <button class="smallBtn" onclick="unblockKaro(\''+id+'\')">Unblock</button></p>').join('')
 :'<p>No one is blocked.</p>'}
 async function unblockKaro(id){await api({a:'unblock',frm:localStorage.focusLogin,too:id});
-let r=rel();delete r[id];saveRel(r);loadBlocks();renderPeople();toast('✅ Unblocked')}
+let r=rel();delete r[id];saveRel(r);loadBlocks();renderPeople()}
 function showSaved(){let ids=serverSaves.filter(s=>s.username==localStorage.focusLogin).map(s=>s.postid);
 let list=serverPosts.filter(p=>ids.includes(p.id));
 el('savedList').innerHTML=list.length?list.map(postHTML).join('')
 :'<div class="card"><p>No saved posts yet.</p></div>';showPage('savedPage')}
 async function repostPost(id){try{
 let j=await api({a:'repost',postid:id,username:localStorage.focusLogin});
-if(j.ok){toast('🔁 Reposted');bajao([523,659]);loadPosts()}else toast(j.msg||'Could not repost')}
-catch(e){toast('Repost galti: '+e.message)}}
+if(j.ok){bajao([523,659]);loadPosts()}}catch(e){}}
 function sharePost(id){let p=serverPosts.find(x=>x.id==id);
 let txt=p?(nameOf(p.username)+' ki post FOCUS par'+(p.caption?' : '+p.caption:'')):'FOCUS par dekho';
 let d={title:'FOCUS',text:txt,url:location.href};
 if(navigator.share)navigator.share(d).catch(()=>{});
-else if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+location.href);toast('✅ Link copy ho gaya')}
-else toast(location.href)}
+else if(navigator.clipboard)navigator.clipboard.writeText(txt+' '+location.href)}
 function audioKholo(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
 if(audioCtx.state=='suspended')audioCtx.resume()}catch(e){}}
 document.addEventListener('touchstart',audioKholo);document.addEventListener('click',audioKholo);
@@ -395,23 +379,22 @@ function ringtoneChalu(){ringtoneBand();bajao([523,659,784]);
 if(navigator.vibrate)navigator.vibrate([200,100,200]);
 ringTimer=setInterval(()=>{bajao([523,659,784]);
 if(navigator.vibrate)navigator.vibrate([200,100,200])},2400);
-ringTimeout=setTimeout(()=>{if(incomingCall)callKaato();
-else if(callId)endCall();toast('No answer')},45000)}
+ringTimeout=setTimeout(()=>{if(incomingCall)callKaato();else if(callId)endCall()},45000)}
 function ringtoneBand(){clearInterval(ringTimer);clearTimeout(ringTimeout);
 if(navigator.vibrate)navigator.vibrate(0)}
 function shareApp(){let d={title:'FOCUS',text:'Join me on FOCUS',url:location.href};
 if(navigator.share)navigator.share(d).catch(()=>{});
-else if(navigator.clipboard){navigator.clipboard.writeText(location.href);toast('✅ Link copied')}}
+else if(navigator.clipboard)navigator.clipboard.writeText(location.href)}
 function me(){return users()[localStorage.focusLogin]||{}}
 function rel(){return JSON.parse(localStorage.focusRel||'{}')}
 function saveRel(r){localStorage.focusRel=JSON.stringify(r)}
-function addReport(w){api({a:'report',frm:localStorage.focusLogin,too:w}).catch(()=>{});toast('🚩 Report sent')}
+function addReport(w){api({a:'report',frm:localStorage.focusLogin,too:w}).catch(()=>{})}
 function nameOf(id){let p=PEOPLE.find(x=>x.id==id);
 return p?p.name:(id==localStorage.focusLogin?(me().name||id):id)}
 function avatarOf(id){let p=PEOPLE.find(x=>x.id==id);
 if(p)return p.emoji;let m=me();return m.dp?'<img src="'+m.dp+'">':'👤'}
 function openAdmin(){let pw=prompt('🛡️ Admin Password');if(pw===null)return;
-if(pw!==(localStorage.focusAdminPass||'admin123'))return toast('Wrong admin password');
+if(pw!==(localStorage.focusAdminPass||'admin123'))return;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
 showPage('adminPage');renderAdmin()}
 async function renderAdmin(){
@@ -429,13 +412,13 @@ async function adminDelUser(id){if(!confirm('Delete '+id+'?'))return;
 await api({a:'deluser',username:id});loadUsers();loadPosts();renderAdmin()}
 async function adminDelComment(id){await api({a:'delcomment',id:id});loadPosts();renderAdmin()}
 async function deletePost(id){if(!confirm('Delete this post?'))return;
-await api({a:'delpost',id:id});loadPosts();toast('🗑️ Post deleted')}
+await api({a:'delpost',id:id});loadPosts()}
 function adminResetPass(){let id=el('adminTarget').value.trim(),pw=el('adminNewPass').value;
-if(!id||!pw)return toast('Sab bharo');api({a:'changepass',username:id,pass:pw});toast('✅ Done')}
-function changeAdminPass(){let pw=el('adminPassInput').value;if(!pw)return toast('Likho');
-localStorage.focusAdminPass=pw;toast('✅ Saved')}
-function changeMyPass(){let pw=el('myNewPass').value;if(!pw)return toast('Likho');
-api({a:'changepass',username:localStorage.focusLogin,pass:pw});el('myNewPass').value='';toast('✅ Changed')}
+if(id&&pw)api({a:'changepass',username:id,pass:pw})}
+function changeAdminPass(){let pw=el('adminPassInput').value;
+if(pw)localStorage.focusAdminPass=pw}
+function changeMyPass(){let pw=el('myNewPass').value;if(!pw)return;
+api({a:'changepass',username:localStorage.focusLogin,pass:pw});el('myNewPass').value=''}
 function renderSearch(){let q=el('searchInput').value.trim().toLowerCase();
 let list=PEOPLE.filter(p=>!q||p.name.toLowerCase().includes(q)||p.id.includes(q)||(p.city||'').toLowerCase().includes(q));
 el('searchList').innerHTML=list.length?list.map(p=>personHTML(p,
@@ -458,8 +441,7 @@ let q=db.transaction('files').objectStore('files').get('myVideos');
 q.onsuccess=()=>{myVideos=(q.result||[]).map(f=>URL.createObjectURL(f));show()}})}
 async function loadPosts(){try{let j=await api({a:'posts'});
 if(j.ok){serverPosts=j.posts||[];serverLikes=j.likes||[];
-serverComments=j.comments||[];serverSaves=j.saves||[];show()}
-else toast(j.msg||'Posts nahi aaye')}catch(e){toast('Posts galti: '+e.message)}}
+serverComments=j.comments||[];serverSaves=j.saves||[];show()}}catch(e){}}
 function photoChhoti(data,cb){let img=new Image();
 img.onload=()=>{let w=Math.min(img.width,640),h=img.height*w/img.width;
 let cv=document.createElement('canvas');cv.width=w;cv.height=h;
@@ -468,9 +450,8 @@ img.onerror=()=>cb(data);img.src=data}
 async function photoServerPar(img,kind,caption){
 if(kind!='video'&&img[0]!='['&&img.length>250000)
 return photoChhoti(img,c=>photoServerPar(c,kind,caption));
-try{let j=await api({a:'post',username:localStorage.focusLogin,img:img,kind:kind,caption:caption||''});
-toast(j.ok?'✅ Posted':(j.msg||'Could not post'));loadPosts()}
-catch(e){toast('Post galti: '+e.message)}}
+try{await api({a:'post',username:localStorage.focusLogin,img:img,kind:kind,caption:caption||''});
+loadPosts()}catch(e){}}
 function captionKholo(img,kind,prev){pendingPost={img:img,kind:kind};
 el('captionPreview').innerHTML=prev;el('captionInput').value='';
 el('captionSheet').style.display='block'}
@@ -501,10 +482,9 @@ el('personCard').innerHTML='<div class="dp">'+p.emoji+'</div><h2>'+p.name+'</h2>
 '<button class="grey smallBtn" onclick="blockKaro(\''+id+'\')">⛔ Block</button></p>';
 el('personPosts').innerHTML=serverPosts.filter(x=>x.username==id&&x.kind!='story').map(postHTML).join('');
 showPage('personPage')}
-async function followKaro(id){let j=await api({a:'follow',frm:localStorage.focusLogin,too:id});
-toast(j.following?'✅ Following':'Unfollowed')}
+async function followKaro(id){await api({a:'follow',frm:localStorage.focusLogin,too:id})}
 async function blockKaro(id){await api({a:'block',frm:localStorage.focusLogin,too:id});
-answerReq(id,'blocked');loadBlocks();showPage('homePage');toast('⛔ Blocked')}
+answerReq(id,'blocked');loadBlocks();showPage('homePage')}
 function renderPeople(){let r=rel();
 let aayi=PEOPLE.filter(p=>r[p.id]=='request');
 let naye=PEOPLE.filter(p=>!['friend','blocked','request'].includes(r[p.id]));
@@ -526,7 +506,7 @@ async function requestBhejo(id){sentReq[id]=true;renderPeople();
 await api({a:'friendreq',frm:localStorage.focusLogin,too:id})}
 function answerReq(id,ans){let r=rel();r[id]=ans;saveRel(r);
 api({a:'friendanswer',frm:id,too:localStorage.focusLogin,state:ans});renderPeople()}
-function openChat(id){talkId=id;let p=PEOPLE.find(x=>x.id==id);if(!p)return;
+function openChat(id){talkId=id;lastChatKey='';let p=PEOPLE.find(x=>x.id==id);if(!p)return;
 el('talkName').innerText=p.name;el('talkEmoji').innerHTML=p.emoji;
 el('talkAudio').onclick=()=>startCall(id,false);
 el('talkVideo').onclick=()=>startCall(id,true);
@@ -534,16 +514,18 @@ showPage('talkPage');loadChat();clearInterval(chatTimer);
 chatTimer=setInterval(()=>{if(el('talkPage').style.display=='block')loadChat()},3000)}
 async function loadChat(){try{
 let j=await api({a:'msgs',me:localStorage.focusLogin,other:talkId});if(!j.ok)return;
-el('chatBox').innerHTML=(j.msgs||[]).length?j.msgs.map(m=>{
-let andar=m.txt&&m.txt.indexOf('data:'+'audio')==0?'🎤 <audio controls src="'+m.txt+'"></audio>':m.txt;
+let msgs=j.msgs||[];
+let key=talkId+'|'+msgs.length+'|'+(msgs.length?(msgs[msgs.length-1].id||msgs[msgs.length-1].txt.length):0);
+if(key==lastChatKey)return;lastChatKey=key;
+el('chatBox').innerHTML=msgs.length?msgs.map(m=>{
+let andar=m.txt&&m.txt.indexOf('data:'+'audio')==0?'🎤 <audio controls preload="metadata" src="'+m.txt+'"></audio>':m.txt;
 return '<div class="'+(m.frm==localStorage.focusLogin?'bubbleMe':'bubbleThem')+'">'+andar+'</div>'}).join('')
 :'<p style="text-align:center;opacity:.7">Send the first message 👋</p>';
 checkInbox(true)}catch(e){}}
 async function sendChat(){let t=el('chatInput').value.trim();if(!t)return;
 el('chatInput').value='';
 try{let j=await api({a:'sendmsg',frm:localStorage.focusLogin,too:talkId,txt:t});
-if(j.ok)loadChat();else toast(j.msg||'Message not sent')}
-catch(e){toast('Message galti: '+e.message)}}
+if(j.ok)loadChat()}catch(e){}}
 async function voiceChat(){
 if(voiceRec&&voiceRec.state=='recording'){voiceRec.stop();return}
 try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -552,24 +534,20 @@ voiceRec.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};
 voiceRec.onstop=()=>{clearTimeout(voiceTimer);el('voiceBtn').innerText='🎤';
 if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}
 let blob=new Blob(voiceChunks,{type:voiceRec.mimeType||'audio/webm'});
-if(blob.size<1000)return toast('Awaaz bahut chhoti hai, phir bolo');
-if(blob.size>900000)return toast('Awaaz bahut lambi hai');
+if(blob.size<1000||blob.size>900000)return;
 let r=new FileReader();
-r.onload=async()=>{toast('🎤 Awaaz ja rahi hai...');
-try{let j=await api({a:'sendmsg',frm:localStorage.focusLogin,too:talkId,txt:r.result});
-if(j.ok){toast('✅ Awaaz chali gayi');loadChat()}else toast(j.msg||'Awaaz nahi gayi')}
-catch(e){toast('Awaaz galti: '+e.message)}};
+r.onload=async()=>{try{
+let j=await api({a:'sendmsg',frm:localStorage.focusLogin,too:talkId,txt:r.result});
+if(j.ok)loadChat()}catch(e){}};
 r.readAsDataURL(blob)};
-voiceRec.start();el('voiceBtn').innerText='🔴';
-toast('🔴 Bol rahe ho... rokne ke liye phir dabao');
+voiceRec.start(250);el('voiceBtn').innerText='🔴';
 voiceTimer=setTimeout(()=>{if(voiceRec&&voiceRec.state=='recording')voiceRec.stop()},60000)}
-catch(e){toast('Please allow microphone')}}
+catch(e){}}
 async function checkInbox(chup){if(!localStorage.focusLogin)return;try{
 let j=await api({a:'inbox',me:localStorage.focusLogin});if(!j.ok)return;
 let map={},total=0;(j.unread||[]).forEach(u=>{map[u.frm]=u.n;total+=u.n});
 if(total==unreadTotal)return;
-if(unreadTotal>=0&&total>unreadTotal&&!chup){
-toast('💬 New message from '+Object.keys(map).map(nameOf).join(', '));bajao([659,784])}
+if(unreadTotal>=0&&total>unreadTotal&&!chup)bajao([659,784]);
 unreadMap=map;unreadTotal=total;document.title=total?'('+total+') FOCUS':'FOCUS';
 renderPeople()}catch(e){}}
 function pcBanao(side){pc=new RTCPeerConnection(ICE);iceList=[];iceSeen=0;
@@ -586,7 +564,7 @@ for(let i=iceSeen;i<list.length;i++)
 pc.addIceCandidate(new RTCIceCandidate(list[i])).catch(()=>{});
 iceSeen=list.length}catch(e){}}
 async function startCall(id,video){let p=PEOPLE.find(x=>x.id==id);if(!p)return;
-if(callId||incomingCall)return toast('End the current call first');
+if(callId||incomingCall)return;
 callCancel=false;audioKholo();
 el('callPage').classList.remove('minimized');el('callInfo').style.display='block';
 el('callName').innerText=p.name;el('callEmoji').innerHTML=p.emoji;
@@ -600,7 +578,7 @@ el('callCam').classList.toggle('full',!!video);el('callCam').play().catch(()=>{}
 pcBanao(1);callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
 let o=await pc.createOffer();await pc.setLocalDescription(o);
 let j=await api({a:'callstart',frm:localStorage.focusLogin,too:id,video:video,offer:JSON.stringify(o)});
-if(!j.ok){toast(j.msg||'Call failed');endCall();return}
+if(!j.ok){endCall();return}
 callId=j.id;el('callStatus').innerText='🔔 Ring ja rahi hai...';
 api({a:'ice',id:callId,side:1,ice:JSON.stringify(iceList)});
 clearInterval(callPoll);
@@ -609,7 +587,7 @@ let s=await api({a:'callstate',id:callId});if(!s.call)return;
 if(s.call.state=='accepted'&&s.call.answer&&pc&&!pc.currentRemoteDescription){
 ringtoneBand();await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.call.answer)))}
 iceLagao(s.call.ice2);
-if(s.call.state=='ended'){toast('Call ended');endCall()}}catch(e){}},1500)}
+if(s.call.state=='ended')endCall()}catch(e){}},1500)}
 catch(e){ringtoneBand();el('callStatus').innerText='Please allow camera and microphone'}}
 function incomingDikhao(c){incomingCall=c;
 el('incomingDp').innerHTML=avatarOf(c.frm);el('incomingName').innerText=nameOf(c.frm);
@@ -633,7 +611,7 @@ clearInterval(callPoll);
 callPoll=setInterval(async()=>{try{
 let s=await api({a:'callstate',id:callId});if(!s.call)return;
 iceLagao(s.call.ice1);
-if(s.call.state=='ended'){toast('Call ended');endCall()}}catch(e){}},1500)}
+if(s.call.state=='ended')endCall()}catch(e){}},1500)}
 catch(e){el('callStatus').innerText='Please allow camera and microphone'}
 incomingCall=null}
 function callKaato(){ringtoneBand();
@@ -660,7 +638,7 @@ callStream.getTracks().forEach(t=>t.stop());callStream=s;el('callCam').srcObject
 async function callCheckKaro(){if(!localStorage.focusLogin)return;
 if(incomingCall){try{let s=await api({a:'callstate',id:incomingCall.id});
 if(!s.call||s.call.state=='ended'){ringtoneBand();incomingCall=null;
-el('incomingBox').style.display='none';toast('Call ended')}}catch(e){}return}
+el('incomingBox').style.display='none'}}catch(e){}return}
 if(callId)return;
 try{let j=await api({a:'callcheck',me:localStorage.focusLogin});
 if(j.ok&&j.call)incomingDikhao(j.call)}catch(e){}}
@@ -693,7 +671,7 @@ function saveBio(){let u=users(),m=u[localStorage.focusLogin];
 m.status=el('statusInput').value.trim();m.bio=el('bioInput').value.trim();
 m.city=el('cityInput').value.trim();m.work=el('workInput').value.trim();
 m.hobby=el('hobbyInput').value.trim();
-saveUsers(u);profileBhejo();refreshProfile();window.scrollTo(0,0);toast('✅ Profile saved')}
+saveUsers(u);profileBhejo();refreshProfile();window.scrollTo(0,0)}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function showPage(id){document.querySelectorAll('video.autoVid').forEach(v=>v.pause());
 document.querySelectorAll('.page').forEach(p=>p.style.display='none');
@@ -702,7 +680,7 @@ if(id=='notifyPage')renderExtra();translatePage()}
 function openCreate(){el('createSheet').style.display='block'}
 function closeCreate(){el('createSheet').style.display='none'}
 function galleryPhotoFn(input){let files=[...input.files].slice(0,5);input.value='';
-if(!files.length)return;closeCreate();toast('Photo taiyaar ho rahi hai...');let taiyaar=[];
+if(!files.length)return;closeCreate();let taiyaar=[];
 (function ek(i){if(i>=files.length){
 captionKholo(taiyaar.length>1?JSON.stringify(taiyaar):taiyaar[0],'photo',
 taiyaar.map(s=>'<img src="'+s+'">').join(''));return}
@@ -710,7 +688,7 @@ let r=new FileReader();
 r.onload=()=>photoChhoti(r.result,d=>{taiyaar.push(d);ek(i+1)});
 r.readAsDataURL(files[i])})(0)}
 function galleryVideoFn(input){let f=input.files[0];input.value='';if(!f)return;closeCreate();
-if(f.size>2500000){toast('Video bada hai, sirf phone me rahega');
+if(f.size>2500000){
 idb().then(db=>{let store=db.transaction('files','readwrite').objectStore('files');
 let q=store.get('myVideos');q.onsuccess=()=>{let list=q.result||[];
 list.push(f);store.put(list,'myVideos');
@@ -726,13 +704,11 @@ function closeCamera(){stopCam();el('cameraPage').style.display='none';showPage(
 function allowAll(){if(stream){el('enableCam').style.display='none';return}
 navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:true})
 .then(s=>{stream=s;el('cam').srcObject=s;localStorage.focusCamAllowed='yes';
-el('enableCam').style.display='none'})
-.catch(()=>toast('Please tap Allow for camera and microphone'))}
+el('enableCam').style.display='none'}).catch(()=>{})}
 function switchCam(){facing=facing=='user'?'environment':'user';
 if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}allowAll()}
 function setFilter(f){filter=f;el('cam').style.filter=f}
-function takePhoto(){let cam=el('cam'),cv=el('cv');
-if(!cam.videoWidth)return toast('Tap Enable Camera first');
+function takePhoto(){let cam=el('cam'),cv=el('cv');if(!cam.videoWidth)return;
 let w=Math.min(cam.videoWidth,640),h=cam.videoHeight*w/cam.videoWidth;cv.width=w;cv.height=h;
 let x=cv.getContext('2d');x.filter=filter;x.drawImage(cam,0,0,w,h);
 let txt=el('text').value;
@@ -742,14 +718,14 @@ x.fillStyle='#fff';x.fillText(txt,w/2,h-75)}
 lastPhoto=cv.toDataURL('image/jpeg',.65);
 el('photo').src=lastPhoto;el('photo').style.display='block';cam.style.display='none';
 setTimeout(()=>{el('photo').style.display='none';cam.style.display='block'},2500)}
-function addStory(){if(!lastPhoto)return toast('Take a photo first');
+function addStory(){if(!lastPhoto)return;
 bajao([523,659,784]);let d=lastPhoto;closeCamera();photoServerPar(d,'story','')}
-function photoPost(){if(!lastPhoto)return toast('Take a photo first');
+function photoPost(){if(!lastPhoto)return;
 let d=lastPhoto;stopCam();el('cameraPage').style.display='none';
 captionKholo(d,'photo','<img src="'+d+'">')}
 async function viewStory(id){
 let stories=serverPosts.filter(p=>p.kind=='story'&&(!id||p.username==id));
-if(!stories.length)return toast('No stories yet');let s=stories[0];
+if(!stories.length)return;let s=stories[0];
 api({a:'storyview',postid:s.id,username:localStorage.focusLogin});
 let src=pehliPhoto(s.img);
 if(src.indexOf('data:'+'video')==0){
@@ -768,17 +744,14 @@ function toggleMenu(k){let m=el('menu_'+k);
 m.style.display=m.style.display=='block'?'none':'block'}
 async function likePost(id){bajao([659]);try{
 let j=await api({a:'like',postid:id,username:localStorage.focusLogin});
-if(j.ok)loadPosts();else toast(j.msg||'Like nahi hua')}
-catch(e){toast('Like galti: '+e.message)}}
+if(j.ok)loadPosts()}catch(e){}}
 async function savePost(id){try{
 let j=await api({a:'savepost',postid:id,username:localStorage.focusLogin});
-if(j.ok){toast(j.saved?'🔖 Post saved':'Removed from saved');loadPosts()}
-else toast(j.msg||'Save nahi hua')}catch(e){toast('Save galti: '+e.message)}}
+if(j.ok)loadPosts()}catch(e){}}
 async function commentPost(id){let inp=el('c_sp'+id),t=inp.value.trim();if(!t)return;
 inp.value='';try{
 let j=await api({a:'comment',postid:id,username:localStorage.focusLogin,txt:t});
-if(j.ok)loadPosts();else toast(j.msg||'Comment nahi gaya')}
-catch(e){toast('Comment galti: '+e.message)}}
+if(j.ok)loadPosts()}catch(e){}}
 function videoHTML(src){
 return '<div class="vidWrap"><video class="autoVid" src="'+src+'" loop playsinline muted></video></div>'}
 function postHTML(p){let own=p.username==localStorage.focusLogin;
