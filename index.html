@@ -42,6 +42,11 @@ nav small{display:block;font-size:11px;text-align:center}
 .plus{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#7b2ff7,#f107a3,#00c2ff);display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
 .page{display:none}
 #cameraPage,#callPage,#livePage{position:fixed;inset:0;background:#000;display:none;z-index:10}
+#callPage.minimized{inset:auto;right:12px;bottom:92px;width:150px;height:210px;border-radius:20px;overflow:hidden;border:2px solid #f107a3;box-shadow:0 8px 30px rgba(0,0,0,.7);z-index:20}
+#callPage.minimized .camBottom{padding:6px}
+#callPage.minimized .camBottom button{padding:8px 10px;font-size:13px}
+#callPage.minimized #callCam{display:none}
+#callPage.minimized .callInfo{display:none}
 #cam,#photo{width:100%;height:100%;object-fit:cover}
 #remoteCam,#liveCam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
 #callCam{position:absolute;right:14px;bottom:120px;width:110px;height:150px;object-fit:cover;border-radius:16px;border:2px solid #f107a3;z-index:2;background:#1d1238}
@@ -66,6 +71,7 @@ nav small{display:block;font-size:11px;text-align:center}
 .person .avatar{width:58px;height:58px;font-size:28px}
 .online{color:#1db954;font-weight:bold}
 .callInfo{position:absolute;top:70px;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000;z-index:3}
+.callInfo .avatar{width:110px;height:110px;font-size:56px;margin:auto}
 .endCall{background:#e02424;font-size:18px;padding:16px 26px}
 .greenBtn{background:#1db954;font-size:18px;padding:16px 26px}
 #incomingBox{position:fixed;inset:0;background:#0a0618;z-index:30;text-align:center;padding-top:110px;display:none}
@@ -112,7 +118,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 34</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 36</p>
 </div></div>
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
@@ -214,7 +220,7 @@ nav small{display:block;font-size:11px;text-align:center}
 </select>
 <p><button onclick="shareApp()">↗️ Focus dost ko bhejo</button></p>
 <p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 34</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 36</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3>
 <p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms & Conditions</h3>
@@ -262,9 +268,10 @@ nav small{display:block;font-size:11px;text-align:center}
 <div id="callPage">
 <video id="remoteCam" autoplay playsinline></video>
 <video id="callCam" autoplay playsinline muted></video>
-<div class="callInfo"><div style="font-size:64px" id="callEmoji">🌸</div>
+<div class="callInfo" id="callInfo"><div class="avatar" id="callEmoji">🌸</div>
 <h2 id="callName"></h2><p id="callStatus"></p></div>
 <div class="camBottom">
+<button class="grey" id="minBtn" onclick="callMinimize()">⬇ Chhota Karo</button>
 <button class="grey" onclick="toggleMute(this)">🎤 Mic</button>
 <button class="endCall" onclick="endCall()">🔴 End Call</button>
 <button class="grey" onclick="switchCallCam()">🔄 Camera</button>
@@ -297,11 +304,18 @@ let filter='none',lastPhoto='',facing='user',stream=null,myVideos=[],callStream=
 let tapCount=0,tapTimer=null,toastTimer=null,ringTimer=null,ringTimeout=null;
 let serverPosts=[],serverLikes=[],serverComments=[],serverSaves=[],unreadMap={},unreadTotal=-1,chatTimer=null;
 let pc=null,callId=null,iceList=[],iceSeen=0,callPoll=null,incomingCall=null;
-let callCancel=false,audioCtx=null;
+let callCancel=false,audioCtx=null,callSide=1;
 let liveId=null,liveHost=false,liveStream=null,livePoll=null,livePeers={},liveViewerRow=null,liveList=[];
 const PEOPLE=[];
 const API='https://focus-api.focussapp.workers.dev';
 const VAPID_PUB='BI0tOGCdfXR-PeGE4FCUMDpyh4iWkYYNl4oygX7V0AABcDJdzQhvotS-kV5I9qSepCvMiUfiV1ooqHpr2WRAX6M';
+const ICE_SERVERS={iceServers:[
+{urls:'stun:stun.l.google.com:19302'},
+{urls:'stun:stun1.l.google.com:19302'},
+{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+]};
 function el(id){return document.getElementById(id)}
 function toast(m){let t=el('toast');t.innerText=m;t.style.display='block';
 clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none'},3000)}
@@ -372,6 +386,19 @@ if(j.ok)toast('✅ Ghanti on ho gayi. Ab band screen par bhi khabar aayegi');
 else toast('Ghanti on nahi hui');
 }catch(e){toast('Ghanti on nahi hui. Home Screen wale Focus se try karo')}
 }
+function callMinimize(){
+let p=el('callPage');
+if(p.classList.contains('minimized')){
+p.classList.remove('minimized');
+el('minBtn').innerText='⬇ Chhota Karo';
+}else{
+p.classList.add('minimized');
+el('minBtn').innerText='⬆ Bada Karo';
+toast('Call chhoti ho gayi, ab message padh sakte ho');
+}
+}
+function callInfoChhupao(){el('callInfo').style.display='none'}
+function callInfoDikhao(){el('callInfo').style.display='block'}
 function icePoora(pcObj){
 return new Promise(function(res){
 if(pcObj.iceGatheringState=='complete')return res();
@@ -408,7 +435,7 @@ for(let i=0;i<list.length;i++){
 let v=list[i];
 if(v.state=='waiting'&&!livePeers[v.id]){
 livePeers[v.id]='busy';
-let p=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+let p=new RTCPeerConnection(ICE_SERVERS);
 liveStream.getTracks().forEach(function(t){p.addTrack(t,liveStream)});
 await p.setRemoteDescription(new RTCSessionDescription(JSON.parse(v.offer)));
 let ans=await p.createAnswer();
@@ -426,7 +453,7 @@ liveId=id;liveHost=false;
 el('liveHostName').innerText=nameOf(host);
 el('liveComments').innerHTML='<p>Jud raha hai...</p>';
 el('livePage').style.display='block';
-let p=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+let p=new RTCPeerConnection(ICE_SERVERS);
 livePeers={me:p};
 p.ontrack=function(e){
 el('liveCam').srcObject=e.streams[0];
@@ -563,7 +590,7 @@ j.users.forEach(function(u){
 if(u.username==localStorage.focusLogin)return;
 PEOPLE.push({id:u.username,name:u.name||u.username,emoji:u.dp?'<img src="'+u.dp+'">':'👤',dp:u.dp||'',bio:u.bio||'',city:u.city||'',work:u.work||'',hobby:u.hobby||'',status:u.status||'',lastseen:Number(u.lastseen||0)});
 });
-renderPeople();renderSearch();renderExtra();show();
+renderPeople();renderSearch();show();
 }
 }catch(e){}
 loadFriends();loadLives();
@@ -748,7 +775,7 @@ serverPosts=j.posts||[];
 serverLikes=j.likes||[];
 serverComments=j.comments||[];
 serverSaves=j.saves||[];
-show();renderExtra();
+show();
 }
 }catch(e){}
 }
@@ -887,17 +914,29 @@ renderPeople();
 }catch(e){}
 }
 function pcBanao(side){
-pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+callSide=side;
+pc=new RTCPeerConnection(ICE_SERVERS);
 iceList=[];iceSeen=0;
 pc.ontrack=function(e){
 el('remoteCam').srcObject=e.streams[0];
+el('remoteCam').play().catch(function(){});
 ringtoneBand();
-el('callStatus').innerText='Call connected';
+callInfoChhupao();
 };
 pc.onicecandidate=function(e){
 if(e.candidate){
 iceList.push(e.candidate);
 if(callId)api({a:'ice',id:callId,side:side,ice:JSON.stringify(iceList)});
+}
+};
+pc.oniceconnectionstatechange=function(){
+let st=pc.iceConnectionState;
+if(st=='disconnected'||st=='failed'){
+toast('Network atka, call dobara jod raha hu...');
+if(pc.restartIce)pc.restartIce();
+}
+if(st=='connected'||st=='completed'){
+callInfoChhupao();
 }
 };
 return pc;
@@ -916,20 +955,25 @@ async function startCall(id,video){
 let p=PEOPLE.find(x=>x.id==id);if(!p)return;
 if(callId||incomingCall)return toast('Pehle wali call kaato');
 callCancel=false;
+el('callPage').classList.remove('minimized');
+el('minBtn').innerText='⬇ Chhota Karo';
+callInfoDikhao();
 el('callName').innerText=p.name;el('callEmoji').innerHTML=p.emoji;
 el('callStatus').innerText='📞 Ghanti ja rahi hai...';
 el('callPage').style.display='block';
 ringtoneChalu();
 try{
-callStream=await navigator.mediaDevices.getUserMedia({video:video?{facingMode:facing}:false,audio:true});
+callStream=await navigator.mediaDevices.getUserMedia({video:video?{facingMode:facing}:false,audio:{echoCancellation:true,noiseSuppression:true}});
 if(callCancel){callStream.getTracks().forEach(t=>t.stop());callStream=null;return}
 el('callCam').srcObject=callStream;
+el('callCam').style.display=video?'block':'none';
 el('callCam').play().catch(function(){});
 pcBanao(1);
 callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
 let offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
-let j=await api({a:'callstart',frm:localStorage.focusLogin,too:id,video:video,offer:JSON.stringify(offer)});
+await icePoora(pc);
+let j=await api({a:'callstart',frm:localStorage.focusLogin,too:id,video:video,offer:JSON.stringify(pc.localDescription)});
 if(!j.ok){toast('Call nahi gayi');endCall();return}
 callId=j.id;
 if(callCancel){
@@ -937,7 +981,6 @@ api({a:'callend',id:callId});
 callId=null;
 return;
 }
-api({a:'ice',id:callId,side:1,ice:JSON.stringify(iceList)});
 clearInterval(callPoll);
 callPoll=setInterval(async function(){
 try{
@@ -945,10 +988,8 @@ let s=await api({a:'callstate',id:callId});
 if(!s.call)return;
 if(s.call.state=='accepted'&&s.call.answer&&pc&&!pc.currentRemoteDescription){
 ringtoneBand();
-el('callStatus').innerText='Call connected';
 await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.call.answer)));
 }
-iceLagao(s.call.ice2);
 if(s.call.state=='ended'){toast('Call kat gayi');endCall()}
 }catch(e){}
 },1500);
@@ -969,13 +1010,17 @@ async function callUthao(){
 let c=incomingCall;if(!c)return;
 ringtoneBand();
 el('incomingBox').style.display='none';
+el('callPage').classList.remove('minimized');
+el('minBtn').innerText='⬇ Chhota Karo';
+callInfoDikhao();
 el('callName').innerText=nameOf(c.frm);
 el('callEmoji').innerHTML=avatarOf(c.frm);
 el('callStatus').innerText='Jud raha hai...';
 el('callPage').style.display='block';
 try{
-callStream=await navigator.mediaDevices.getUserMedia({video:c.video?{facingMode:facing}:false,audio:true});
+callStream=await navigator.mediaDevices.getUserMedia({video:c.video?{facingMode:facing}:false,audio:{echoCancellation:true,noiseSuppression:true}});
 el('callCam').srcObject=callStream;
+el('callCam').style.display=c.video?'block':'none';
 el('callCam').play().catch(function(){});
 callId=c.id;
 pcBanao(2);
@@ -983,15 +1028,13 @@ callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
 await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(c.offer)));
 let ans=await pc.createAnswer();
 await pc.setLocalDescription(ans);
-await api({a:'callanswer',id:callId,answer:JSON.stringify(ans)});
-api({a:'ice',id:callId,side:2,ice:JSON.stringify(iceList)});
-el('callStatus').innerText='Call connected';
+await icePoora(pc);
+await api({a:'callanswer',id:callId,answer:JSON.stringify(pc.localDescription)});
 clearInterval(callPoll);
 callPoll=setInterval(async function(){
 try{
 let s=await api({a:'callstate',id:callId});
 if(!s.call)return;
-iceLagao(s.call.ice1);
 if(s.call.state=='ended'){toast('Call kat gayi');endCall()}
 }catch(e){}
 },1500);
@@ -1021,6 +1064,7 @@ let id=callId;
 saafCall();
 callId=null;incomingCall=null;
 el('incomingBox').style.display='none';
+el('callPage').classList.remove('minimized');
 el('callPage').style.display='none';
 if(id)api({a:'callend',id:id});
 showPage('chatPage');
