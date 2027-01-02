@@ -19,7 +19,7 @@
 .postHead .sp{flex:1}
 .dots{font-size:24px;padding:6px 12px}
 .menu{display:none;position:absolute;right:12px;top:56px;background:#241547;border:1px solid #8a5cff;border-radius:16px;padding:8px;z-index:4}
-.menu button{display:block;width:160px;text-align:left}
+.menu button{display:block;width:170px;text-align:left}
 .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;flex:none}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .post img,.post video{width:100%;display:block}
@@ -63,6 +63,7 @@ nav small{display:block;font-size:11px;text-align:center}
 .bioLine{margin:3px 0;opacity:.92}
 .person{display:flex;gap:12px;align-items:flex-start}
 .person .avatar{width:58px;height:58px;font-size:28px}
+.online{color:#1db954;font-weight:bold}
 .callInfo{position:absolute;top:70px;left:0;right:0;text-align:center;text-shadow:0 2px 8px #000;z-index:3}
 .endCall{background:#e02424;font-size:18px;padding:16px 26px}
 .greenBtn{background:#1db954;font-size:18px;padding:16px 26px}
@@ -101,28 +102,22 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="switch" onclick="showLogin()">Wapas Log In</div></div>
 <div id="signupForm" style="display:none"><h3>Create Account</h3>
 <input id="fullname" placeholder="Full name">
-<input id="suid" placeholder="Username">
+<input id="suid" placeholder="Username, chhota rakho jaise dilshad123">
 <input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password">
 <input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 32</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 33</p>
 </div></div>
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
 <div class="topbar"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
 <div class="logo" onclick="logoTap()">FOCUS</div><div class="sp"></div>
 <div class="icons"><span onclick="showPage('notifyPage')">❤️</span><span onclick="showPage('chatPage')">💬</span></div></div>
-<div class="rings">
-<div class="ringItem" onclick="openCreate()"><div id="yourRing">➕</div>Your Story</div>
-<div class="ringItem" onclick="loadUsers();showPage('chatPage')"><div>😊</div>Friends</div>
-<div class="ringItem" onclick="showPage('newPage')"><div>🌸</div>New</div>
-<div class="ringItem" onclick="showPage('reelsPage')"><div>🎬</div>Reels</div>
-<div class="ringItem" onclick="showPage('trendingPage')"><div>🔥</div>Trending</div>
-<div class="ringItem" onclick="showPage('starsPage')"><div>⭐</div>Stars</div>
-</div><div id="feed"></div></div>
+<div class="rings" id="rings"></div>
+<div id="feed"></div></div>
 <div id="adminPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button>
 <img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png">
@@ -138,8 +133,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="card"><h3>🛡️ Change Admin Password</h3>
 <input id="adminPassInput" type="password" placeholder="New admin password">
 <button class="bigBtn" onclick="changeAdminPass()">Save Admin Password</button></div>
-<div class="card"><h3>🚩 Reports</h3><div id="adminReports"></div>
-<button class="grey" onclick="localStorage.removeItem('focusReports');renderAdmin()">Reports saaf karo</button></div>
+<div class="card"><h3>🚩 Reports</h3><div id="adminReports"></div></div>
 </div>
 <div id="notifyPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>❤️ Notifications</p></header>
@@ -161,7 +155,6 @@ nav small{display:block;font-size:11px;text-align:center}
 <div id="searchList"></div></div></div>
 <div id="reelsPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Reels</div></div>
-<div class="card"><h3>🎬 Reels</h3><p>Short videos from your friends will play here.</p></div>
 <div id="reelFeed"></div></div>
 <div id="chatPage" class="page">
 <header><button class="back" onclick="showPage('homePage')">⬅</button><h1>FOCUS</h1><p>💬 Messages</p></header>
@@ -189,6 +182,10 @@ nav small{display:block;font-size:11px;text-align:center}
 <p id="pStatus" style="color:#00c2ff"></p>
 <div id="bioShow"></div>
 <p><b id="postCount">0</b> Posts &nbsp; <b id="friendCount">0</b> Friends</p></div>
+<div class="card"><h3>✏️ Username Badlo</h3>
+<p>Galat username ban gaya ho to yahan sahi kar lo. Chhota rakho, @ mat lagao.</p>
+<input id="newUsername" placeholder="Naya username, jaise tabassum123">
+<button class="bigBtn" onclick="renameUsername()">Username Badlo</button></div>
 <div class="card"><h3>✍️ Edit Profile</h3>
 <input id="statusInput" placeholder="Status">
 <input id="bioInput" placeholder="Bio">
@@ -209,7 +206,7 @@ nav small{display:block;font-size:11px;text-align:center}
 </select>
 <p><button onclick="shareApp()">↗️ Focus dost ko bhejo</button></p>
 <p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 32</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 33</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3>
 <p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms & Conditions</h3>
@@ -278,7 +275,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <script>
 let filter='none',lastPhoto='',facing='user',stream=null,myVideos=[],callStream=null,talkId='';
 let tapCount=0,tapTimer=null,toastTimer=null,ringTimer=null,ringTimeout=null;
-let serverPosts=[],unreadMap={},unreadTotal=-1,chatTimer=null;
+let serverPosts=[],serverLikes=[],serverComments=[],unreadMap={},unreadTotal=-1,chatTimer=null;
 let pc=null,callId=null,iceList=[],iceSeen=0,callPoll=null,incomingCall=null;
 let callCancel=false,audioCtx=null;
 const PEOPLE=[];
@@ -321,9 +318,30 @@ function profileServerParBhejo(){
 let m=me();
 api({a:'update',username:localStorage.focusLogin,name:m.name,dp:m.dp,status:m.status,bio:m.bio,city:m.city,work:m.work,hobby:m.hobby}).catch(function(){});
 }
+async function renameUsername(){
+let naya=el('newUsername').value.trim().toLowerCase();
+if(!naya)return toast('Naya username likho');
+if(naya.indexOf('@')>=0||naya.indexOf(' ')>=0)return toast('Username me @ ya khali jagah nahi chalegi');
+toast('Username badal raha hai...');
+try{
+let purana=localStorage.focusLogin;
+let j=await api({a:'rename',old:purana,naya:naya});
+if(j.ok){
+let u=users();
+u[naya]=u[purana]||{};
+delete u[purana];
+saveUsers(u);
+localStorage.focusLogin=naya;
+el('newUsername').value='';
+refreshProfile();loadUsers();loadPosts();
+toast('✅ Username ho gaya @'+naya);
+}else toast(j.msg||'Username nahi badla');
+}catch(e){toast('Server se jawab nahi aaya')}
+}
 async function signup(){
 let fn=el('fullname').value.trim(),id=el('suid').value.trim().toLowerCase(),mail=el('smail').value.trim(),pw=el('spass').value,cpw=el('scpass').value;
 if(!fn||!id||!mail||!pw||!cpw)return toast('Full name, username, email aur dono password likho');
+if(id.indexOf('@')>=0||id.indexOf(' ')>=0)return toast('Username me @ nahi chalega, chhota naam rakho');
 if(mail.indexOf('@')<0)return toast('Email sahi likho');
 if(pw.length<4)return toast('Password kam se kam 4 akshar ka rakho');
 if(pw!==cpw)return toast('Dono password ek jaise nahi hai');
@@ -341,7 +359,11 @@ if(!id||!pw)return toast('Username aur password likho');
 toast('Log In ho raha hai...');
 try{
 let j=await api({a:'login',id:id,pass:pw});
-if(j.ok){saveLocalUser(id,j.user.name,j.user.email,pw,j.user);openApp(id)}
+if(j.ok){
+let asal=j.user.username||id;
+saveLocalUser(asal,j.user.name,j.user.email,pw,j.user);
+openApp(asal);
+}
 else toast(j.msg||'Username not found. Please Create Account');
 }catch(e){toast('Server se jawab nahi aaya, internet check karo')}
 }
@@ -363,9 +385,26 @@ if(j.ok&&j.users){
 PEOPLE.length=0;
 j.users.forEach(function(u){
 if(u.username==localStorage.focusLogin)return;
-PEOPLE.push({id:u.username,name:u.name||u.username,emoji:u.dp?'<img src="'+u.dp+'">':'👤',dp:u.dp||'',bio:u.bio||'',city:u.city||'',work:u.work||'',hobby:u.hobby||'',status:u.status||''});
+PEOPLE.push({id:u.username,name:u.name||u.username,emoji:u.dp?'<img src="'+u.dp+'">':'👤',dp:u.dp||'',bio:u.bio||'',city:u.city||'',work:u.work||'',hobby:u.hobby||'',status:u.status||'',lastseen:Number(u.lastseen||0)});
 });
 renderPeople();renderSearch();renderExtra();show();
+}
+}catch(e){}
+loadFriends();
+}
+async function loadFriends(){
+if(!localStorage.focusLogin)return;
+try{
+let j=await api({a:'friends',me:localStorage.focusLogin});
+if(j.ok&&j.friends){
+let r=rel();
+j.friends.forEach(function(f){
+let dusra=f.frm==localStorage.focusLogin?f.too:f.frm;
+if(f.state=='friend')r[dusra]='friend';
+else if(f.state=='pending'&&f.too==localStorage.focusLogin)r[dusra]='request';
+else if(f.state=='blocked')r[dusra]='blocked';
+});
+saveRel(r);renderPeople();
 }
 }catch(e){}
 }
@@ -415,7 +454,10 @@ function saveRel(r){localStorage.focusRel=JSON.stringify(r)}
 function acts(){return JSON.parse(localStorage.focusActs||'{}')}
 function saveActs(a){localStorage.focusActs=JSON.stringify(a)}
 function reports(){return JSON.parse(localStorage.focusReports||'[]')}
-function addReport(who){let r=reports();r.push(who);localStorage.focusReports=JSON.stringify(r);toast('🚩 Report sent')}
+function addReport(who){
+let r=reports();r.push(who);localStorage.focusReports=JSON.stringify(r);
+api({a:'report',frm:localStorage.focusLogin,too:who}).catch(function(){});
+toast('🚩 Report sent')}
 function nameOf(id){
 let p=PEOPLE.find(x=>x.id==id);
 if(p)return p.name;
@@ -434,42 +476,48 @@ if(pw!==(localStorage.focusAdminPass||'admin123'))return toast('Wrong admin pass
 if(el('mainApp').style.display=='none'){
 el('loginPage').style.display='none';el('mainApp').style.display='block'}
 showPage('adminPage');renderAdmin()}
-function renderAdmin(){let u=users(),a=acts();
+async function renderAdmin(){let u=users();
 let ids=Object.keys(u);
-let blocked=ids.filter(id=>u[id].state=='blocked').length;
-let held=ids.filter(id=>u[id].state=='hold').length;
-let posts=JSON.parse(localStorage.focusStories||'[]');
 el('adminStats').innerHTML=
 '<p>👥 Total Users: <b>'+(ids.length+PEOPLE.length)+'</b></p>'+
-'<p>🖼️ Posts: <b>'+serverPosts.length+'</b> &nbsp; 🚩 Reports: <b>'+reports().length+'</b></p>'+
-'<p>⛔ Blocked: <b>'+blocked+'</b> &nbsp; ⏸️ On Hold: <b>'+held+'</b></p>';
-el('adminUsers').innerHTML=ids.map(id=>{let st=u[id].state||'active';
-return '<div style="margin:12px 0"><b>'+u[id].name+'</b> @'+id+
-' <span style="color:#00c2ff">'+st+'</span><br>'+
-'<button class="smallBtn red" onclick="adminSetState(\''+id+'\',\'blocked\')">⛔ Block</button>'+
-'<button class="smallBtn grey" onclick="adminSetState(\''+id+'\',\'hold\')">⏸️ Hold</button>'+
-'<button class="smallBtn" onclick="adminSetState(\''+id+'\',\'active\')">✅ Unblock</button>'+
-'<button class="smallBtn grey" onclick="el(\'adminTarget\').value=\''+id+'\';window.scrollTo(0,9999)">🔑 Password</button></div>'}).join('')||'<p>No users yet.</p>';
-el('adminPosts').innerHTML=posts.length?posts.map((x,i)=>
-'<div style="margin:10px 0"><img src="'+x.img+'" style="width:90px;height:90px;object-fit:cover;border-radius:12px"> '+
-'<button class="smallBtn red" onclick="adminRemovePost('+i+')">🗑️ Remove</button></div>').join('')
+'<p>🖼️ Posts: <b>'+serverPosts.length+'</b></p>';
+el('adminUsers').innerHTML=PEOPLE.map(p=>
+'<div style="margin:12px 0"><b>'+p.name+'</b> @'+p.id+'<br>'+
+'<button class="smallBtn red" onclick="adminDelUser(\''+p.id+'\')">🗑️ Account Delete</button></div>').join('')||'<p>No users yet.</p>';
+el('adminPosts').innerHTML=serverPosts.length?serverPosts.map(x=>
+'<div style="margin:10px 0"><b>'+nameOf(x.username)+'</b> '+(x.kind=='video'?'🎬 Video':'🖼️ Photo')+
+' <button class="smallBtn red" onclick="deletePost('+x.id+')">🗑️ Remove</button></div>').join('')
 :'<p>Abhi koi post nahi hai.</p>';
-let ch='';
-Object.keys(a).forEach(k=>{if(k.indexOf('comments_')==0){
-a[k].forEach((c,i)=>{ch+='<p>💬 '+c+
-' <button class="smallBtn red" onclick="adminRemoveComment(\''+k+'\','+i+')">🗑️ Remove</button></p>'})}});
-el('adminComments').innerHTML=ch||'<p>Abhi koi comment nahi hai.</p>';
-el('adminReports').innerHTML=reports().length?reports().map(x=>'<p>🚩 '+x+'</p>').join(''):'<p>No reports yet.</p>'}
-function adminRemovePost(i){if(!confirm('Ye post remove kar du?'))return;
-let s=JSON.parse(localStorage.focusStories||'[]');s.splice(i,1);
-localStorage.focusStories=JSON.stringify(s);renderAdmin();show()}
-function adminRemoveComment(k,i){let a=acts();a[k].splice(i,1);saveActs(a);renderAdmin();show()}
-function adminSetState(id,st){let u=users();if(u[id]){u[id].state=st;saveUsers(u)}renderAdmin()}
+el('adminComments').innerHTML=serverComments.length?serverComments.map(c=>
+'<p>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+
+' <button class="smallBtn red" onclick="adminDelComment('+c.id+')">🗑️ Remove</button></p>').join('')
+:'<p>Abhi koi comment nahi hai.</p>';
+try{
+let j=await api({a:'reports'});
+el('adminReports').innerHTML=(j.reports&&j.reports.length)?j.reports.map(x=>'<p>🚩 '+nameOf(x.frm)+' ne '+x.too+' ki report ki</p>').join(''):'<p>No reports yet.</p>';
+}catch(e){el('adminReports').innerHTML='<p>No reports yet.</p>'}
+}
+async function adminDelUser(id){
+if(!confirm(id+' ka account delete kar du?'))return;
+await api({a:'deluser',username:id});
+loadUsers();loadPosts();renderAdmin();
+toast('🗑️ Account delete ho gaya');
+}
+async function adminDelComment(id){
+await api({a:'delcomment',id:id});
+loadPosts();renderAdmin();
+}
+async function deletePost(id){
+if(!confirm('Ye post delete kar du?'))return;
+await api({a:'delpost',id:id});
+loadPosts();
+toast('🗑️ Post delete ho gayi');
+}
 function adminResetPass(){let id=el('adminTarget').value.trim();
-let pw=el('adminNewPass').value;let u=users();
-if(!u[id])return toast('Username not found');
-if(!pw)return toast('Write the new password');
-u[id].pass=pw;saveUsers(u);el('adminNewPass').value='';
+let pw=el('adminNewPass').value;
+if(!id||!pw)return toast('Username aur naya password likho');
+api({a:'changepass',username:id,pass:pw});
+el('adminNewPass').value='';
 toast('✅ Password changed for @'+id)}
 function changeAdminPass(){let pw=el('adminPassInput').value;
 if(!pw)return toast('Write the new admin password');
@@ -478,6 +526,7 @@ toast('✅ Admin password saved. Remember it')}
 function changeMyPass(){let pw=el('myNewPass').value;
 if(!pw)return toast('Write the new password');
 let u=users();u[localStorage.focusLogin].pass=pw;saveUsers(u);
+api({a:'changepass',username:localStorage.focusLogin,pass:pw});
 el('myNewPass').value='';toast('✅ Password changed')}
 function renderSearch(){let q=el('searchInput').value.trim().toLowerCase();
 let list=PEOPLE.filter(p=>!q||p.name.toLowerCase().indexOf(q)>=0||p.id.indexOf(q)>=0||(p.city||'').toLowerCase().indexOf(q)>=0);
@@ -488,16 +537,18 @@ function renderExtra(){let r=rel();
 let notes=Object.keys(unreadMap).map(function(id){
 return '💬 '+nameOf(id)+' ke '+unreadMap[id]+' message pade hain';
 });
-PEOPLE.forEach(p=>{if(r[p.id]=='friend')notes.push('✅ '+p.name+' tumhara dost hai')});
-el('notifyList').innerHTML=notes.length?notes.map(n=>'<p>'+n+'</p>').join(''):'<p>Abhi koi notification nahi hai.</p>';
-let m=me(),av=m.dp?'<img src="'+m.dp+'">':'👤';
-let trend=serverPosts.map(function(p){
-return postHTML('sp'+p.id,avatarOf(p.username),nameOf(p.username),'<img src="'+p.img+'">',p.username==localStorage.focusLogin,p.username);
-}).join('');
-myVideos.slice().reverse().forEach(function(src,i){
-trend+=postHTML('myvideo'+i,av,m.name||'You',videoHTML(src),true);
+PEOPLE.forEach(p=>{
+if(r[p.id]=='request')notes.push('👥 '+p.name+' ne dost ki request bheji hai');
+if(r[p.id]=='friend')notes.push('✅ '+p.name+' tumhara dost hai');
 });
-el('trendingList').innerHTML=trend||'<div class="card"><p>Abhi koi post nahi hai. Pehli photo tum lagao 🔥</p></div>';
+serverLikes.forEach(function(l){
+let post=serverPosts.find(p=>p.id==l.postid);
+if(post&&post.username==localStorage.focusLogin&&l.username!=localStorage.focusLogin)
+notes.push('❤️ '+nameOf(l.username)+' ne tumhari post like ki');
+});
+el('notifyList').innerHTML=notes.length?notes.map(n=>'<p>'+n+'</p>').join(''):'<p>Abhi koi notification nahi hai.</p>';
+el('trendingList').innerHTML=serverPosts.filter(p=>p.kind!='story').map(postServerHTML).join('')
+||'<div class="card"><p>Abhi koi post nahi hai. Pehli photo tum lagao 🔥</p></div>';
 el('starsList').innerHTML=PEOPLE.length?PEOPLE.map(p=>personHTML(p,
 '<button class="smallBtn" onclick="openPerson(\''+p.id+'\')">⭐ Profile</button>')).join('')
 :'<p>Abhi koi user nahi hai.</p>';
@@ -513,31 +564,34 @@ let q=store.get('myVideos');
 q.onsuccess=function(){
 let list=q.result||[];
 myVideos=list.map(function(f){return URL.createObjectURL(f)});
-let q2=store.get('myVideo');
-q2.onsuccess=function(){
-if(q2.result&&!list.length)myVideos.push(URL.createObjectURL(q2.result));
 show();
-};
 };
 });
 }
 async function loadPosts(){
 try{
 let j=await api({a:'posts'});
-if(j.ok){serverPosts=j.posts||[];show();renderExtra()}
+if(j.ok){
+serverPosts=j.posts||[];
+serverLikes=j.likes||[];
+serverComments=j.comments||[];
+show();renderExtra();
+}
 }catch(e){}
 }
-async function photoServerPar(img){
+async function photoServerPar(img,kind){
 try{
-let j=await api({a:'post',username:localStorage.focusLogin,img:img});
-if(j.ok)toast('✅ Photo sab doston ko dikhegi');
-else toast('Photo server par nahi gayi');
+let j=await api({a:'post',username:localStorage.focusLogin,img:img,kind:kind||'photo'});
+if(j.ok)toast(kind=='video'?'✅ Video sab doston ko dikhegi':'✅ Photo sab doston ko dikhegi');
+else toast('Server par nahi gayi');
 loadPosts();
-}catch(e){toast('Photo server par nahi gayi, internet check karo')}
+}catch(e){toast('Server par nahi gayi, internet check karo')}
 }
 function personHTML(p,buttons){
+let online=p.lastseen&&Date.now()-p.lastseen<120000;
 return '<div class="person" style="margin:14px 0"><div class="avatar" onclick="openPerson(\''+p.id+'\')">'+p.emoji+'</div><div>'+
 '<b onclick="openPerson(\''+p.id+'\')">'+p.name+'</b> <span style="opacity:.6">@'+p.id+'</span>'+
+(online?' <span class="online">● Online</span>':'')+
 '<p class="bioLine">'+(p.bio||'')+'</p>'+
 '<p class="bioLine">🏙️ '+(p.city||'')+' &nbsp; 💼 '+(p.work||'')+'</p>'+
 '<p class="bioLine">❤️ '+(p.hobby||'')+'</p>'+buttons+'</div></div>'}
@@ -546,14 +600,18 @@ let r=rel(),a=acts();let following=a['follow_'+id+'1'];
 let btns='<button onclick="openChat(\''+id+'\')">💬 Chat</button>'+
 '<button onclick="startCall(\''+id+'\',false)">📞 Audio</button>'+
 '<button onclick="startCall(\''+id+'\',true)">📹 Video</button>';
-if(r[id]!='friend'&&r[id]!='blocked'&&r[id]!='declined'){
+if(r[id]=='friend')btns+='<br><span class="online">✅ Dost hai</span>';
+else if(r[id]=='request'){
 btns+='<br><button class="smallBtn" onclick="answerReq(\''+id+'\',\'friend\');openPerson(\''+id+'\')">✅ Accept</button>'+
 '<button class="smallBtn grey" onclick="answerReq(\''+id+'\',\'declined\');openPerson(\''+id+'\')">❌ Decline</button>';
+}else{
+btns+='<br><button class="smallBtn" onclick="requestBhejo(\''+id+'\')">👥 Dost banao</button>';
 }
 btns+='<button class="grey smallBtn" onclick="toggleAct(\'follow_'+id+'1\');openPerson(\''+id+'\')">'+(following?'Following':'Follow')+'</button>';
 el('personCard').innerHTML='<div class="dp">'+p.emoji+'</div>'+
 '<h2 style="margin:6px">'+p.name+'</h2>'+
 '<p style="opacity:.7;margin:2px">@'+p.id+'</p>'+
+(p.lastseen&&Date.now()-p.lastseen<120000?'<p class="online">● Online hai</p>':'')+
 '<p style="color:#00c2ff">'+(p.status||'')+'</p>'+
 '<p class="bioLine">'+(p.bio||'')+'</p>'+
 '<p class="bioLine">🏙️ '+(p.city||'')+'</p>'+
@@ -561,20 +619,20 @@ el('personCard').innerHTML='<div class="dp">'+p.emoji+'</div>'+
 '<p class="bioLine">❤️ '+(p.hobby||'')+'</p>'+btns+
 '<p><button class="grey smallBtn" onclick="addReport(\''+p.name+'\')">🚩 Report</button>'+
 '<button class="grey smallBtn" onclick="answerReq(\''+id+'\',\'blocked\');showPage(\'homePage\')">⛔ Block</button></p>';
-let unki=serverPosts.filter(x=>x.username==id);
-el('personPosts').innerHTML=unki.map(function(x){
-return postHTML('sp'+x.id,avatarOf(id),p.name,'<img src="'+x.img+'">',false,id);
-}).join('');
+let unki=serverPosts.filter(x=>x.username==id&&x.kind!='story');
+el('personPosts').innerHTML=unki.map(postServerHTML).join('');
 showPage('personPage')}
 function renderPeople(){
 let r=rel();
-let naye=PEOPLE.filter(p=>r[p.id]!='friend'&&r[p.id]!='blocked'&&r[p.id]!='declined');
-el('requests').innerHTML=naye.length?naye.map(p=>personHTML(p,
+let aayi=PEOPLE.filter(p=>r[p.id]=='request');
+let naye=PEOPLE.filter(p=>r[p.id]!='friend'&&r[p.id]!='blocked'&&r[p.id]!='request');
+el('requests').innerHTML=aayi.length?aayi.map(p=>personHTML(p,
 '<button onclick="answerReq(\''+p.id+'\',\'friend\')">✅ Accept</button>'+
 '<button class="grey" onclick="answerReq(\''+p.id+'\',\'declined\')">❌ Decline</button>')).join('')
-:'<p>Abhi koi naya user nahi hai.</p>';
+:'<p>Abhi koi request nahi aayi hai.</p>';
 el('people').innerHTML=naye.length?naye.map(p=>personHTML(p,
-'<button class="smallBtn" onclick="openPerson(\''+p.id+'\')">Profile dekho</button>')).join('')
+'<button class="smallBtn" onclick="requestBhejo(\''+p.id+'\')">👥 Dost banao</button>'+
+'<button class="smallBtn grey" onclick="openPerson(\''+p.id+'\')">Profile</button>')).join('')
 :'<p>Abhi koi naya user nahi hai.</p>';
 el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length;
 el('friendList').innerHTML=PEOPLE.length?PEOPLE.map(p=>{
@@ -586,7 +644,15 @@ return personHTML(p,
 }).join('')
 :'<p>Abhi koi dost nahi hai.</p>';
 }
-function answerReq(id,ans){let r=rel();r[id]=ans;saveRel(r);renderPeople();renderExtra()}
+async function requestBhejo(id){
+await api({a:'friendreq',frm:localStorage.focusLogin,too:id});
+toast('👥 Request chali gayi '+nameOf(id)+' ko');
+}
+function answerReq(id,ans){
+let r=rel();r[id]=ans;saveRel(r);
+api({a:'friendanswer',frm:id,too:localStorage.focusLogin,state:ans=='friend'?'friend':ans});
+renderPeople();renderExtra();
+}
 function openChat(id){talkId=id;
 let p=PEOPLE.find(x=>x.id==id);if(!p)return;
 el('talkName').innerText=p.name;el('talkEmoji').innerHTML=p.emoji;
@@ -675,6 +741,7 @@ try{
 callStream=await navigator.mediaDevices.getUserMedia({video:video?{facingMode:facing}:false,audio:true});
 if(callCancel){callStream.getTracks().forEach(t=>t.stop());callStream=null;return}
 el('callCam').srcObject=callStream;
+el('callCam').play().catch(function(){});
 pcBanao(1);
 callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
 let offer=await pc.createOffer();
@@ -726,6 +793,7 @@ el('callPage').style.display='block';
 try{
 callStream=await navigator.mediaDevices.getUserMedia({video:c.video?{facingMode:facing}:false,audio:true});
 el('callCam').srcObject=callStream;
+el('callCam').play().catch(function(){});
 callId=c.id;
 pcBanao(2);
 callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
@@ -814,6 +882,7 @@ if(j.ok&&j.call)incomingDikhao(j.call);
 }
 setInterval(callCheckKaro,2000);
 setInterval(function(){checkInbox(false)},5000);
+setInterval(function(){if(localStorage.focusLogin)loadUsers()},60000);
 function openApp(id){localStorage.focusLogin=id;
 el('loginPage').style.display='none';el('mainApp').style.display='block';
 refreshProfile();showPage('homePage');loadVideoFile();loadUsers();loadPosts();checkInbox(true)}
@@ -829,11 +898,10 @@ if(m.city)h+='<p class="bioLine">🏙️ '+m.city+'</p>';
 if(m.work)h+='<p class="bioLine">💼 '+m.work+'</p>';
 if(m.hobby)h+='<p class="bioLine">❤️ '+m.hobby+'</p>';
 el('bioShow').innerHTML=h;
-if(m.dp){el('dpBox').innerHTML='<img src="'+m.dp+'">';
-el('yourRing').innerHTML='<img src="'+m.dp+'">'}
-let s=JSON.parse(localStorage.focusStories||'[]');
-el('postCount').innerText=serverPosts.filter(p=>p.username==id).length+myVideos.length;
-el('myGrid').innerHTML=s.slice().reverse().map(x=>'<img src="'+x.img+'">').join('');
+if(m.dp){el('dpBox').innerHTML='<img src="'+m.dp+'">'}
+let meri=serverPosts.filter(p=>p.username==id&&p.kind!='story');
+el('postCount').innerText=meri.length;
+el('myGrid').innerHTML=meri.filter(p=>p.kind!='video').map(x=>'<img src="'+x.img+'">').join('');
 renderPeople();renderSearch();renderExtra()}
 function setDP(input){let f=input.files[0];if(!f)return;
 let r=new FileReader();
@@ -863,14 +931,14 @@ img.onload=function(){let cv=document.createElement('canvas');
 let w=Math.min(img.width,800),h=img.height*w/img.width;
 cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
 let data=cv.toDataURL('image/jpeg',.8);
-let s=JSON.parse(localStorage.focusStories||'[]');
-s.push({img:data,time:Date.now()});
-try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
 closeCreate();bajao([659,784,1046]);showPage('homePage');
-photoServerPar(data);
+photoServerPar(data,'photo');
 };img.src=r.result};
 r.readAsDataURL(f)}
 function galleryVideoFn(input){let f=input.files[0];if(!f)return;
+closeCreate();
+if(f.size>6000000){
+toast('Video badi hai, sirf tumhare phone par rahegi. Chhoti video sabko dikhegi');
 idb().then(function(db){
 let store=db.transaction('files','readwrite').objectStore('files');
 let q=store.get('myVideos');
@@ -879,9 +947,18 @@ let list=q.result||[];
 list.push(f);
 store.put(list,'myVideos');
 myVideos.push(URL.createObjectURL(f));
-closeCreate();bajao([659,784,1046]);showPage('homePage');
+showPage('reelsPage');
 };
 });
+return;
+}
+let r=new FileReader();
+r.onload=function(){
+bajao([659,784,1046]);
+showPage('reelsPage');
+photoServerPar(r.result,'video');
+};
+r.readAsDataURL(f);
 }
 function openCamera(){el('cameraPage').style.display='block';
 if(localStorage.focusCamAllowed=='yes')allowAll()}
@@ -909,59 +986,69 @@ lastPhoto=cv.toDataURL('image/jpeg',.95);
 el('photo').src=lastPhoto;el('photo').style.display='block';cam.style.display='none';
 setTimeout(()=>{el('photo').style.display='none';cam.style.display='block'},2500)}
 function addStory(){if(!lastPhoto)return toast('Take a photo first');
-let s=JSON.parse(localStorage.focusStories||'[]');
-s.push({img:lastPhoto,time:Date.now()});
-try{localStorage.focusStories=JSON.stringify(s)}catch(e){}
 bajao([659,784,1046]);
 let data=lastPhoto;
 closeCamera();
-photoServerPar(data)}
-function viewStory(){let s=JSON.parse(localStorage.focusStories||'[]');
-if(!s.length&&!myVideos.length)return toast('No stories yet. Tap Your Story to add the first one');
-if(myVideos.length){
+photoServerPar(data,'story')}
+function viewStory(id){
+let stories=serverPosts.filter(p=>p.kind=='story'&&(!id||p.username==id));
+if(!stories.length)return toast('Abhi koi story nahi hai');
+let s=stories[0];
+if(s.img.indexOf('data:video')==0){
 el('storyImg').style.display='none';
 let v=el('storyVideo');v.style.display='block';
-v.src=myVideos[myVideos.length-1];v.muted=true;
+v.src=s.img;v.muted=false;
+v.play().catch(function(){});
 }else{
 el('storyVideo').style.display='none';
 el('storyImg').style.display='block';
-el('storyImg').src=s[s.length-1].img;
+el('storyImg').src=s.img;
 }
 el('storyView').style.display='block';
-fixVideos();
-let v=el('storyVideo');
-if(v.style.display=='block')v.play().catch(function(){})}
+}
 function closeStory(){el('storyVideo').pause();el('storyView').style.display='none'}
 function toggleAct(key){let a=acts();a[key]=!a[key];saveActs(a);show();renderExtra()}
 function toggleMenu(key){let m=el('menu_'+key);
 m.style.display=m.style.display=='block'?'none':'block'}
-function addComment(key){let inp=el('c_'+key);
+async function likePost(id){
+bajao([880]);
+await api({a:'like',postid:id,username:localStorage.focusLogin});
+loadPosts();
+}
+async function commentPost(id){
+let inp=el('c_sp'+id);
 let txt=inp.value.trim();if(!txt)return;
-let a=acts();a['comments_'+key]=a['comments_'+key]||[];
-a['comments_'+key].push(txt);saveActs(a);bajao([784,1046]);show();renderExtra()}
+inp.value='';
+await api({a:'comment',postid:id,username:localStorage.focusLogin,txt:txt});
+bajao([784,1046]);
+loadPosts();
+}
 function videoHTML(src){
 return '<div class="vidWrap"><video class="autoVid" src="'+src+'" loop playsinline muted></video></div>';
 }
-function postHTML(key,avatar,name,media,own,pid){let a=acts();
-let liked=a['like_'+key],reposted=a['repost_'+key],following=a['follow_'+key];
-let comments=a['comments_'+key]||[];
-let followBtn=own?'':'<button class="smallBtn '+(following?'grey':'')+'" onclick="toggleAct(\'follow_'+key+'\')">'+(following?'Following':'Follow')+'</button>';
-let tap=pid?' onclick="openPerson(\''+pid+'\')"':'';
-return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+avatar+'</div><b'+tap+'>'+name+'</b><div class="sp"></div>'+followBtn+
-'<span class="dots" onclick="toggleMenu(\''+key+'\')">⋮</span></div>'+
-'<div class="menu" id="menu_'+key+'">'+
-'<button class="grey" onclick="addReport(\''+name+'\')">🚩 Report</button>'+
-'<button class="grey" onclick="toast(\'⛔ Blocked\')">⛔ Block</button>'+
-'<button class="grey" onclick="toggleMenu(\''+key+'\')">Close</button></div>'+
+function postServerHTML(p){
+let own=p.username==localStorage.focusLogin;
+let likes=serverLikes.filter(l=>l.postid==p.id);
+let liked=likes.some(l=>l.username==localStorage.focusLogin);
+let comments=serverComments.filter(c=>c.postid==p.id);
+let media=p.kind=='video'?videoHTML(p.img):'<img src="'+p.img+'">';
+let tap=own?'':' onclick="openPerson(\''+p.username+'\')"';
+return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+avatarOf(p.username)+'</div>'+
+'<b'+tap+'>'+nameOf(p.username)+'</b><div class="sp"></div>'+
+'<span class="dots" onclick="toggleMenu(\'sp'+p.id+'\')">⋮</span></div>'+
+'<div class="menu" id="menu_sp'+p.id+'">'+
+(own?'<button class="grey" onclick="deletePost('+p.id+')">🗑️ Delete</button>':'')+
+'<button class="grey" onclick="addReport(\''+nameOf(p.username)+'\')">🚩 Report</button>'+
+'<button class="grey" onclick="toggleMenu(\'sp'+p.id+'\')">Close</button></div>'+
 media+
 '<div class="postFoot">'+
-'<span onclick="toggleAct(\'like_'+key+'\')">'+(liked?'💖':'❤️')+' Like '+(liked?1:0)+'</span>'+
+'<span onclick="likePost('+p.id+')">'+(liked?'💖':'❤️')+' Like '+likes.length+'</span>'+
 '<span>💬 Comment '+comments.length+'</span>'+
-'<span onclick="toggleAct(\'repost_'+key+'\')">🔁 '+(reposted?'Reposted':'Repost')+'</span>'+
 '<span onclick="shareApp()">↗️ Share</span></div>'+
-'<div class="comments">'+comments.map(c=>'<div>💬 <b>'+(me().name||'You')+':</b> '+c+'</div>').join('')+'</div>'+
-'<div style="padding:0 12px 12px"><input id="c_'+key+'" placeholder="Add a comment..." style="width:68%">'+
-'<button class="smallBtn" onclick="addComment(\''+key+'\')">Send</button></div></div>'}
+'<div class="comments">'+comments.map(c=>'<div>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+'</div>').join('')+'</div>'+
+'<div style="padding:0 12px 12px"><input id="c_sp'+p.id+'" placeholder="Add a comment..." style="width:68%">'+
+'<button class="smallBtn" onclick="commentPost('+p.id+')">Send</button></div></div>';
+}
 let observer=null;
 function watchVideos(){
 if(observer)observer.disconnect();
@@ -1004,19 +1091,34 @@ v.onclick=function(){v.paused?v.play():v.pause()};
 });
 watchVideos();
 }
-function show(){
-let m=me(),id=localStorage.focusLogin||'you';
-let av=m.dp?'<img src="'+m.dp+'">':'👤';
-let html=serverPosts.map(function(p){
-return postHTML('sp'+p.id,avatarOf(p.username),nameOf(p.username),'<img src="'+p.img+'">',p.username==id,p.username);
-}).join('');
-myVideos.slice().reverse().forEach(function(src,i){
-html+=postHTML('myvideo'+i,av,m.name||id,videoHTML(src),true);
+function ringsBanao(){
+let m=me();
+let html='<div class="ringItem" onclick="openCreate()"><div id="yourRing">'+(m.dp?'<img src="'+m.dp+'">':'➕')+'</div>Your Story</div>';
+let storyWale=[];
+serverPosts.filter(p=>p.kind=='story').forEach(function(p){
+if(storyWale.indexOf(p.username)<0)storyWale.push(p.username);
 });
-el('feed').innerHTML=html||'<div class="card"><p>Abhi koi post nahi hai. Upar ＋ dabaa kar pehli photo ya video lagao.</p></div>';
-el('reelFeed').innerHTML=myVideos.slice().reverse().map(function(src,i){
-return postHTML('reel'+i,av,m.name||id,videoHTML(src),true);
+storyWale.forEach(function(id){
+html+='<div class="ringItem" onclick="viewStory(\''+id+'\')"><div>'+avatarOf(id)+'</div>'+nameOf(id)+'</div>';
+});
+html+='<div class="ringItem" onclick="loadUsers();showPage(\'chatPage\')"><div>😊</div>Friends</div>';
+html+='<div class="ringItem" onclick="showPage(\'newPage\')"><div>🌸</div>New</div>';
+html+='<div class="ringItem" onclick="showPage(\'reelsPage\')"><div>🎬</div>Reels</div>';
+html+='<div class="ringItem" onclick="showPage(\'trendingPage\')"><div>🔥</div>Trending</div>';
+html+='<div class="ringItem" onclick="showPage(\'starsPage\')"><div>⭐</div>Stars</div>';
+el('rings').innerHTML=html;
+}
+function show(){
+ringsBanao();
+let feed=serverPosts.filter(p=>p.kind!='story');
+el('feed').innerHTML=feed.length?feed.map(postServerHTML).join('')
+:'<div class="card"><p>Abhi koi post nahi hai. Upar ＋ dabaa kar pehli photo ya video lagao.</p></div>';
+let reels=serverPosts.filter(p=>p.kind=='video').map(postServerHTML).join('');
+let m=me(),av=m.dp?'<img src="'+m.dp+'">':'👤';
+reels+=myVideos.slice().reverse().map(function(src,i){
+return '<div class="post"><div class="postHead"><div class="avatar">'+av+'</div><b>'+(m.name||'You')+'</b></div>'+videoHTML(src)+'</div>';
 }).join('');
+el('reelFeed').innerHTML=reels||'<div class="card"><p>Abhi koi reel nahi hai. ＋ dabaa kar chhoti video lagao, sabko dikhegi.</p></div>';
 fixVideos()}
 setLang(localStorage.focusLang||'en');
 setTimeout(function(){el('splash').style.display='none'},1800);
