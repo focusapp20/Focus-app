@@ -57,6 +57,9 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 #enableCam{position:absolute;top:42%;left:0;right:0;text-align:center;z-index:3;color:#fff}
 #storyView{position:fixed;inset:0;background:#000;display:none;z-index:11;text-align:center;color:#fff}
 #storyView img,#storyView video{width:100%;height:80%;object-fit:contain}
+#photoView{position:fixed;inset:0;background:#000;display:none;z-index:40;overflow:hidden;touch-action:none}
+#photoView img{width:100%;height:100%;object-fit:contain;transform-origin:center center}
+#photoClose{position:absolute;top:16px;right:16px;z-index:41}
 .dp{width:110px;height:110px;border-radius:50%;margin:auto;background:#1d1238;border:4px solid #f107a3;display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden}
 .dp img{width:100%;height:100%;object-fit:cover}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:14px}.grid img{width:100%;height:110px;object-fit:cover;border-radius:10px}
@@ -85,6 +88,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 #loginMsg{color:#ff5c5c;font-weight:bold;text-align:center;min-height:22px}
 </style></head><body style="background-color:#0a0618;color:#ffffff">
 <div id="toast"></div>
+<div id="photoView"><div class="glass" id="photoClose" onclick="closePhoto()">✕</div><img id="photoBig"></div>
 <div id="splash"><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png"><h2>FOCUS</h2><p>Share Moments. Connect. Focus.</p></div>
 <script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.style.display='none'},2000);</script>
 <div id="loginPage" style="background-color:#0a0618;color:#fff"><header><img class="logoBig" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()"><p>Share Moments. Connect. Focus.</p></header>
@@ -101,7 +105,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <input id="fullname" placeholder="Full name"><input id="suid" placeholder="Username, like dilshad123"><input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password"><input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button><div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
-<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 56</p></div></div>
+<p>🔒 Never share your password.</p><p style="text-align:center;opacity:.6">FOCUS Version 57</p></div></div>
 <div id="mainApp" style="display:none;background-color:#0a0618;color:#fff">
 <div id="homePage" class="page" style="background-color:#0a0618;color:#fff"><div class="topbar" style="background-color:#0a0618"><img class="logoImg" src="E6C02F6F-33CF-4073-B3B6-878C4E2717EF.png" onclick="logoTap()">
 <div class="logo" onclick="logoTap()">FOCUS</div><div class="sp"></div>
@@ -167,7 +171,7 @@ nav small{display:block;font-size:11px;text-align:center;color:#fff}
 <p>A better society begins with a better person. Let us build it together. 🤝</p>
 <p style="text-align:center"><b>👨‍💻 Developer</b><br><span style="font-size:22px;font-weight:bold">Dilshad Alam</span><br>Founder &amp; Developer, FOCUS<br><i>Share Moments. Connect. Focus.</i></p>
 <p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p><p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 56</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 57</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3><p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms</h3><p>Post only your own photos and videos. Do not harass anyone. Never share your password. Use Report and Block.</p></div></div>
 <nav style="background-color:#120a26;color:#fff"><div onclick="showPage('homePage')">🏠<small>Home</small></div><div onclick="showPage('searchPage')">🔍<small>Search</small></div>
@@ -232,7 +236,7 @@ let tapCount=0,tapTimer,ringTimer,ringTimeout,chatTimer,callPoll;
 let serverPosts=[],serverLikes=[],serverComments=[],serverSaves=[],unreadMap={},unreadTotal=-1;
 let pc=null,callId=null,iceList=[],iceSeen=0,incomingCall=null,callCancel=false,audioCtx=null;
 let sentReq={},pendingPost=null,blockedList=[],liveId=null,liveHost=false,liveStream=null,livePoll,livePeers={},liveViewerRow=null,liveList=[];
-let voiceRec=null,voiceChunks=[],voiceStream=null,voiceTimer;
+let voiceRec=null,voiceChunks=[],voiceStream=null,voiceTimer,zoomScale=1,zoomStart=0,zoomBase=1,panX=0,panY=0,panStart=null;
 const PEOPLE=[],API='https://focus-api.focussapp.workers.dev';
 const VAPID_PUB='BI0tOGCdfXR-PeGE4FCUMDpyh4iWkYYNl4oygX7V0AABcDJdzQhvotS-kV5I9qSepCvMiUfiV1ooqHpr2WRAX6M';
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
@@ -240,6 +244,30 @@ const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l
 {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]};
 function el(id){return document.getElementById(id)}
 function toast(m){}
+function openPhoto(src){zoomScale=1;panX=0;panY=0;
+let img=el('photoBig');img.src=src;img.style.transform='scale(1)';
+el('photoView').style.display='block'}
+function closePhoto(){el('photoView').style.display='none';el('photoBig').src=''}
+function zoomLagao(){el('photoBig').style.transform=
+'translate('+panX+'px,'+panY+'px) scale('+zoomScale+')'}
+document.addEventListener('DOMContentLoaded',function(){
+let view=el('photoView');
+view.addEventListener('touchstart',function(e){
+if(e.touches.length==2){zoomStart=Math.hypot(
+e.touches[0].clientX-e.touches[1].clientX,
+e.touches[0].clientY-e.touches[1].clientY);zoomBase=zoomScale}
+else if(e.touches.length==1&&zoomScale>1)
+panStart={x:e.touches[0].clientX-panX,y:e.touches[0].clientY-panY}},{passive:true});
+view.addEventListener('touchmove',function(e){e.preventDefault();
+if(e.touches.length==2&&zoomStart){
+let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+e.touches[0].clientY-e.touches[1].clientY);
+zoomScale=Math.min(4,Math.max(1,zoomBase*d/zoomStart));zoomLagao()}
+else if(e.touches.length==1&&panStart&&zoomScale>1){
+panX=e.touches[0].clientX-panStart.x;
+panY=e.touches[0].clientY-panStart.y;zoomLagao()}},{passive:false});
+view.addEventListener('dblclick',function(){
+zoomScale=zoomScale>1?1:2.5;if(zoomScale==1){panX=0;panY=0}zoomLagao()})});
 function logoTap(){tapCount++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>tapCount=0,2000);
 if(tapCount>=5){tapCount=0;openAdmin();return}
 if(el('mainApp').style.display!='none')showPage('homePage')}
@@ -413,15 +441,16 @@ function audioKholo(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.
 if(audioCtx.state=='suspended')audioCtx.resume()}catch(e){}}
 document.addEventListener('touchstart',audioKholo);document.addEventListener('click',audioKholo);
 function bajao(sur){audioKholo();if(!audioCtx)return;try{sur.forEach((f,i)=>{
-let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;
-let t=audioCtx.currentTime+i*.35;
-g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.08);
-g.gain.exponentialRampToValueAtTime(.0001,t+.32);
-o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.34)})}catch(e){}}
-function ringtoneChalu(){ringtoneBand();bajao([523,659,784]);
-if(navigator.vibrate)navigator.vibrate([200,100,200]);
-ringTimer=setInterval(()=>{bajao([523,659,784]);
-if(navigator.vibrate)navigator.vibrate([200,100,200])},2400);
+let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type='sine';o.frequency.value=f;
+let t=audioCtx.currentTime+i*.28;
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.05);
+g.gain.exponentialRampToValueAtTime(.0001,t+.26);
+o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.28)})}catch(e){}}
+function ringDhun(){bajao([784,988,1175,988,784,988,1319]);
+if(navigator.vibrate)navigator.vibrate([300,120,300,120,500])}
+function ringtoneChalu(){ringtoneBand();ringDhun();
+ringTimer=setInterval(ringDhun,2600);
 ringTimeout=setTimeout(()=>{if(incomingCall)callKaato();else if(callId)endCall()},45000)}
 function ringtoneBand(){clearInterval(ringTimer);clearTimeout(ringTimeout);
 if(navigator.vibrate)navigator.vibrate(0)}
@@ -718,7 +747,7 @@ if(m.dp)el('dpBox').innerHTML='<img src="'+m.dp+'">';
 let meri=serverPosts.filter(p=>p.username==id&&p.kind!='story');
 el('postCount').innerText=meri.length;
 el('myGrid').innerHTML=meri.filter(p=>p.kind!='video')
-.map(x=>'<img src="'+pehliPhoto(x.img)+'">').join('');
+.map(x=>'<img src="'+pehliPhoto(x.img)+'" onclick="openPhoto(this.src)">').join('');
 renderPeople();renderSearch();renderBlocks()}
 function setDP(input){let f=input.files[0];if(!f)return;let r=new FileReader();
 r.onload=()=>{let img=new Image();img.onload=()=>{
@@ -821,8 +850,8 @@ let saved=serverSaves.some(l=>l.postid==p.id&&l.username==localStorage.focusLogi
 let comments=serverComments.filter(c=>c.postid==p.id),media='';
 if(p.kind=='video')media=videoHTML(p.img);
 else if(p.img&&p.img[0]=='['){let list=[];try{list=JSON.parse(p.img)}catch(e){}
-media='<div class="multi">'+list.map(s=>'<img src="'+s+'">').join('')+'</div>'}
-else media='<img src="'+p.img+'">';
+media='<div class="multi">'+list.map(s=>'<img src="'+s+'" onclick="openPhoto(this.src)">').join('')+'</div>'}
+else media='<img src="'+p.img+'" onclick="openPhoto(this.src)">';
 let note=p.caption?'<div class="caption"><b>'+nameOf(p.username)+'</b> '+p.caption+'</div>':'';
 let tap=own?'':' onclick="openPerson(\''+p.username+'\')"';
 return '<div class="post"><div class="postHead"><div class="avatar"'+tap+'>'+avatarOf(p.username)+'</div>'+
