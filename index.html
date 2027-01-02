@@ -43,16 +43,19 @@ nav small{display:block;font-size:11px;text-align:center}
 .page{display:none}
 #cameraPage,#callPage,#livePage{position:fixed;inset:0;background:#000;display:none;z-index:10}
 #callPage.minimized{inset:auto;right:12px;bottom:92px;width:150px;height:210px;border-radius:20px;overflow:hidden;border:2px solid #f107a3;box-shadow:0 8px 30px rgba(0,0,0,.7);z-index:20}
-#callPage.minimized .camBottom{padding:6px}
-#callPage.minimized .camBottom button{padding:8px 10px;font-size:13px}
+#callPage.minimized .callSide{right:6px;bottom:6px;gap:6px}
+#callPage.minimized .callSide button{width:40px;height:40px;font-size:16px}
 #callPage.minimized #callCam{display:none}
 #callPage.minimized .callInfo{display:none}
 #cam,#photo{width:100%;height:100%;object-fit:cover}
 #remoteCam,#liveCam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
-#callCam{position:absolute;right:14px;bottom:120px;width:110px;height:150px;object-fit:cover;border-radius:16px;border:2px solid #f107a3;z-index:2;background:#1d1238}
+#callCam{position:absolute;left:14px;bottom:24px;width:110px;height:150px;object-fit:cover;border-radius:16px;border:2px solid #f107a3;z-index:2;background:#1d1238}
 .camTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:16px;font-size:26px;z-index:3}
 .glass{background:rgba(20,10,45,.55);border:1px solid rgba(255,255,255,.35);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
 .camBottom{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:18px;background:linear-gradient(transparent,rgba(10,6,24,.92));z-index:3}
+.callSide{position:absolute;right:14px;bottom:24px;display:flex;flex-direction:column;gap:14px;z-index:3}
+.callSide button{width:60px;height:60px;border-radius:50%;font-size:24px;padding:0;margin:0;background:rgba(20,10,45,.65);border:1px solid rgba(255,255,255,.4)}
+.callSide .endCall{background:#e02424}
 .capture{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:0 0 0 5px #f107a3,0 0 26px #7b2ff7;border:0}
 .filters{overflow-x:auto;white-space:nowrap;margin:8px}
 .filters button{background:rgba(20,10,45,.6);border:1px solid #8a5cff}
@@ -101,24 +104,24 @@ nav small{display:block;font-size:11px;text-align:center}
 <input id="uid" placeholder="Username">
 <input id="pass" type="password" placeholder="🔒 Password">
 <button class="bigBtn" onclick="login()">Log In</button>
-<div class="switch" onclick="showForgot()">Password bhool gaye?</div>
+<div class="switch" onclick="showForgot()">Forgot Password?</div>
 <div class="switch" onclick="showSignup()">New here? Create Account</div></div>
-<div id="forgotForm" style="display:none"><h3>Password bhool gaye?</h3>
+<div id="forgotForm" style="display:none"><h3>Forgot Password?</h3>
 <input id="fuid" placeholder="Username">
-<input id="fmail" placeholder="Email jo account banate time diya tha">
-<input id="fpass" type="password" placeholder="Naya password">
-<button class="bigBtn" onclick="forgotPass()">Naya password banao</button>
-<div class="switch" onclick="showLogin()">Wapas Log In</div></div>
+<input id="fmail" placeholder="Email you used to create the account">
+<input id="fpass" type="password" placeholder="New password">
+<button class="bigBtn" onclick="forgotPass()">Set New Password</button>
+<div class="switch" onclick="showLogin()">Back to Log In</div></div>
 <div id="signupForm" style="display:none"><h3>Create Account</h3>
 <input id="fullname" placeholder="Full name">
-<input id="suid" placeholder="Username, chhota rakho jaise dilshad123">
+<input id="suid" placeholder="Username, keep it short like dilshad123">
 <input id="smail" placeholder="Email">
 <input id="spass" type="password" placeholder="🔒 Password">
 <input id="scpass" type="password" placeholder="🔒 Confirm Password">
 <button class="bigBtn" onclick="signup()">Sign Up</button>
 <div class="switch" onclick="showLogin()">Already have an account? Log In</div></div>
 <p>🔒 Never share your password. With a private account, only your friends can see your photos.</p>
-<p style="text-align:center;opacity:.6">FOCUS Version 36</p>
+<p style="text-align:center;opacity:.6">FOCUS Version 37</p>
 </div></div>
 <div id="mainApp" style="display:none">
 <div id="homePage" class="page">
@@ -133,8 +136,8 @@ nav small{display:block;font-size:11px;text-align:center}
 <h1>FOCUS</h1><p>🛡️ Admin Panel</p></header>
 <div class="card"><h3>📊 Overview</h3><div id="adminStats"></div></div>
 <div class="card"><h3>👥 All Users</h3><div id="adminUsers"></div></div>
-<div class="card"><h3>🖼️ Posts Remove Karo</h3><div id="adminPosts"></div></div>
-<div class="card"><h3>💬 Comments Remove Karo</h3><div id="adminComments"></div></div>
+<div class="card"><h3>🖼️ Remove Posts</h3><div id="adminPosts"></div></div>
+<div class="card"><h3>💬 Remove Comments</h3><div id="adminComments"></div></div>
 <div class="card"><h3>🔑 Reset User Password</h3>
 <input id="adminTarget" placeholder="Username">
 <input id="adminNewPass" placeholder="New password">
@@ -160,7 +163,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <div class="card" id="starsList"></div></div>
 <div id="searchPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Search</div></div>
-<div class="card"><input id="searchInput" placeholder="🔍 Naam likho" oninput="renderSearch()">
+<div class="card"><input id="searchInput" placeholder="🔍 Search by name" oninput="renderSearch()">
 <div id="searchList"></div></div></div>
 <div id="reelsPage" class="page">
 <div class="topbar"><button class="back2" onclick="showPage('homePage')">⬅</button><div class="logo">Reels</div></div>
@@ -191,15 +194,15 @@ nav small{display:block;font-size:11px;text-align:center}
 <p id="pStatus" style="color:#00c2ff"></p>
 <div id="bioShow"></div>
 <p><b id="postCount">0</b> Posts &nbsp; <b id="friendCount">0</b> Friends</p></div>
-<div class="card"><h3>🔔 Band Screen Wali Ghanti</h3>
-<p>Pehle Focus ko Home Screen par add karo, phir ye button dabao. Call aur message aane par band screen par bhi khabar aayegi.</p>
-<button class="bigBtn" onclick="ghantiOn()">🔔 Ghanti On Karo</button></div>
-<div class="card"><h3>🔴 Live Aao</h3>
-<button class="bigBtn red" onclick="liveShuru()">🔴 Live Shuru Karo</button></div>
-<div class="card"><h3>✏️ Username Badlo</h3>
-<p>Galat username ban gaya ho to yahan sahi kar lo. Chhota rakho, @ mat lagao.</p>
-<input id="newUsername" placeholder="Naya username, jaise tabassum123">
-<button class="bigBtn" onclick="renameUsername()">Username Badlo</button></div>
+<div class="card"><h3>🔔 Notifications When App Is Closed</h3>
+<p>First add FOCUS to your Home Screen, then tap this button. You will get alerts for calls and messages even when the screen is off.</p>
+<button class="bigBtn" onclick="ghantiOn()">🔔 Turn On Notifications</button></div>
+<div class="card"><h3>🔴 Go Live</h3>
+<button class="bigBtn red" onclick="liveShuru()">🔴 Start Live</button></div>
+<div class="card"><h3>✏️ Change Username</h3>
+<p>If you created the wrong username, fix it here. Keep it short, do not use @.</p>
+<input id="newUsername" placeholder="New username, like tabassum123">
+<button class="bigBtn" onclick="renameUsername()">Change Username</button></div>
 <div class="card"><h3>✍️ Edit Profile</h3>
 <input id="statusInput" placeholder="Status">
 <input id="bioInput" placeholder="Bio">
@@ -218,9 +221,9 @@ nav small{display:block;font-size:11px;text-align:center}
 <option value="en">English (US)</option><option value="hi">Hindi</option>
 <option value="ar">العربية</option><option value="bn">বাংলা</option><option value="ur">اردو</option>
 </select>
-<p><button onclick="shareApp()">↗️ Focus dost ko bhejo</button></p>
+<p><button onclick="shareApp()">↗️ Share FOCUS With a Friend</button></p>
 <p><button onclick="logout()">Log Out</button></p>
-<p style="text-align:center;opacity:.6">FOCUS Version 36</p></div>
+<p style="text-align:center;opacity:.6">FOCUS Version 37</p></div>
 <div class="card"><h3>🔒 Privacy Policy</h3>
 <p>Your photos, stories and chats belong to you. We do not sell your information. Camera and microphone work only when you allow them. Stories disappear after 24 hours. Only approved friends can see a private account. Children under 13 should not use FOCUS.</p></div>
 <div class="card"><h3>📜 Terms & Conditions</h3>
@@ -252,8 +255,8 @@ nav small{display:block;font-size:11px;text-align:center}
 <h2 id="incomingName"></h2>
 <p id="incomingType"></p>
 <p style="margin-top:40px">
-<button class="greenBtn" onclick="callUthao()">✅ Uthao</button>
-<button class="endCall" onclick="callKaato()">🔴 Kaato</button>
+<button class="greenBtn" onclick="callUthao()">✅ Answer</button>
+<button class="endCall" onclick="callKaato()">🔴 Decline</button>
 </p></div>
 <div id="livePage">
 <video id="liveCam" autoplay playsinline></video>
@@ -261,20 +264,20 @@ nav small{display:block;font-size:11px;text-align:center}
 <span id="liveCount"></span></div>
 <div id="liveComments"></div>
 <div class="camBottom">
-<div class="chatBar" style="margin:0 0 10px"><input id="liveInput" placeholder="Live me likho...">
+<div class="chatBar" style="margin:0 0 10px"><input id="liveInput" placeholder="Write in live...">
 <button onclick="liveCommentBhejo()">Send ➤</button></div>
-<button class="endCall" onclick="liveBand()">🔴 Live Band Karo</button>
+<button class="endCall" onclick="liveBand()">🔴 End Live</button>
 </div></div>
 <div id="callPage">
 <video id="remoteCam" autoplay playsinline></video>
 <video id="callCam" autoplay playsinline muted></video>
 <div class="callInfo" id="callInfo"><div class="avatar" id="callEmoji">🌸</div>
 <h2 id="callName"></h2><p id="callStatus"></p></div>
-<div class="camBottom">
-<button class="grey" id="minBtn" onclick="callMinimize()">⬇ Chhota Karo</button>
-<button class="grey" onclick="toggleMute(this)">🎤 Mic</button>
-<button class="endCall" onclick="endCall()">🔴 End Call</button>
-<button class="grey" onclick="switchCallCam()">🔄 Camera</button>
+<div class="callSide">
+<button id="minBtn" onclick="callMinimize()">⬇</button>
+<button onclick="toggleMute(this)">🎤</button>
+<button onclick="switchCallCam()">🔄</button>
+<button class="endCall" onclick="endCall()">🔴</button>
 </div></div>
 <div id="cameraPage">
 <video id="cam" autoplay playsinline muted></video>
@@ -296,7 +299,7 @@ nav small{display:block;font-size:11px;text-align:center}
 <input id="text" placeholder="Add text..." style="width:80%">
 <div><button class="capture" onclick="takePhoto()"></button></div>
 <p><button onclick="addStory()">⏰ Add to Story</button>
-<button onclick="photoPost()">🖼️ Post Karo</button>
+<button onclick="photoPost()">🖼️ Post</button>
 <button onclick="closeCamera()">⬅ Back</button></p>
 </div></div>
 <script>
@@ -304,7 +307,7 @@ let filter='none',lastPhoto='',facing='user',stream=null,myVideos=[],callStream=
 let tapCount=0,tapTimer=null,toastTimer=null,ringTimer=null,ringTimeout=null;
 let serverPosts=[],serverLikes=[],serverComments=[],serverSaves=[],unreadMap={},unreadTotal=-1,chatTimer=null;
 let pc=null,callId=null,iceList=[],iceSeen=0,callPoll=null,incomingCall=null;
-let callCancel=false,audioCtx=null,callSide=1;
+let callCancel=false,audioCtx=null,sentReq={};
 let liveId=null,liveHost=false,liveStream=null,livePoll=null,livePeers={},liveViewerRow=null,liveList=[];
 const PEOPLE=[];
 const API='https://focus-api.focussapp.workers.dev';
@@ -313,8 +316,7 @@ const ICE_SERVERS={iceServers:[
 {urls:'stun:stun.l.google.com:19302'},
 {urls:'stun:stun1.l.google.com:19302'},
 {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
-{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
-{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}
 ]};
 function el(id){return document.getElementById(id)}
 function toast(m){let t=el('toast');t.innerText=m;t.style.display='block';
@@ -364,11 +366,11 @@ return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 async function ghantiOn(){
 if(!('serviceWorker' in navigator)||!('PushManager' in window)){
-return toast('Pehle Focus ko Home Screen par add karo, phir wahan se khol kar ye dabao');
+return toast('First add FOCUS to your Home Screen, then open it from there and tap this');
 }
 try{
 let perm=await Notification.requestPermission();
-if(perm!=='granted')return toast('Notification ko Allow karo');
+if(perm!=='granted')return toast('Please allow notifications');
 let reg=await navigator.serviceWorker.register('sw.js');
 await navigator.serviceWorker.ready;
 let sub=await reg.pushManager.getSubscription();
@@ -382,19 +384,18 @@ let j=await api({a:'subscribe',username:localStorage.focusLogin,
 endpoint:sub.endpoint,
 p256dh:bytesToB64u(sub.getKey('p256dh')),
 auth:bytesToB64u(sub.getKey('auth'))});
-if(j.ok)toast('✅ Ghanti on ho gayi. Ab band screen par bhi khabar aayegi');
-else toast('Ghanti on nahi hui');
-}catch(e){toast('Ghanti on nahi hui. Home Screen wale Focus se try karo')}
+if(j.ok)toast('✅ Notifications are on');
+else toast('Could not turn on notifications');
+}catch(e){toast('Could not turn on notifications. Try from the Home Screen app')}
 }
 function callMinimize(){
 let p=el('callPage');
 if(p.classList.contains('minimized')){
 p.classList.remove('minimized');
-el('minBtn').innerText='⬇ Chhota Karo';
+el('minBtn').innerText='⬇';
 }else{
 p.classList.add('minimized');
-el('minBtn').innerText='⬆ Bada Karo';
-toast('Call chhoti ho gayi, ab message padh sakte ho');
+el('minBtn').innerText='⬆';
 }
 }
 function callInfoChhupao(){el('callInfo').style.display='none'}
@@ -411,9 +412,9 @@ if(pcObj.iceGatheringState=='complete'){clearTimeout(t);res()}
 async function liveShuru(){
 try{
 liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
-}catch(e){return toast('Camera aur mic ko Allow karo')}
+}catch(e){return toast('Please allow camera and microphone')}
 let j=await api({a:'livestart',username:localStorage.focusLogin});
-if(!j.ok)return toast('Live shuru nahi hua');
+if(!j.ok)return toast('Could not start live');
 liveId=j.id;liveHost=true;livePeers={};
 el('liveHostName').innerText=me().name||'';
 el('liveCount').innerText='';
@@ -421,7 +422,7 @@ el('liveComments').innerHTML='';
 el('liveCam').srcObject=liveStream;
 el('liveCam').muted=true;
 el('livePage').style.display='block';
-toast('🔴 Tum live ho, doston ko khabar chali gayi');
+toast('🔴 You are live');
 clearInterval(livePoll);
 livePoll=setInterval(liveHostPoll,2000);
 }
@@ -451,7 +452,7 @@ liveCommentsLoad();
 async function liveJoin(id,host){
 liveId=id;liveHost=false;
 el('liveHostName').innerText=nameOf(host);
-el('liveComments').innerHTML='<p>Jud raha hai...</p>';
+el('liveComments').innerHTML='<p>Connecting...</p>';
 el('livePage').style.display='block';
 let p=new RTCPeerConnection(ICE_SERVERS);
 livePeers={me:p};
@@ -472,7 +473,7 @@ clearInterval(livePoll);
 livePoll=setInterval(async function(){
 try{
 let s=await api({a:'livestate',id:liveViewerRow});
-if(s.liveState=='ended'){toast('Live khatam ho gaya');liveBand();return}
+if(s.liveState=='ended'){toast('Live has ended');liveBand();return}
 if(s.viewer&&s.viewer.answer&&!p.currentRemoteDescription){
 await p.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.viewer.answer)));
 }
@@ -523,9 +524,9 @@ api({a:'update',username:localStorage.focusLogin,name:m.name,dp:m.dp,status:m.st
 }
 async function renameUsername(){
 let naya=el('newUsername').value.trim().toLowerCase();
-if(!naya)return toast('Naya username likho');
-if(naya.indexOf('@')>=0||naya.indexOf(' ')>=0)return toast('Username me @ ya khali jagah nahi chalegi');
-toast('Username badal raha hai...');
+if(!naya)return toast('Enter a new username');
+if(naya.indexOf('@')>=0||naya.indexOf(' ')>=0)return toast('Username cannot have @ or spaces');
+toast('Changing username...');
 try{
 let purana=localStorage.focusLogin;
 let j=await api({a:'rename',old:purana,naya:naya});
@@ -537,29 +538,29 @@ saveUsers(u);
 localStorage.focusLogin=naya;
 el('newUsername').value='';
 refreshProfile();loadUsers();loadPosts();
-toast('✅ Username ho gaya @'+naya);
-}else toast(j.msg||'Username nahi badla');
-}catch(e){toast('Server se jawab nahi aaya')}
+toast('✅ Username is now @'+naya);
+}else toast(j.msg||'Could not change username');
+}catch(e){toast('No response from server')}
 }
 async function signup(){
 let fn=el('fullname').value.trim(),id=el('suid').value.trim().toLowerCase(),mail=el('smail').value.trim(),pw=el('spass').value,cpw=el('scpass').value;
-if(!fn||!id||!mail||!pw||!cpw)return toast('Full name, username, email aur dono password likho');
-if(id.indexOf('@')>=0||id.indexOf(' ')>=0)return toast('Username me @ nahi chalega, chhota naam rakho');
-if(mail.indexOf('@')<0)return toast('Email sahi likho');
-if(pw.length<4)return toast('Password kam se kam 4 akshar ka rakho');
-if(pw!==cpw)return toast('Dono password ek jaise nahi hai');
-toast('Account ban raha hai...');
+if(!fn||!id||!mail||!pw||!cpw)return toast('Enter full name, username, email and both passwords');
+if(id.indexOf('@')>=0||id.indexOf(' ')>=0)return toast('Username cannot have @, keep it short');
+if(mail.indexOf('@')<0)return toast('Enter a valid email');
+if(pw.length<4)return toast('Password must be at least 4 characters');
+if(pw!==cpw)return toast('Passwords do not match');
+toast('Creating account...');
 try{
 let j=await api({a:'signup',username:id,name:fn,email:mail,pass:pw});
 if(j.ok){saveLocalUser(id,fn,mail,pw,j.user||{});el('uid').value=id;el('pass').value='';showLogin();
-toast('✅ Account ban gaya. Ab Log In karo')}
-else toast(j.msg||'Signup nahi hua');
-}catch(e){toast('Server se jawab nahi aaya, internet check karo')}
+toast('✅ Account created. Please log in')}
+else toast(j.msg||'Sign up failed');
+}catch(e){toast('No response from server, check your internet')}
 }
 async function login(){
 let id=el('uid').value.trim().toLowerCase(),pw=el('pass').value;
-if(!id||!pw)return toast('Username aur password likho');
-toast('Log In ho raha hai...');
+if(!id||!pw)return toast('Enter username and password');
+toast('Logging in...');
 try{
 let j=await api({a:'login',id:id,pass:pw});
 if(j.ok){
@@ -568,18 +569,18 @@ saveLocalUser(asal,j.user.name,j.user.email,pw,j.user);
 openApp(asal);
 }
 else toast(j.msg||'Username not found. Please Create Account');
-}catch(e){toast('Server se jawab nahi aaya, internet check karo')}
+}catch(e){toast('No response from server, check your internet')}
 }
 async function forgotPass(){
 let id=el('fuid').value.trim().toLowerCase(),mail=el('fmail').value.trim(),pw=el('fpass').value;
-if(!id||!mail||!pw)return toast('Username, email aur naya password likho');
-toast('Password badal raha hai...');
+if(!id||!mail||!pw)return toast('Enter username, email and new password');
+toast('Changing password...');
 try{
 let j=await api({a:'forgot',username:id,email:mail,pass:pw});
 if(j.ok){let u=users();if(u[id]){u[id].pass=pw;saveUsers(u)}
-showLogin();toast('✅ Naya password ban gaya. Ab Log In karo')}
-else toast(j.msg||'Password nahi badla, email check karo');
-}catch(e){toast('Server se jawab nahi aaya, internet check karo')}
+showLogin();toast('✅ New password set. Please log in')}
+else toast(j.msg||'Could not change password, check your email');
+}catch(e){toast('No response from server, check your internet')}
 }
 async function loadUsers(){
 try{
@@ -605,6 +606,7 @@ j.friends.forEach(function(f){
 let dusra=f.frm==localStorage.focusLogin?f.too:f.frm;
 if(f.state=='friend')r[dusra]='friend';
 else if(f.state=='pending'&&f.too==localStorage.focusLogin)r[dusra]='request';
+else if(f.state=='pending'&&f.frm==localStorage.focusLogin)sentReq[dusra]=true;
 else if(f.state=='blocked')r[dusra]='blocked';
 });
 saveRel(r);renderPeople();
@@ -640,16 +642,16 @@ clearTimeout(ringTimeout);
 ringTimeout=setTimeout(function(){
 if(incomingCall)callKaato();
 else if(callId||el('callPage').style.display=='block')endCall();
-toast('Call nahi uthi');
+toast('No answer');
 },45000);
 }
 function ringtoneBand(){
 if(ringTimer){clearInterval(ringTimer);ringTimer=null}
 clearTimeout(ringTimeout);ringTimeout=null;
 }
-function shareApp(){let data={title:'FOCUS',text:'Focus par aao, photo story chat sab hai',url:location.href};
+function shareApp(){let data={title:'FOCUS',text:'Join me on FOCUS for photos, stories and chat',url:location.href};
 if(navigator.share){navigator.share(data).catch(function(){})}
-else if(navigator.clipboard){navigator.clipboard.writeText(location.href);toast('✅ Link copy ho gaya, dost ko bhej do')}
+else if(navigator.clipboard){navigator.clipboard.writeText(location.href);toast('✅ Link copied')}
 else toast(location.href)}
 function me(){return users()[localStorage.focusLogin]||{}}
 function rel(){return JSON.parse(localStorage.focusRel||'{}')}
@@ -684,39 +686,39 @@ el('adminStats').innerHTML=
 '<p>🖼️ Posts: <b>'+serverPosts.length+'</b></p>';
 el('adminUsers').innerHTML=PEOPLE.map(p=>
 '<div style="margin:12px 0"><b>'+p.name+'</b> @'+p.id+'<br>'+
-'<button class="smallBtn red" onclick="adminDelUser(\''+p.id+'\')">🗑️ Account Delete</button></div>').join('')||'<p>No users yet.</p>';
+'<button class="smallBtn red" onclick="adminDelUser(\''+p.id+'\')">🗑️ Delete Account</button></div>').join('')||'<p>No users yet.</p>';
 el('adminPosts').innerHTML=serverPosts.length?serverPosts.map(x=>
 '<div style="margin:10px 0"><b>'+nameOf(x.username)+'</b> '+(x.kind=='video'?'🎬 Video':'🖼️ Photo')+
 ' <button class="smallBtn red" onclick="deletePost('+x.id+')">🗑️ Remove</button></div>').join('')
-:'<p>Abhi koi post nahi hai.</p>';
+:'<p>No posts yet.</p>';
 el('adminComments').innerHTML=serverComments.length?serverComments.map(c=>
 '<p>💬 <b>'+nameOf(c.username)+':</b> '+c.txt+
 ' <button class="smallBtn red" onclick="adminDelComment('+c.id+')">🗑️ Remove</button></p>').join('')
-:'<p>Abhi koi comment nahi hai.</p>';
+:'<p>No comments yet.</p>';
 try{
 let j=await api({a:'reports'});
-el('adminReports').innerHTML=(j.reports&&j.reports.length)?j.reports.map(x=>'<p>🚩 '+nameOf(x.frm)+' ne '+x.too+' ki report ki</p>').join(''):'<p>No reports yet.</p>';
+el('adminReports').innerHTML=(j.reports&&j.reports.length)?j.reports.map(x=>'<p>🚩 '+nameOf(x.frm)+' reported '+x.too+'</p>').join(''):'<p>No reports yet.</p>';
 }catch(e){el('adminReports').innerHTML='<p>No reports yet.</p>'}
 }
 async function adminDelUser(id){
-if(!confirm(id+' ka account delete kar du?'))return;
+if(!confirm('Delete account '+id+'?'))return;
 await api({a:'deluser',username:id});
 loadUsers();loadPosts();renderAdmin();
-toast('🗑️ Account delete ho gaya');
+toast('🗑️ Account deleted');
 }
 async function adminDelComment(id){
 await api({a:'delcomment',id:id});
 loadPosts();renderAdmin();
 }
 async function deletePost(id){
-if(!confirm('Ye post delete kar du?'))return;
+if(!confirm('Delete this post?'))return;
 await api({a:'delpost',id:id});
 loadPosts();
-toast('🗑️ Post delete ho gayi');
+toast('🗑️ Post deleted');
 }
 function adminResetPass(){let id=el('adminTarget').value.trim();
 let pw=el('adminNewPass').value;
-if(!id||!pw)return toast('Username aur naya password likho');
+if(!id||!pw)return toast('Enter username and new password');
 api({a:'changepass',username:id,pass:pw});
 el('adminNewPass').value='';
 toast('✅ Password changed for @'+id)}
@@ -732,8 +734,8 @@ el('myNewPass').value='';toast('✅ Password changed')}
 function renderSearch(){let q=el('searchInput').value.trim().toLowerCase();
 let list=PEOPLE.filter(p=>!q||p.name.toLowerCase().indexOf(q)>=0||p.id.indexOf(q)>=0||(p.city||'').toLowerCase().indexOf(q)>=0);
 el('searchList').innerHTML=list.length?list.map(p=>personHTML(p,
-'<button class="smallBtn" onclick="openPerson(\''+p.id+'\')">Profile dekho</button>')).join('')
-:'<p>Is naam ka koi nahi mila.</p>'}
+'<button class="smallBtn" onclick="openPerson(\''+p.id+'\')">View Profile</button>')).join('')
+:'<p>No one found with that name.</p>'}
 async function renderExtra(){
 let notes=[];
 try{
@@ -743,14 +745,14 @@ notes.push('🔔 '+nameOf(n.frm)+' '+n.txt);
 });
 }catch(e){}
 Object.keys(unreadMap).forEach(function(id){
-notes.push('💬 '+nameOf(id)+' ke '+unreadMap[id]+' message pade hain');
+notes.push('💬 '+unreadMap[id]+' unread messages from '+nameOf(id));
 });
-el('notifyList').innerHTML=notes.length?notes.map(n=>'<p>'+n+'</p>').join(''):'<p>Abhi koi notification nahi hai.</p>';
+el('notifyList').innerHTML=notes.length?notes.map(n=>'<p>'+n+'</p>').join(''):'<p>No notifications yet.</p>';
 el('trendingList').innerHTML=serverPosts.filter(p=>p.kind!='story').map(postServerHTML).join('')
-||'<div class="card"><p>Abhi koi post nahi hai. Pehli photo tum lagao 🔥</p></div>';
+||'<div class="card"><p>No posts yet. Be the first to post 🔥</p></div>';
 el('starsList').innerHTML=PEOPLE.length?PEOPLE.map(p=>personHTML(p,
 '<button class="smallBtn" onclick="openPerson(\''+p.id+'\')">⭐ Profile</button>')).join('')
-:'<p>Abhi koi user nahi hai.</p>';
+:'<p>No users yet.</p>';
 fixVideos()}
 function idb(){return new Promise(function(res,rej){
 let r=indexedDB.open('focusDB',1);
@@ -782,10 +784,10 @@ show();
 async function photoServerPar(img,kind){
 try{
 let j=await api({a:'post',username:localStorage.focusLogin,img:img,kind:kind||'photo'});
-if(j.ok)toast(kind=='video'?'✅ Video sab doston ko dikhegi':'✅ Photo sab doston ko dikhegi');
-else toast('Server par nahi gayi');
+if(j.ok)toast(kind=='video'?'✅ Video posted':'✅ Photo posted');
+else toast('Could not post');
 loadPosts();
-}catch(e){toast('Server par nahi gayi, internet check karo')}
+}catch(e){toast('Could not post, check your internet')}
 }
 function personHTML(p,buttons){
 let online=p.lastseen&&Date.now()-p.lastseen<120000;
@@ -797,21 +799,23 @@ return '<div class="person" style="margin:14px 0"><div class="avatar" onclick="o
 '<p class="bioLine">❤️ '+(p.hobby||'')+'</p>'+buttons+'</div></div>'}
 function openPerson(id){let p=PEOPLE.find(x=>x.id==id);if(!p)return;
 let r=rel();
-let btns='<button onclick="openChat(\''+id+'\')">💬 Chat</button>'+
+let btns='<button onclick="openChat(\''+id+'\')">💬 Message</button>'+
 '<button onclick="startCall(\''+id+'\',false)">📞 Audio</button>'+
 '<button onclick="startCall(\''+id+'\',true)">📹 Video</button>';
-if(r[id]=='friend')btns+='<br><span class="online">✅ Dost hai</span>';
+if(r[id]=='friend')btns+='<br><span class="online">✅ Friends</span>';
 else if(r[id]=='request'){
 btns+='<br><button class="smallBtn" onclick="answerReq(\''+id+'\',\'friend\');openPerson(\''+id+'\')">✅ Accept</button>'+
 '<button class="smallBtn grey" onclick="answerReq(\''+id+'\',\'declined\');openPerson(\''+id+'\')">❌ Decline</button>';
+}else if(sentReq[id]){
+btns+='<br><button class="smallBtn grey">Request Sent</button>';
 }else{
-btns+='<br><button class="smallBtn" onclick="requestBhejo(\''+id+'\')">👥 Dost banao</button>';
+btns+='<br><button class="smallBtn" onclick="requestBhejo(\''+id+'\')">👥 Add Friend</button>';
 }
 btns+='<button class="grey smallBtn" onclick="followKaro(\''+id+'\')">Follow</button>';
 el('personCard').innerHTML='<div class="dp">'+p.emoji+'</div>'+
 '<h2 style="margin:6px">'+p.name+'</h2>'+
 '<p style="opacity:.7;margin:2px">@'+p.id+'</p>'+
-(p.lastseen&&Date.now()-p.lastseen<120000?'<p class="online">● Online hai</p>':'')+
+(p.lastseen&&Date.now()-p.lastseen<120000?'<p class="online">● Online</p>':'')+
 '<p style="color:#00c2ff">'+(p.status||'')+'</p>'+
 '<p class="bioLine">'+(p.bio||'')+'</p>'+
 '<p class="bioLine">🏙️ '+(p.city||'')+'</p>'+
@@ -824,13 +828,13 @@ el('personPosts').innerHTML=unki.map(postServerHTML).join('');
 showPage('personPage')}
 async function followKaro(id){
 let j=await api({a:'follow',frm:localStorage.focusLogin,too:id});
-toast(j.following?'✅ Follow kar liya':'Follow hata diya');
+toast(j.following?'✅ Following':'Unfollowed');
 }
 async function blockKaro(id){
 await api({a:'block',frm:localStorage.focusLogin,too:id});
 answerReq(id,'blocked');
 showPage('homePage');
-toast('⛔ Block kar diya');
+toast('⛔ Blocked');
 }
 function renderPeople(){
 let r=rel();
@@ -839,24 +843,26 @@ let naye=PEOPLE.filter(p=>r[p.id]!='friend'&&r[p.id]!='blocked'&&r[p.id]!='reque
 el('requests').innerHTML=aayi.length?aayi.map(p=>personHTML(p,
 '<button onclick="answerReq(\''+p.id+'\',\'friend\')">✅ Accept</button>'+
 '<button class="grey" onclick="answerReq(\''+p.id+'\',\'declined\')">❌ Decline</button>')).join('')
-:'<p>Abhi koi request nahi aayi hai.</p>';
+:'<p>No friend requests yet.</p>';
 el('people').innerHTML=naye.length?naye.map(p=>personHTML(p,
-'<button class="smallBtn" onclick="requestBhejo(\''+p.id+'\')">👥 Dost banao</button>'+
+(sentReq[p.id]?'<button class="smallBtn grey">Request Sent</button>'
+:'<button class="smallBtn" onclick="requestBhejo(\''+p.id+'\')">👥 Add Friend</button>')+
 '<button class="smallBtn grey" onclick="openPerson(\''+p.id+'\')">Profile</button>')).join('')
-:'<p>Abhi koi naya user nahi hai.</p>';
+:'<p>No new users yet.</p>';
 el('friendCount').innerText=Object.values(r).filter(x=>x=='friend').length;
 el('friendList').innerHTML=PEOPLE.length?PEOPLE.map(p=>{
 let n=unreadMap[p.id]||0;
 return personHTML(p,
-'<button class="smallBtn" onclick="openChat(\''+p.id+'\')">💬 Chat'+(n?' ('+n+')':'')+'</button>'+
+'<button class="smallBtn" onclick="openChat(\''+p.id+'\')">💬 Message'+(n?' ('+n+')':'')+'</button>'+
 '<button class="smallBtn" onclick="startCall(\''+p.id+'\',false)">📞 Audio</button>'+
 '<button class="smallBtn" onclick="startCall(\''+p.id+'\',true)">📹 Video</button>');
 }).join('')
-:'<p>Abhi koi dost nahi hai.</p>';
+:'<p>No friends yet.</p>';
 }
 async function requestBhejo(id){
+sentReq[id]=true;
+renderPeople();
 await api({a:'friendreq',frm:localStorage.focusLogin,too:id});
-toast('👥 Request chali gayi '+nameOf(id)+' ko');
 }
 function answerReq(id,ans){
 let r=rel();r[id]=ans;saveRel(r);
@@ -890,9 +896,9 @@ let txt=el('chatInput').value.trim();if(!txt)return;
 el('chatInput').value='';
 try{
 let j=await api({a:'sendmsg',frm:localStorage.focusLogin,too:talkId,txt:txt});
-if(j.ok){bajao([784]);loadChat()}
-else toast('Message nahi gaya');
-}catch(e){toast('Message nahi gaya, internet check karo')}
+if(j.ok){loadChat()}
+else toast('Message not sent');
+}catch(e){toast('Message not sent, check your internet')}
 }
 async function checkInbox(chup){
 if(!localStorage.focusLogin)return;
@@ -904,7 +910,7 @@ let nayaMap={};let total=0;
 if(total==unreadTotal)return;
 if(unreadTotal>=0&&total>unreadTotal&&!chup){
 let kisne=Object.keys(nayaMap).map(nameOf).join(', ');
-toast('💬 '+kisne+' ka message aaya hai');
+toast('💬 New message from '+kisne);
 bajao([1046,1318]);
 }
 unreadMap=nayaMap;
@@ -914,7 +920,6 @@ renderPeople();
 }catch(e){}
 }
 function pcBanao(side){
-callSide=side;
 pc=new RTCPeerConnection(ICE_SERVERS);
 iceList=[];iceSeen=0;
 pc.ontrack=function(e){
@@ -932,12 +937,9 @@ if(callId)api({a:'ice',id:callId,side:side,ice:JSON.stringify(iceList)});
 pc.oniceconnectionstatechange=function(){
 let st=pc.iceConnectionState;
 if(st=='disconnected'||st=='failed'){
-toast('Network atka, call dobara jod raha hu...');
 if(pc.restartIce)pc.restartIce();
 }
-if(st=='connected'||st=='completed'){
-callInfoChhupao();
-}
+if(st=='connected'||st=='completed')callInfoChhupao();
 };
 return pc;
 }
@@ -953,13 +955,13 @@ iceSeen=list.length;
 }
 async function startCall(id,video){
 let p=PEOPLE.find(x=>x.id==id);if(!p)return;
-if(callId||incomingCall)return toast('Pehle wali call kaato');
+if(callId||incomingCall)return toast('End the current call first');
 callCancel=false;
 el('callPage').classList.remove('minimized');
-el('minBtn').innerText='⬇ Chhota Karo';
+el('minBtn').innerText='⬇';
 callInfoDikhao();
 el('callName').innerText=p.name;el('callEmoji').innerHTML=p.emoji;
-el('callStatus').innerText='📞 Ghanti ja rahi hai...';
+el('callStatus').innerText='📞 Calling...';
 el('callPage').style.display='block';
 ringtoneChalu();
 try{
@@ -972,15 +974,15 @@ pcBanao(1);
 callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
 let offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
-await icePoora(pc);
-let j=await api({a:'callstart',frm:localStorage.focusLogin,too:id,video:video,offer:JSON.stringify(pc.localDescription)});
-if(!j.ok){toast('Call nahi gayi');endCall();return}
+let j=await api({a:'callstart',frm:localStorage.focusLogin,too:id,video:video,offer:JSON.stringify(offer)});
+if(!j.ok){toast('Call failed');endCall();return}
 callId=j.id;
 if(callCancel){
 api({a:'callend',id:callId});
 callId=null;
 return;
 }
+api({a:'ice',id:callId,side:1,ice:JSON.stringify(iceList)});
 clearInterval(callPoll);
 callPoll=setInterval(async function(){
 try{
@@ -990,19 +992,20 @@ if(s.call.state=='accepted'&&s.call.answer&&pc&&!pc.currentRemoteDescription){
 ringtoneBand();
 await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.call.answer)));
 }
-if(s.call.state=='ended'){toast('Call kat gayi');endCall()}
+iceLagao(s.call.ice2);
+if(s.call.state=='ended'){toast('Call ended');endCall()}
 }catch(e){}
 },1500);
 }catch(e){
 ringtoneBand();
-el('callStatus').innerText='Camera aur mic ko Allow karo';
+el('callStatus').innerText='Please allow camera and microphone';
 }
 }
 function incomingDikhao(c){
 incomingCall=c;
 el('incomingDp').innerHTML=avatarOf(c.frm);
 el('incomingName').innerText=nameOf(c.frm);
-el('incomingType').innerText=c.video?'📹 Video call aa rahi hai':'📞 Audio call aa rahi hai';
+el('incomingType').innerText=c.video?'📹 Incoming video call':'📞 Incoming audio call';
 el('incomingBox').style.display='block';
 ringtoneChalu();
 }
@@ -1011,11 +1014,11 @@ let c=incomingCall;if(!c)return;
 ringtoneBand();
 el('incomingBox').style.display='none';
 el('callPage').classList.remove('minimized');
-el('minBtn').innerText='⬇ Chhota Karo';
+el('minBtn').innerText='⬇';
 callInfoDikhao();
 el('callName').innerText=nameOf(c.frm);
 el('callEmoji').innerHTML=avatarOf(c.frm);
-el('callStatus').innerText='Jud raha hai...';
+el('callStatus').innerText='Connecting...';
 el('callPage').style.display='block';
 try{
 callStream=await navigator.mediaDevices.getUserMedia({video:c.video?{facingMode:facing}:false,audio:{echoCancellation:true,noiseSuppression:true}});
@@ -1028,18 +1031,19 @@ callStream.getTracks().forEach(t=>pc.addTrack(t,callStream));
 await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(c.offer)));
 let ans=await pc.createAnswer();
 await pc.setLocalDescription(ans);
-await icePoora(pc);
-await api({a:'callanswer',id:callId,answer:JSON.stringify(pc.localDescription)});
+await api({a:'callanswer',id:callId,answer:JSON.stringify(ans)});
+api({a:'ice',id:callId,side:2,ice:JSON.stringify(iceList)});
 clearInterval(callPoll);
 callPoll=setInterval(async function(){
 try{
 let s=await api({a:'callstate',id:callId});
 if(!s.call)return;
-if(s.call.state=='ended'){toast('Call kat gayi');endCall()}
+iceLagao(s.call.ice1);
+if(s.call.state=='ended'){toast('Call ended');endCall()}
 }catch(e){}
 },1500);
 }catch(e){
-el('callStatus').innerText='Camera aur mic ko Allow karo';
+el('callStatus').innerText='Please allow camera and microphone';
 }
 incomingCall=null;
 }
@@ -1071,7 +1075,7 @@ showPage('chatPage');
 }
 function toggleMute(btn){if(!callStream)return;
 let t=callStream.getAudioTracks()[0];
-if(t){t.enabled=!t.enabled;btn.innerText=t.enabled?'🎤 Mic':'🔇 Muted'}}
+if(t){t.enabled=!t.enabled;btn.innerText=t.enabled?'🎤':'🔇'}}
 async function switchCallCam(){
 facing=facing=='user'?'environment':'user';
 if(!callStream)return;
@@ -1096,7 +1100,7 @@ if(!s.call||s.call.state=='ended'){
 ringtoneBand();
 incomingCall=null;
 el('incomingBox').style.display='none';
-toast('Call kat gayi');
+toast('Call ended');
 }
 }catch(e){}
 return;
@@ -1143,7 +1147,7 @@ function saveBio(){let u=users(),m=u[localStorage.focusLogin];
 m.status=el('statusInput').value.trim();m.bio=el('bioInput').value.trim();
 m.city=el('cityInput').value.trim();m.work=el('workInput').value.trim();
 m.hobby=el('hobbyInput').value.trim();
-saveUsers(u);profileServerParBhejo();refreshProfile();window.scrollTo(0,0);toast('✅ Profile save ho gaya')}
+saveUsers(u);profileServerParBhejo();refreshProfile();window.scrollTo(0,0);toast('✅ Profile saved')}
 function logout(){localStorage.removeItem('focusLogin');location.reload()}
 function pauseVideos(){document.querySelectorAll('video.autoVid').forEach(v=>v.pause())}
 function showPage(id){pauseVideos();
@@ -1166,7 +1170,7 @@ r.readAsDataURL(f)}
 function galleryVideoFn(input){let f=input.files[0];if(!f)return;
 closeCreate();
 if(f.size>6000000){
-toast('Video badi hai, sirf tumhare phone par rahegi. Chhoti video sabko dikhegi');
+toast('Video is too large, it will stay on your phone only');
 idb().then(function(db){
 let store=db.transaction('files','readwrite').objectStore('files');
 let q=store.get('myVideos');
@@ -1225,7 +1229,7 @@ closeCamera();
 photoServerPar(data,'photo')}
 function viewStory(id){
 let stories=serverPosts.filter(p=>p.kind=='story'&&(!id||p.username==id));
-if(!stories.length)return toast('Abhi koi story nahi hai');
+if(!stories.length)return toast('No stories yet');
 let s=stories[0];
 api({a:'storyview',postid:s.id,username:localStorage.focusLogin});
 if(s.img.indexOf('data:video')==0){
@@ -1250,7 +1254,7 @@ loadPosts();
 }
 async function savePost(id){
 let j=await api({a:'savepost',postid:id,username:localStorage.focusLogin});
-toast(j.saved?'🔖 Post save ho gayi':'Save hata diya');
+toast(j.saved?'🔖 Post saved':'Removed from saved');
 loadPosts();
 }
 async function commentPost(id){
@@ -1258,7 +1262,6 @@ let inp=el('c_sp'+id);
 let txt=inp.value.trim();if(!txt)return;
 inp.value='';
 await api({a:'comment',postid:id,username:localStorage.focusLogin,txt:txt});
-bajao([784,1046]);
 loadPosts();
 }
 function videoHTML(src){
@@ -1356,13 +1359,13 @@ function show(){
 ringsBanao();
 let feed=serverPosts.filter(p=>p.kind!='story');
 el('feed').innerHTML=feed.length?feed.map(postServerHTML).join('')
-:'<div class="card"><p>Abhi koi post nahi hai. Upar ＋ dabaa kar pehli photo ya video lagao.</p></div>';
+:'<div class="card"><p>No posts yet. Tap ＋ to post your first photo or video.</p></div>';
 let reels=serverPosts.filter(p=>p.kind=='video').map(postServerHTML).join('');
 let m=me(),av=m.dp?'<img src="'+m.dp+'">':'👤';
 reels+=myVideos.slice().reverse().map(function(src,i){
 return '<div class="post"><div class="postHead"><div class="avatar">'+av+'</div><b>'+(m.name||'You')+'</b></div>'+videoHTML(src)+'</div>';
 }).join('');
-el('reelFeed').innerHTML=reels||'<div class="card"><p>Abhi koi reel nahi hai. ＋ dabaa kar chhoti video lagao, sabko dikhegi.</p></div>';
+el('reelFeed').innerHTML=reels||'<div class="card"><p>No reels yet. Tap ＋ and upload a short video.</p></div>';
 fixVideos()}
 setLang(localStorage.focusLang||'en');
 setTimeout(function(){el('splash').style.display='none'},1800);
